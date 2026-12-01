@@ -276,21 +276,26 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 ```
 
-## Morning review summary (2026-12-01)
+## Morning review summary (2026-12-01, after the human decisions and M5)
 
-Milestones: M0 closed (`m0`). M1 closed except human gates (`m1-freeze`, `m1`; N3 blocked on Windows).
-M2 built: R2 12/12 and its use cases UC15–UC17, UC20 pass; P2.first passes; P2.sync10/sync0 blocked (item 8);
-not tagged: P2.sync10 and P2.sync0 are blocked by a machine limit, not a human-only gate, so M2 is not closed (the `m2` tag created earlier this session was removed). M3 and M4 are built but NOT closed and NOT tagged: their quality
-gates fail on the test split (items 4–7, 9) and the scale perf goals are blocked (item 8).
+Latest `uv run omni goals --milestone M4` (bench `bench/results/raw/goals-m5.json`, commit `0fca307`):
+passed 16, failed 7, pending 7, blocked 5. Tags: `m0`, `m1`, `m1-freeze`. M2–M4 are built but not tagged; M5 is built.
 
-Pending for the human, in order:
-1. Review the frozen fixture, keys and labelled sets (`docs/FREEZE.md`, M1.review).
-2. Run the holdout (Zeta) for M4 (M4.holdout).
-3. Decide items 4–9 under "Needs human": quality thresholds vs. model and card choices, doc-link ECE,
-   simplicity-gate removals (nothing deleted), UC06 multilingual, scale perf rerun, small-slice gates.
-4. Run N3 (v0.8) on Linux or macOS; run CI (`.github/workflows/ci.yml`) for macOS and Linux (C1.platforms).
-5. Draft `arena/PREREGISTRATION.md` must be committed as final by a human before any C3 arena run (M8).
+Every M0–M4 goal that is not passing is blocked by a Needs-human item above:
 
-Goal-to-item map for every M0–M4 goal that is not passing: M1.baselines → 3; Q1 → 3, 4; Q2, Q6.coverage,
-Q6.precision → 4; L1.recall, L1.ece → 5; Q8.reranker, Q8.trust, Q8.lexical → 6, 9; R1, C1 → 7; P1.p50, P1.p95,
-P2.sync10, P2.sync0, P3 → 8; Q7 → 9, 10; Q8.trust, Q8.lexical → 10. Human-only gates: M1.review, M4.holdout, C1.platforms.
+| Goal | Measured | Blocking item |
+| --- | --- | --- |
+| R1, C1 (E9) | UC06 fails (one test) | 7 |
+| Q1 | 0.727; beats N2 by +0.173, lower bound +0.075 (need > 0.10) | 4 |
+| Q2 | Recall@20 0.851 (need 0.90) | 4 |
+| Q6.coverage, Q6.precision | 0.674 / 0.521 (need 0.85 / 0.70) | 4 |
+| Q8.reranker | lower bound +0.008 (need > 0.02) | 6 |
+| P1.p50, P1.p95, P2.sync10, P2.sync0, P3 | blocked: scale perf run by the human | 8 |
+| L1.recall, L1.ece | pending: deferred until 100 linking pairs | 5 |
+| Q8.trust, Q8.lexical | pending: slices < 50 queries (PLAN 6.2) | 10 |
+| M1.review, M4.holdout, C1.platforms | human-only gates | — |
+
+Decisions still open: item 4 (stronger English rerankers were evaluated and none beats MiniLM-L6 on train; next
+options are a code-tuned reranker or a threshold change), item 6 (simplicity gate), item 7 (UC06), item 11 (M5
+dedup: K2, UC22, UC24). To do by the human: run the scale perf suite outside Claude Code, the Zeta holdout, CI on macOS
+and Linux, and review `docs/FREEZE.md`.
