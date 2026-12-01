@@ -1,8 +1,6 @@
 import gc
 import json
-import os
 import sqlite3
-import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -10,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from omni.clock import ulid
+from omni.clock import mark, ulid
 from omni.extract.common import Counter
 from omni.extract.dispatch import EXTRACTOR_VERSION, extract_unit, role
 from omni.link.contracts import contract_key, gc_contracts, spec_edges
@@ -47,13 +45,6 @@ class Report:
     deleted: int = 0
     renamed: int = 0
     projects: set[str] = field(default_factory=set)
-
-
-def mark(phase: str) -> None:
-    path = os.environ.get("OMNI_PHASE_LOG")
-    if path:
-        with open(path, "a", encoding="utf-8") as log:
-            log.write(f"{time.time():.3f} {phase}\n")
 
 
 def stale_dependents(db: sqlite3.Connection, node_id: str, reason: str, now: int) -> None:

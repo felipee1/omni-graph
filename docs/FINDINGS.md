@@ -89,6 +89,27 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — Missing node indexes found by the human perf run; doc linking batched
+
+The human stopped the scale perf run after more than two hours in `link_docs`: `nodes(current_rev)` had no index, so
+every `chunks JOIN nodes ON n.current_rev = c.revision_id` scanned the 261k nodes (2.7 s per call, measured by the human
+with EXPLAIN QUERY PLAN), which hits doc linking once per section and `retrieve.py` on every brief.
+
+- Added `ix_nodes_current_rev`, `ix_nodes_kind_state`, `ix_nodes_title`, `ix_edges_predicate_state`,
+  `ix_feedback_target`. Schema migration 2 re-runs the idempotent schema on existing databases (checked: a database
+  without the index gets it on the next writable open). EXPLAIN on the join now shows `SEARCH n USING INDEX
+  ix_nodes_current_rev`.
+- `link/docs.py`: the nearest-neighbour search for sections runs in blocks of 64 (one matrix product per block instead of
+  one full-matrix scan per section); the per-section logic is unchanged. Progress goes to the phase log every 5,120
+  sections (`link_docs 5120/51000`); the perf sampler reads only the phase name. Measured unchanged: L1 precision 1.00,
+  recall 0.667, ECE 0.137 (17 pairs), same as the M7 run; K2 1.00 / 0.75 (batched FP32 NLI also unchanged).
+- Still per section at scale: the cross-encoder scores up to 10 candidates per section (about 500k pairs for 51k
+  sections). Not changed, to keep L1 identical; it is the next cost to watch in the perf phase log.
+- Full test suite: 56 passed, 2 failed (UC06 and UC24, the accepted known limitations), 253 s (was 293 s; E8 limit
+  300 s). INV13 idle release fixed: the MCP client's Windows job object kills the daemon when the session closes, so
+  the test measures inside the session.
+- The scale cache digest covers `schema.sql`, `reconcile.py` and `link/*.py`, so the next perf run rebuilds it once.
+
 ### 2026-12-01 — M7 gaps and M8 preparation written; not yet run (human perf run in progress)
 
 Written while the human runs the scale perf suite; no tests or benchmarks were run, and no module in the scale-cache

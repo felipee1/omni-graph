@@ -42,6 +42,9 @@ CREATE TABLE IF NOT EXISTS nodes (
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER) STRICT;
 CREATE INDEX IF NOT EXISTS ix_nodes_unit ON nodes(unit_id);
 CREATE INDEX IF NOT EXISTS ix_nodes_project ON nodes(project_id);
+CREATE INDEX IF NOT EXISTS ix_nodes_current_rev ON nodes(current_rev);
+CREATE INDEX IF NOT EXISTS ix_nodes_kind_state ON nodes(kind, state);
+CREATE INDEX IF NOT EXISTS ix_nodes_title ON nodes(title);
 
 CREATE TABLE IF NOT EXISTS chunks (
   rid INTEGER PRIMARY KEY,
@@ -77,6 +80,7 @@ CREATE TABLE IF NOT EXISTS edges (
   UNIQUE(src, dst, predicate)) STRICT;
 CREATE INDEX IF NOT EXISTS ix_edges_src ON edges(src, predicate, state);
 CREATE INDEX IF NOT EXISTS ix_edges_dst ON edges(dst, predicate, state);
+CREATE INDEX IF NOT EXISTS ix_edges_predicate_state ON edges(predicate, state);
 
 CREATE TABLE IF NOT EXISTS edge_evidence (
   id TEXT PRIMARY KEY,
@@ -101,6 +105,7 @@ CREATE TABLE IF NOT EXISTS retrieval_items (retrieval_id TEXT REFERENCES retriev
 CREATE TABLE IF NOT EXISTS feedback (id TEXT PRIMARY KEY, retrieval_id TEXT REFERENCES retrievals(id) ON DELETE SET NULL,
   target_id TEXT NOT NULL, target_type TEXT NOT NULL, session_id TEXT NOT NULL,
   verdict TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL) STRICT;
+CREATE INDEX IF NOT EXISTS ix_feedback_target ON feedback(target_id, verdict);
 
 CREATE TABLE IF NOT EXISTS batches (id TEXT PRIMARY KEY, kind TEXT NOT NULL, state TEXT NOT NULL,
   ops TEXT NOT NULL DEFAULT '[]', gate_report TEXT NOT NULL DEFAULT '{}',

@@ -4,11 +4,13 @@ import re
 import sqlite3
 from collections import defaultdict
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from omni.clock import mark
 from omni.records import EdgeDraft
 
 PARAMS_FILE = Path(__file__).parent / "doclink.json"
@@ -16,6 +18,8 @@ CODE_SPAN = re.compile(r"`([^`\n]{2,120})`")
 ROUTE = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s*\|?\s*`?(/[\w/{}.:-]+)")
 PARAM = re.compile(r"\{[^}]*\}")
 CANDIDATES = 10
+BLOCK = 64
+PROGRESS = 5120
 Scorer = Callable[[str, list[str]], np.ndarray[Any, np.dtype[np.float32]]]
 
 
@@ -85,8 +89,15 @@ def through_contracts(db: sqlite3.Connection, section: str, project: str, edges:
     return extra
 
 
-def candidate_cards(db: sqlite3.Connection, vector: np.ndarray[Any, np.dtype[np.float32]], index: Any, projects: set[str]) -> list[tuple[str, str, float]]:
-    hits = index.search(vector, CANDIDATES * 8)
+def nearest(index: Any, rows: list[int], limit: int) -> list[list[tuple[int, float]]]:
+    found = []
+    for scores in index.matrix[rows] @ index.matrix.T:
+        top = np.argpartition(-scores, min(limit, len(scores) - 1))[:limit]
+        found.append([(int(index.rids[i]), float(scores[i])) for i in top[np.argsort(-scores[top])]])
+    return found
+
+
+def candidate_cards(db: sqlite3.Connection, hits: list[tuple[int, float]], projects: set[str]) -> list[tuple[str, str, float]]:
     if not hits:
         return []
     marks = ",".join("?" * len(hits))
@@ -130,25 +141,47 @@ def score_section(section: sqlite3.Row, cards: list[tuple[str, str, float]], sco
     return [(key, calibrated(float(z), cosine, params)) for (key, _, cosine), z in zip(cards, logits, strict=True)]
 
 
+@dataclass
+class Linker:
+    db: sqlite3.Connection
+    scorer: Scorer
+    params: dict[str, float] = field(default_factory=link_params)
+    related: dict[str, set[str]] = field(default_factory=dict)
+    review: list[tuple[str, str, float]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.names, self.contracts = name_index(self.db), contract_keys(self.db)
+
+    def section(self, section: sqlite3.Row, hits: list[tuple[int, float]] | None) -> list[EdgeDraft]:
+        key, project = section["canonical_key"], section["project"] or ""
+        found = anchors(key, project, section["body"], self.names, self.contracts)
+        found += through_contracts(self.db, key, project, found)
+        if hits is None:
+            return found
+        linked = {e.dst for e in found}
+        self.related.setdefault(project, related_projects(self.db, project))
+        cards = candidate_cards(self.db, hits, self.related[project])
+        for target, p in score_section(section, [c for c in cards if c[0] not in linked], self.scorer, self.params):
+            if p >= self.params["tau_hi"]:
+                found.append(EdgeDraft(src=key, dst=target, predicate="documents", method="crossenc", producer="doclinker", p=p))
+            elif p >= self.params["tau_lo"]:
+                self.review.append((key, target, p))
+        return found
+
+
 def plan_links(db: sqlite3.Connection, units: set[str] | None, index: Any, scorer: Scorer) -> tuple[dict[str, list[EdgeDraft]], list[tuple[str, str, float]]]:
-    params, names, contracts = link_params(), name_index(db), contract_keys(db)
+    linker = Linker(db, scorer)
     edges: dict[str, list[EdgeDraft]] = defaultdict(list)
-    review: list[tuple[str, str, float]] = []
     index.refresh()
     positions = {int(r): i for i, r in enumerate(index.rids)}
-    related: dict[str, set[str]] = {}
-    for section in section_rows(db, units):
-        found = anchors(section["canonical_key"], section["project"] or "", section["body"], names, contracts)
-        found += through_contracts(db, section["canonical_key"], section["project"] or "", found)
-        linked = {e.dst for e in found}
-        if section["rid"] in positions:
-            project = section["project"] or ""
-            related.setdefault(project, related_projects(db, project))
-            cards = candidate_cards(db, index.matrix[positions[section["rid"]]], index, related[project])
-            for key, p in score_section(section, [c for c in cards if c[0] not in linked], scorer, params):
-                if p >= params["tau_hi"]:
-                    found.append(EdgeDraft(src=section["canonical_key"], dst=key, predicate="documents", method="crossenc", producer="doclinker", p=p))
-                elif p >= params["tau_lo"]:
-                    review.append((section["canonical_key"], key, p))
-        edges[section["unit_id"]] += found
-    return edges, review
+    sections = section_rows(db, units)
+    for start in range(0, len(sections), BLOCK):
+        block = sections[start:start + BLOCK]
+        searched = [s["id"] for s in block if s["rid"] in positions]
+        rows = [positions[s["rid"]] for s in block if s["rid"] in positions]
+        hits = dict(zip(searched, nearest(index, rows, CANDIDATES * 8), strict=True)) if rows else {}
+        for section in block:
+            edges[section["unit_id"]] += linker.section(section, hits.get(section["id"]))
+        if (start + len(block)) % PROGRESS == 0:
+            mark(f"link_docs {start + len(block)}/{len(sections)}")
+    return edges, linker.review

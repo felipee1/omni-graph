@@ -2,7 +2,6 @@ import asyncio
 import json
 import os
 import sys
-import time
 
 import psutil
 from mcp import ClientSession, StdioServerParameters
@@ -48,17 +47,24 @@ async def mcp_call(env: Env, name: str, arguments: dict) -> dict:
         return dict(json.loads(result.content[0].text))
 
 
+async def idle_release(env: Env, arguments: dict) -> tuple[int, int]:
+    parameters = StdioServerParameters(command=sys.executable, args=["-m", "omni.cli", "mcp"], env={**os.environ, "OMNI_HOME": str(env.home)})
+    async with stdio_client(parameters) as (reader, writer), ClientSession(reader, writer) as session:
+        await session.initialize()
+        await session.call_tool("omni_propose_knowledge", arguments)
+        daemon = psutil.Process(int(json.loads((env.home / "daemon.json").read_text(encoding="utf-8"))["pid"]))
+        loaded = daemon.memory_info().rss
+        await asyncio.sleep(3)
+        return loaded, daemon.memory_info().rss
+
+
 def test_INV13_an_idle_daemon_releases_the_nli_model(acme_copy: Env) -> None:
     config = acme_copy.home / "config.toml"
     config.write_text(config.read_text(encoding="utf-8") + "nli_idle_seconds = 1\n", encoding="utf-8")
     acme_copy.service.close()
     draft = {"statement": "Refunds are issued to the original payment method."}
     try:
-        asyncio.run(mcp_call(acme_copy, "omni_propose_knowledge", {"draft": draft, "workspace_path": str(acme_copy.repo())}))
-        daemon = psutil.Process(int(json.loads((acme_copy.home / "daemon.json").read_text(encoding="utf-8"))["pid"]))
-        loaded = daemon.memory_info().rss
-        time.sleep(3)
-        released = daemon.memory_info().rss
+        loaded, released = asyncio.run(idle_release(acme_copy, {"draft": draft, "workspace_path": str(acme_copy.repo())}))
     finally:
         acme_copy.cli("stop", check=False)
     assert loaded - released > 300 * 2**20

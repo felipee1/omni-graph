@@ -40,7 +40,7 @@ def tree_rss(process: psutil.Process) -> int:
 
 def phase_peaks(samples: list[tuple[float, int]], log: Path) -> dict[str, float]:
     lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
-    marks = sorted((float(at), name) for at, name in (line.split(" ", 1) for line in lines))
+    marks = sorted((float(at), name) for at, name, *_ in (line.split(" ") for line in lines))
     peaks: dict[str, float] = {}
     for at, rss in samples:
         phase = next((name for when, name in reversed(marks) if when <= at), "startup")
