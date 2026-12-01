@@ -1,6 +1,9 @@
 import argparse
+import json
 import sys
+import time
 from pathlib import Path
+from typing import Any
 
 from omni.bench.goals import goals_main
 
@@ -16,7 +19,52 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--suites", default="retrieval")
     bench.add_argument("--profile", default="en")
     bench.add_argument("--out", type=Path)
+    init = commands.add_parser("init", help="write config.toml and download models")
+    init.add_argument("--profile", default="en")
+    add = commands.add_parser("add", help="register projects and index them")
+    add.add_argument("paths", nargs="+", type=Path)
+    add.add_argument("--env", default="default")
+    sync = commands.add_parser("sync", help="reconcile every project of an environment")
+    sync.add_argument("--env")
+    remove = commands.add_parser("remove", help="remove a project from an environment")
+    remove.add_argument("project")
+    remove.add_argument("--env", default="default")
+    doctor = commands.add_parser("doctor", help="check the environment database")
+    doctor.add_argument("--env", default="default")
+    tool = commands.add_parser("tool", help="call a tool with JSON arguments")
+    tool.add_argument("name")
+    tool.add_argument("arguments", default="{}", nargs="?")
     return parser
+
+
+def run_service(args: argparse.Namespace) -> Any:
+    from omni.envs import Service, default_home
+    from omni.models import PROFILES, ensure
+
+    service = Service(default_home())
+    if args.command == "init":
+        service.home.mkdir(parents=True, exist_ok=True)
+        if not service.config_path.exists():
+            service.config_path.write_text(f'profile = "{args.profile}"\n', encoding="utf-8")
+        for spec in (PROFILES[args.profile].embedder, PROFILES[args.profile].reranker):
+            ensure(spec, service.models_dir)
+        return {"home": str(service.home), "profile": args.profile}
+    if args.command == "add":
+        return vars(service.add(args.paths, args.env)) | {"projects": None}
+    if args.command == "sync":
+        started = time.perf_counter()
+        reports = {env: vars(service.sync(env)) | {"projects": None} for env in ([args.env] if args.env else service.envs())}
+        return {"envs": reports, "seconds": round(time.perf_counter() - started, 3)}
+    if args.command == "remove":
+        service.remove(args.env, args.project)
+        return {"removed": args.project}
+    if args.command == "doctor":
+        from omni.doctor import run_doctor
+
+        return {"env": args.env, "findings": run_doctor(service.db(args.env), service.model_id)}
+    from omni.tools import dispatch
+
+    return dispatch(service, args.name, json.loads(args.arguments))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -28,7 +76,14 @@ def main(argv: list[str] | None = None) -> int:
 
         print(run_bench(Path.cwd(), set(args.suites.split(",")), args.profile, args.out))
         return 0
-    return 2
+    from omni.envs import ToolError
+
+    try:
+        print(json.dumps(run_service(args), indent=1, default=str))
+    except ToolError as error:
+        print(json.dumps({"error": error.code, "message": error.message, "candidates": error.candidates}, indent=1))
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
