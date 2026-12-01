@@ -1,0 +1,30 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+WORKSPACE = Path(os.environ["ARENA_WORKSPACE"])
+
+
+def repo(name):
+    return WORKSPACE / name
+
+
+def text(rel):
+    return (WORKSPACE / rel).read_text(encoding="utf-8")
+
+
+def python_tests(name):
+    paths = [str(repo(n)) for n in ("acme-common", name)]
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(paths), BILLING_CONFIG=str(repo("billing-worker") / "config" / "app.yml"))
+    done = subprocess.run([sys.executable, "-m", "pytest", "-q", str(repo(name) / "tests")], cwd=repo(name), env=env)
+    return done.returncode == 0
+
+
+def importable(name):
+    for path in (repo("acme-common"), repo(name)):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+
+def test_C2_fetch_order_falls_back_to_archive():
+    assert "/v1/archive/orders/" in text("billing-worker/worker/orders_client.py")

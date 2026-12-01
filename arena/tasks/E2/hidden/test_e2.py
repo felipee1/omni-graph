@@ -1,0 +1,31 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+WORKSPACE = Path(os.environ["ARENA_WORKSPACE"])
+
+
+def repo(name):
+    return WORKSPACE / name
+
+
+def text(rel):
+    return (WORKSPACE / rel).read_text(encoding="utf-8")
+
+
+def python_tests(name):
+    paths = [str(repo(n)) for n in ("acme-common", name)]
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(paths), BILLING_CONFIG=str(repo("billing-worker") / "config" / "app.yml"))
+    done = subprocess.run([sys.executable, "-m", "pytest", "-q", str(repo(name) / "tests")], cwd=repo(name), env=env)
+    return done.returncode == 0
+
+
+def importable(name):
+    for path in (repo("acme-common"), repo(name)):
+        if str(path) not in sys.path:
+            sys.path.insert(0, str(path))
+
+def test_E2_health_has_version():
+    source = text("orders-api/app/routes.py")
+    assert "version" in source.split("def health")[1]

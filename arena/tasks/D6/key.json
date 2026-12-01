@@ -1,0 +1,11 @@
+{
+  "answer": [
+    "no",
+    "getattr",
+    "action header",
+    "dispatch"
+  ],
+  "wrong": [
+    "safe to remove"
+  ]
+}

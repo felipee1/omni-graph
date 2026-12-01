@@ -122,7 +122,9 @@ class Embedder(OnnxModel):
         hidden, mask = self.run(self.tokenizer.encode_batch(texts))
         if self.spec.pooling == "mean":
             weights = mask[:, :, None].astype(np.float32)
-            pooled = (hidden * weights).sum(axis=1) / np.maximum(weights.sum(axis=1), 1.0)
+            pooled: Matrix = np.asarray(
+                (hidden * weights).sum(axis=1) / np.maximum(weights.sum(axis=1), 1.0), dtype=np.float32
+            )
         else:
             pooled = hidden[:, 0, :]
         norms = np.linalg.norm(pooled, axis=1, keepdims=True)

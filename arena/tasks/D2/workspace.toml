@@ -1,0 +1,12 @@
+home = "orders-api"
+category = "D"
+
+[conditions]
+C0 = ["orders-api"]
+C1 = ["orders-api", "storefront", "billing-worker", "acme-common", "analytics"]
+C2 = ["orders-api", "storefront", "billing-worker", "acme-common", "analytics"]
+C3 = ["orders-api"]
+
+[instructions]
+C2 = "rules-and-knowledge"
+C3 = "omni"

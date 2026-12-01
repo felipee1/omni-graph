@@ -1,0 +1,9 @@
+{
+  "answer": [
+    "billing-worker",
+    "acme.orders.created"
+  ],
+  "wrong": [
+    "analytics"
+  ]
+}
