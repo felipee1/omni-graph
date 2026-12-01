@@ -1,0 +1,10 @@
+kafka:
+  bootstrap: kafka-1.acme.internal:9092
+  group_id: billing-worker
+topics:
+  order_created: acme.orders.created
+  order_cancelled: acme.orders.cancelled
+  invoice_issued: acme.invoices.issued
+invoices:
+  due_days: 14
+  default_currency: EUR

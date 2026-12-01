@@ -1,0 +1,56 @@
+{
+  "clusters": [
+    {
+      "id": "cl1",
+      "kind": "skill",
+      "should_be_one": true,
+      "members": [
+        "skill:add-fastapi-endpoint",
+        "skill:new-rest-endpoint",
+        "skill:api-route-checklist",
+        "skill:openapi-first-endpoint",
+        "skill:http-handler-howto"
+      ]
+    },
+    {
+      "id": "cl2",
+      "kind": "claim",
+      "should_be_one": true,
+      "members": [
+        "pp01.a",
+        "pp01.b"
+      ]
+    },
+    {
+      "id": "cl3",
+      "kind": "claim",
+      "should_be_one": true,
+      "members": [
+        "pp02.a",
+        "pp02.b"
+      ]
+    },
+    {
+      "id": "cl4",
+      "kind": "claim",
+      "should_be_one": true,
+      "members": [
+        "pp07.a",
+        "pp07.b"
+      ]
+    },
+    {
+      "id": "cl5",
+      "kind": "claim",
+      "should_be_one": true,
+      "members": [
+        "pp06.a",
+        "pp06.b"
+      ]
+    }
+  ],
+  "separate": [
+    "skill:add-kafka-consumer",
+    "skill:release-service"
+  ]
+}

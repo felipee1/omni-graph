@@ -1,0 +1,54 @@
+[
+  {
+    "label": "P5",
+    "subtype": "gotcha",
+    "statement": "GET /v1/orders/{order_id} returns 404 for orders older than 90 days because they are archived; read them with GET /v1/archive/orders/{order_id}.",
+    "when": "reading an order that may be older than 90 days",
+    "do": "call GET /v1/archive/orders/{order_id} when the live endpoint returns 404 for an old order",
+    "avoid": "treating a 404 from GET /v1/orders/{order_id} as proof that the order does not exist",
+    "why": "a nightly job moves orders older than ARCHIVE_AFTER_DAYS out of the live table",
+    "anchors": ["orders-api:app/routes.py#get_order_endpoint"],
+    "sessions": ["s-2026-10-02-a", "s-2026-10-19-b"]
+  },
+  {
+    "label": "L2",
+    "subtype": "fact",
+    "statement": "The billing worker reads only order_id, total and currency from the order-created event and ignores other fields, so adding fields to the event is safe.",
+    "when": "changing the order-created event payload",
+    "do": "add fields freely; rename or remove only after billing is updated",
+    "why": "handle_order_created is a tolerant reader",
+    "anchors": ["billing-worker:worker/handlers.py#handle_order_created"],
+    "sessions": ["s-2026-09-11-a"]
+  },
+  {
+    "label": "L3",
+    "subtype": "gotcha",
+    "statement": "A client retry after a 500 from POST /v1/orders can create a duplicate order, because the order is stored before the event is published.",
+    "when": "the order-created event cannot be published",
+    "do": "deduplicate on the client's idempotency key before storing a retried order",
+    "avoid": "assuming a 500 from POST /v1/orders means no order was created",
+    "why": "create_order saves the order and then publishes; a publish failure after five attempts raises",
+    "anchors": ["orders-api:app/orders.py#create_order"],
+    "sessions": ["s-2026-11-03-c"]
+  },
+  {
+    "label": "L4",
+    "subtype": "procedure",
+    "statement": "In orders-api tests, replace the Kafka publisher with an in-memory one through set_publisher instead of starting Kafka.",
+    "when": "writing tests that create orders",
+    "do": "call app.events.set_publisher with an object that records send calls",
+    "avoid": "starting a Kafka broker for unit tests",
+    "anchors": ["orders-api:app/events.py#set_publisher"],
+    "sessions": ["s-2026-08-21-a", "s-2026-09-30-a"]
+  },
+  {
+    "label": "L5",
+    "subtype": "fact",
+    "statement": "The storefront recomputes order totals from the lines instead of using the total returned by the orders API.",
+    "when": "showing an order total in the storefront",
+    "do": "nothing; this claim was reported as incorrect",
+    "anchors": ["storefront:src/orders.ts#renderOrderTotal"],
+    "sessions": ["s-2026-07-14-a"],
+    "feedback": [{"session": "s-2026-07-20-b", "verdict": "incorrect", "note": "renderOrderTotal uses order.total"}]
+  }
+]

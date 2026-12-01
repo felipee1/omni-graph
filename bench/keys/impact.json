@@ -1,0 +1,209 @@
+{
+  "depth": 3,
+  "semantics": "Dependents are found by reverse traversal of calls, inherits and implements (and imports when the target is a file), up to 3 hops. A node that exposes or produces a contract makes every consumer of that contract a dependent (one hop). For the target itself, contracts produced by its direct callees are crossed as well (two hops). Dynamic sites are call sites that cannot be resolved statically and may reach a dependent or the target.",
+  "targets": [
+    {
+      "id": "T01",
+      "target": "orders-api:app/orders.py#create_order",
+      "required": [
+        "orders-api:app/routes.py#create_order_endpoint",
+        "orders-api:tests/test_orders.py#test_total_is_integer_cents",
+        "orders-api:tests/test_orders.py#test_empty_cart_is_rejected",
+        "orders-api:tests/test_orders.py#test_order_created_event_is_published",
+        "storefront:src/api/ordersClient.ts#ordersClient.create",
+        "storefront:src/orders.ts#placeOrder",
+        "billing-worker:worker/handlers.py#handle_order_created",
+        "billing-worker:tests/test_handlers.py#test_invoice_uses_order_total"
+      ],
+      "allowed": [
+        "storefront:src/checkout.ts#submitCheckout",
+        "storefront:src/api/ordersClient.ts#ordersClient",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#HANDLERS",
+        "billing-worker:worker/consumer.py",
+        "orders-api:app/routes.py"
+      ],
+      "forbidden_projects": ["analytics"],
+      "dynamic_sites": ["billing-worker:worker/consumer.py#dispatch"]
+    },
+    {
+      "id": "T02",
+      "target": "acme-common:acme_common/money.py#round_cents",
+      "required": [
+        "orders-api:app/orders.py#compute_total",
+        "billing-worker:worker/invoices.py#create_invoice",
+        "acme-common:acme_common/money.py#apply_percentage",
+        "acme-common:tests/test_money.py#test_round_cents_is_half_up",
+        "orders-api:app/orders.py#create_order",
+        "billing-worker:worker/handlers.py#handle_order_created",
+        "billing-worker:worker/handlers.py#InvoiceActions.apply_discount",
+        "acme-common:tests/test_money.py#test_apply_percentage",
+        "orders-api:app/routes.py#create_order_endpoint",
+        "orders-api:tests/test_orders.py#test_total_is_integer_cents",
+        "orders-api:tests/test_orders.py#test_empty_cart_is_rejected",
+        "orders-api:tests/test_orders.py#test_order_created_event_is_published",
+        "billing-worker:tests/test_handlers.py#test_invoice_uses_order_total"
+      ],
+      "allowed": [
+        "billing-worker:worker/handlers.py#InvoiceActions",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#HANDLERS",
+        "billing-worker:worker/consumer.py",
+        "storefront:src/api/ordersClient.ts#ordersClient.create",
+        "storefront:src/api/ordersClient.ts#ordersClient",
+        "orders-api:app/routes.py"
+      ],
+      "forbidden_projects": ["analytics"],
+      "dynamic_sites": ["billing-worker:worker/consumer.py#dispatch"]
+    },
+    {
+      "id": "T03",
+      "target": "billing-worker:worker/handlers.py#InvoiceActions.apply_discount",
+      "required": [],
+      "allowed": [
+        "billing-worker:worker/handlers.py#InvoiceActions",
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py"
+      ],
+      "forbidden_projects": ["analytics", "storefront", "orders-api"],
+      "dynamic_sites": ["billing-worker:worker/consumer.py#dispatch"],
+      "verdict_not": "no known dependents"
+    },
+    {
+      "id": "T04",
+      "target": "orders-api:app/events.py#OrderCreated",
+      "required": [
+        "orders-api:app/events.py#build_order_created",
+        "orders-api:app/events.py#publish_order_created",
+        "orders-api:app/orders.py#create_order",
+        "billing-worker:worker/handlers.py#handle_order_created"
+      ],
+      "allowed": [
+        "orders-api:app/routes.py#create_order_endpoint",
+        "orders-api:tests/test_orders.py#test_total_is_integer_cents",
+        "orders-api:tests/test_orders.py#test_empty_cart_is_rejected",
+        "orders-api:tests/test_orders.py#test_order_created_event_is_published",
+        "billing-worker:tests/test_handlers.py#test_invoice_uses_order_total",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#HANDLERS",
+        "billing-worker:worker/consumer.py"
+      ],
+      "forbidden_projects": ["analytics", "storefront"],
+      "dynamic_sites": ["billing-worker:worker/consumer.py#dispatch"]
+    },
+    {
+      "id": "T05",
+      "target": "orders-api:app/orders.py#get_order",
+      "required": [
+        "orders-api:app/routes.py#get_order_endpoint",
+        "orders-api:app/orders.py#cancel_order",
+        "orders-api:app/orders.py#mark_order_paid",
+        "storefront:src/api/ordersClient.ts#ordersClient.get",
+        "billing-worker:worker/orders_client.py#fetch_order",
+        "orders-api:app/routes.py#cancel_order_endpoint",
+        "orders-api:app/invoices_listener.py#handle_invoice_issued",
+        "storefront:src/orders.ts#showOrder",
+        "storefront:src/api/ordersClient.ts#ordersClient.cancel",
+        "orders-api:app/invoices_listener.py#run_invoice_listener"
+      ],
+      "allowed": [
+        "storefront:src/api/ordersClient.ts#ordersClient",
+        "storefront:src/orders.ts#cancelOrder",
+        "billing-worker:worker/handlers.py#handle_order_cancelled",
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py#HANDLERS",
+        "billing-worker:worker/consumer.py",
+        "orders-api:app/routes.py"
+      ],
+      "forbidden_projects": ["analytics"],
+      "dynamic_sites": []
+    },
+    {
+      "id": "T06",
+      "target": "billing-worker:worker/invoices.py#publish_invoice_issued",
+      "required": [
+        "billing-worker:worker/invoices.py#create_invoice",
+        "orders-api:app/invoices_listener.py#run_invoice_listener",
+        "analytics:analytics/consumers.py#consume_invoice_issued",
+        "billing-worker:worker/handlers.py#handle_order_created",
+        "billing-worker:tests/test_handlers.py#test_invoice_uses_order_total"
+      ],
+      "allowed": [
+        "orders-api:app/invoices_listener.py#handle_invoice_issued",
+        "orders-api:app/orders.py#mark_order_paid",
+        "analytics:analytics/consumers.py#SUBSCRIPTIONS",
+        "analytics:analytics/consumers.py#run",
+        "analytics:analytics/consumers.py",
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py#HANDLERS",
+        "billing-worker:worker/consumer.py"
+      ],
+      "forbidden_projects": ["storefront"],
+      "dynamic_sites": ["billing-worker:worker/consumer.py#dispatch", "analytics:analytics/consumers.py#run"]
+    },
+    {
+      "id": "T07",
+      "target": "storefront:src/api/ordersClient.ts#ordersClient.create",
+      "required": [
+        "storefront:src/orders.ts#placeOrder",
+        "storefront:src/checkout.ts#submitCheckout"
+      ],
+      "allowed": ["storefront:src/api/ordersClient.ts#ordersClient"],
+      "forbidden_projects": ["orders-api", "billing-worker", "analytics", "acme-common"],
+      "dynamic_sites": []
+    },
+    {
+      "id": "T08",
+      "target": "acme-common:acme_common/ids.py#new_order_id",
+      "required": [
+        "orders-api:app/orders.py#create_order",
+        "orders-api:app/routes.py#create_order_endpoint",
+        "orders-api:tests/test_orders.py#test_total_is_integer_cents",
+        "orders-api:tests/test_orders.py#test_empty_cart_is_rejected",
+        "orders-api:tests/test_orders.py#test_order_created_event_is_published",
+        "storefront:src/api/ordersClient.ts#ordersClient.create"
+      ],
+      "allowed": [
+        "billing-worker:worker/handlers.py#handle_order_created",
+        "billing-worker:tests/test_handlers.py#test_invoice_uses_order_total",
+        "storefront:src/api/ordersClient.ts#ordersClient",
+        "storefront:src/orders.ts#placeOrder",
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py#HANDLERS",
+        "billing-worker:worker/consumer.py",
+        "orders-api:app/routes.py"
+      ],
+      "forbidden_projects": ["analytics"],
+      "dynamic_sites": []
+    },
+    {
+      "id": "T09",
+      "target": "orders-api:app/routes.py#get_archived_order_endpoint",
+      "required": [],
+      "allowed": [],
+      "forbidden_projects": ["analytics", "storefront", "billing-worker", "acme-common"],
+      "dynamic_sites": [],
+      "verdict": "no known dependents"
+    },
+    {
+      "id": "T10",
+      "target": "billing-worker:worker/invoices.py#void_invoice",
+      "required": ["billing-worker:worker/handlers.py#handle_order_cancelled"],
+      "allowed": [
+        "billing-worker:worker/consumer.py#dispatch",
+        "billing-worker:worker/consumer.py#run",
+        "billing-worker:worker/consumer.py#HANDLERS",
+        "billing-worker:worker/consumer.py"
+      ],
+      "forbidden_projects": ["analytics", "storefront", "orders-api", "acme-common"],
+      "dynamic_sites": ["billing-worker:worker/consumer.py#dispatch"]
+    }
+  ]
+}

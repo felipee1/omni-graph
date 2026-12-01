@@ -1,0 +1,9 @@
+[project]
+name = "acme-common"
+version = "0.9.2"
+description = "Shared helpers for Acme Python services: money and identifiers."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+packages = ["acme_common"]

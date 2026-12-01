@@ -1,0 +1,13 @@
+[project]
+name = "orders-api"
+version = "1.4.0"
+description = "Acme order service: order creation, lookup, cancellation and order events."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "confluent-kafka>=2.3",
+    "acme-common>=0.9",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]

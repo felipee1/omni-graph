@@ -1,0 +1,86 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Acme Orders API", "version": "1.4.0"},
+  "paths": {
+    "/v1/orders": {
+      "post": {
+        "operationId": "create_order_endpoint",
+        "summary": "Create an order from a cart",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CartRequest"}}}
+        },
+        "responses": {
+          "201": {"description": "Order created", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}},
+          "422": {"description": "The cart is empty or a line is invalid"}
+        }
+      }
+    },
+    "/v1/orders/{order_id}": {
+      "get": {
+        "operationId": "get_order_endpoint",
+        "summary": "Read a live order",
+        "parameters": [{"name": "order_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"description": "The order", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}},
+          "404": {"description": "No live order with this ID"}
+        }
+      }
+    },
+    "/v1/orders/{order_id}/cancel": {
+      "post": {
+        "operationId": "cancel_order_endpoint",
+        "summary": "Cancel an unpaid order",
+        "parameters": [{"name": "order_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"description": "The cancelled order", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}},
+          "404": {"description": "No live order with this ID"}
+        }
+      }
+    },
+    "/v1/archive/orders/{order_id}": {
+      "get": {
+        "operationId": "get_archived_order_endpoint",
+        "summary": "Read an archived order",
+        "parameters": [{"name": "order_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {
+          "200": {"description": "The archived order", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}},
+          "404": {"description": "No archived order with this ID"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CartLine": {
+        "type": "object",
+        "required": ["sku", "quantity", "unit_price"],
+        "properties": {
+          "sku": {"type": "string"},
+          "quantity": {"type": "integer", "minimum": 1},
+          "unit_price": {"type": "string", "description": "Decimal amount as a string"}
+        }
+      },
+      "CartRequest": {
+        "type": "object",
+        "required": ["customer_id", "lines"],
+        "properties": {
+          "customer_id": {"type": "string"},
+          "currency": {"type": "string", "default": "EUR"},
+          "lines": {"type": "array", "items": {"$ref": "#/components/schemas/CartLine"}}
+        }
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "order_id": {"type": "string"},
+          "customer_id": {"type": "string"},
+          "total": {"type": "integer", "description": "Order total in integer cents"},
+          "currency": {"type": "string"},
+          "status": {"type": "string", "enum": ["created", "paid", "cancelled"]},
+          "lines": {"type": "array", "items": {"$ref": "#/components/schemas/CartLine"}}
+        }
+      }
+    }
+  }
+}

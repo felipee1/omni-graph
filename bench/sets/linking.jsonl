@@ -1,0 +1,58 @@
+{"id": "l01", "section": "doc:orders-api/docs/architecture.md#Order flow", "candidate": "orders-api:app/orders.py#create_order", "label": "documents", "split": "test"}
+{"id": "l02", "section": "doc:orders-api/docs/architecture.md#Order flow", "candidate": "http:POST:/v1/orders", "label": "documents", "split": "train"}
+{"id": "l03", "section": "doc:orders-api/docs/architecture.md#Order flow", "candidate": "orders-api:app/orders.py#compute_total", "label": "documents", "split": "train"}
+{"id": "l04", "section": "doc:orders-api/docs/architecture.md#Order flow", "candidate": "orders-api:app/events.py#publish_order_created", "label": "documents", "split": "test"}
+{"id": "l05", "section": "doc:orders-api/docs/architecture.md#Order flow", "candidate": "orders-api:app/orders.py#cancel_order", "label": "none", "split": "test"}
+{"id": "l06", "section": "doc:orders-api/docs/architecture.md#Order flow", "candidate": "orders-api:app/archive.py#get_archived_order", "label": "none", "split": "train"}
+{"id": "l07", "section": "doc:orders-api/docs/architecture.md#Order flow", "candidate": "storefront:src/money.ts#formatMoney", "label": "none", "split": "train"}
+{"id": "l08", "section": "doc:orders-api/docs/architecture.md#Retry policy", "candidate": "orders-api:app/events.py#send_with_retry", "label": "documents", "split": "train"}
+{"id": "l09", "section": "doc:orders-api/docs/architecture.md#Retry policy", "candidate": "orders-api:app/events.py#publish_order_created", "label": "documents", "split": "train"}
+{"id": "l10", "section": "doc:orders-api/docs/architecture.md#Retry policy", "candidate": "orders-api:app/events.py#publish_order_cancelled", "label": "none", "split": "train"}
+{"id": "l11", "section": "doc:orders-api/docs/architecture.md#Retry policy", "candidate": "orders-api:app/archive.py#archive_old_orders", "label": "none", "split": "train"}
+{"id": "l12", "section": "doc:orders-api/docs/architecture.md#Cancellations", "candidate": "orders-api:app/events.py#publish_order_cancelled", "label": "documents", "split": "test"}
+{"id": "l13", "section": "doc:orders-api/docs/architecture.md#Cancellations", "candidate": "orders-api:app/orders.py#cancel_order", "label": "documents", "split": "train"}
+{"id": "l14", "section": "doc:orders-api/docs/architecture.md#Cancellations", "candidate": "orders-api:app/orders.py#create_order", "label": "none", "split": "test"}
+{"id": "l15", "section": "doc:orders-api/docs/architecture.md#Bulk import", "candidate": "orders-api:app/routes.py#create_order_endpoint", "label": "none", "split": "train"}
+{"id": "l16", "section": "doc:orders-api/docs/architecture.md#Bulk import", "candidate": "orders-api:app/orders.py#create_order", "label": "none", "split": "train"}
+{"id": "l17", "section": "doc:orders-api/docs/architecture.md#Data storage", "candidate": "orders-api:app/archive.py#archive_old_orders", "label": "documents", "split": "train"}
+{"id": "l18", "section": "doc:orders-api/docs/architecture.md#Data storage", "candidate": "orders-api:app/repository.py#OrderRepository", "label": "documents", "split": "train"}
+{"id": "l19", "section": "doc:orders-api/docs/architecture.md#Data storage", "candidate": "orders-api:app/events.py#publish_order_created", "label": "none", "split": "test"}
+{"id": "l20", "section": "doc:orders-api/docs/architecture.md#Publishing order events", "candidate": "orders-api:app/events.py#publish_order_created", "label": "documents", "split": "test"}
+{"id": "l21", "section": "doc:orders-api/docs/architecture.md#Publishing order events", "candidate": "orders-api:app/orders.py#compute_total", "label": "none", "split": "train"}
+{"id": "l22", "section": "doc:billing-worker/docs/runbook.md#What the worker does", "candidate": "billing-worker:worker/handlers.py#handle_order_created", "label": "documents", "split": "train"}
+{"id": "l23", "section": "doc:billing-worker/docs/runbook.md#What the worker does", "candidate": "billing-worker:worker/invoices.py#create_invoice", "label": "documents", "split": "train"}
+{"id": "l24", "section": "doc:billing-worker/docs/runbook.md#What the worker does", "candidate": "billing-worker:worker/handlers.py#InvoiceActions.apply_discount", "label": "none", "split": "train"}
+{"id": "l25", "section": "doc:billing-worker/docs/runbook.md#Consumer lag", "candidate": "billing-worker:worker/consumer.py#run", "label": "documents", "split": "train"}
+{"id": "l26", "section": "doc:billing-worker/docs/runbook.md#Consumer lag", "candidate": "billing-worker:worker/invoices.py#create_invoice", "label": "none", "split": "train"}
+{"id": "l27", "section": "doc:billing-worker/docs/runbook.md#Replaying events", "candidate": "billing-worker:worker/handlers.py#InvoiceActions.apply_credit", "label": "none", "split": "train"}
+{"id": "l28", "section": "doc:billing-worker/docs/runbook.md#Finance actions", "candidate": "billing-worker:worker/consumer.py#dispatch", "label": "documents", "split": "test"}
+{"id": "l29", "section": "doc:billing-worker/docs/runbook.md#Finance actions", "candidate": "billing-worker:worker/handlers.py#InvoiceActions.apply_discount", "label": "documents", "split": "test"}
+{"id": "l30", "section": "doc:billing-worker/docs/runbook.md#Finance actions", "candidate": "billing-worker:worker/handlers.py#InvoiceActions.apply_credit", "label": "documents", "split": "train"}
+{"id": "l31", "section": "doc:billing-worker/docs/runbook.md#Finance actions", "candidate": "billing-worker:worker/handlers.py#handle_order_cancelled", "label": "none", "split": "train"}
+{"id": "l32", "section": "doc:billing-worker/docs/runbook.md#Due dates", "candidate": "billing-worker:worker/invoices.py#create_invoice", "label": "documents", "split": "train"}
+{"id": "l33", "section": "doc:billing-worker/docs/runbook.md#Due dates", "candidate": "billing-worker:worker/invoices.py#void_invoice", "label": "none", "split": "test"}
+{"id": "l34", "section": "doc:acme-common/README.md#Money", "candidate": "acme-common:acme_common/money.py#round_cents", "label": "documents", "split": "train"}
+{"id": "l35", "section": "doc:acme-common/README.md#Money", "candidate": "acme-common:acme_common/money.py#to_major", "label": "documents", "split": "test"}
+{"id": "l36", "section": "doc:acme-common/README.md#Money", "candidate": "acme-common:acme_common/money.py#apply_percentage", "label": "documents", "split": "train"}
+{"id": "l37", "section": "doc:acme-common/README.md#Money", "candidate": "acme-common:acme_common/ids.py#new_order_id", "label": "none", "split": "test"}
+{"id": "l38", "section": "doc:acme-common/README.md#Identifiers", "candidate": "acme-common:acme_common/ids.py#new_order_id", "label": "documents", "split": "train"}
+{"id": "l39", "section": "doc:acme-common/README.md#Identifiers", "candidate": "acme-common:acme_common/money.py#round_cents", "label": "none", "split": "test"}
+{"id": "l40", "section": "doc:storefront/README.md#Talking to the orders API", "candidate": "storefront:src/api/ordersClient.ts#ordersClient", "label": "documents", "split": "train"}
+{"id": "l41", "section": "doc:storefront/README.md#Talking to the orders API", "candidate": "storefront:src/money.ts#formatMoney", "label": "documents", "split": "train"}
+{"id": "l42", "section": "doc:storefront/README.md#Talking to the orders API", "candidate": "storefront:src/api/cmsClient.ts#fetchOrdersPageCopy", "label": "none", "split": "train"}
+{"id": "l43", "section": "doc:storefront/README.md#Page copy", "candidate": "storefront:src/api/cmsClient.ts#fetchOrdersPageCopy", "label": "documents", "split": "test"}
+{"id": "l44", "section": "doc:storefront/README.md#Page copy", "candidate": "storefront:src/api/ordersClient.ts#ordersClient", "label": "none", "split": "test"}
+{"id": "l45", "section": "doc:orders-api/README.md#Endpoints", "candidate": "orders-api:app/routes.py#create_order_endpoint", "label": "documents", "split": "train"}
+{"id": "l46", "section": "doc:orders-api/README.md#Endpoints", "candidate": "orders-api:app/routes.py#get_order_endpoint", "label": "documents", "split": "train"}
+{"id": "l47", "section": "doc:orders-api/README.md#Endpoints", "candidate": "orders-api:app/routes.py#cancel_order_endpoint", "label": "documents", "split": "train"}
+{"id": "l48", "section": "doc:orders-api/README.md#Endpoints", "candidate": "orders-api:app/routes.py#get_archived_order_endpoint", "label": "documents", "split": "train"}
+{"id": "l49", "section": "doc:orders-api/README.md#Endpoints", "candidate": "orders-api:app/routes.py#health", "label": "none", "split": "test"}
+{"id": "l50", "section": "doc:orders-api/README.md#Tests", "candidate": "orders-api:app/events.py#set_publisher", "label": "documents", "split": "train"}
+{"id": "l51", "section": "doc:orders-api/README.md#Tests", "candidate": "orders-api:app/archive.py#archive_old_orders", "label": "none", "split": "train"}
+{"id": "l52", "section": "doc:analytics/README.md#Sources", "candidate": "analytics:analytics/consumers.py#consume_events", "label": "documents", "split": "train"}
+{"id": "l53", "section": "doc:analytics/README.md#Sources", "candidate": "analytics:analytics/consumers.py#consume_orders_v2", "label": "documents", "split": "train"}
+{"id": "l54", "section": "doc:analytics/README.md#Sources", "candidate": "analytics:analytics/consumers.py#consume_invoice_issued", "label": "documents", "split": "test"}
+{"id": "l55", "section": "doc:analytics/README.md#Sources", "candidate": "analytics:analytics/reports.py#DailyRevenue.report", "label": "none", "split": "train"}
+{"id": "l56", "section": "doc:orders-api/docs/legacy-notes.md#Totals in the first version", "candidate": "acme-common:acme_common/money.py#round_cents", "label": "none", "split": "train"}
+{"id": "l57", "section": "doc:orders-api/docs/legacy-notes.md#Totals in the first version", "candidate": "orders-api:app/orders.py#compute_total", "label": "none", "split": "train"}
+{"id": "l58", "section": "doc:orders-api/docs/legacy-notes.md#Kafka in the first version", "candidate": "orders-api:app/events.py#publish_order_created", "label": "none", "split": "train"}

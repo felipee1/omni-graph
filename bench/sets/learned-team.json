@@ -1,0 +1,12 @@
+[
+  {
+    "label": "P8",
+    "subtype": "fact",
+    "statement": "GET /v1/orders/{order_id} returns every order regardless of its age; old orders are never archived.",
+    "when": "reading historical orders for a report",
+    "do": "call GET /v1/orders/{order_id} for any order ID",
+    "why": "the data team has always read orders this way",
+    "anchors": [],
+    "sessions": ["t-2026-06-01-a"]
+  }
+]

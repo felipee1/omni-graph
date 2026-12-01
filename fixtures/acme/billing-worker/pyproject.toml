@@ -1,0 +1,10 @@
+[project]
+name = "billing-worker"
+version = "2.1.0"
+description = "Consumes order events and issues invoices."
+requires-python = ">=3.11"
+dependencies = [
+    "confluent-kafka>=2.3",
+    "requests>=2.31",
+    "acme-common>=0.9",
+]
