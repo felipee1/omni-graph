@@ -2,6 +2,8 @@
 
 SHA-256 of goals.toml and every file under bench/keys/, bench/sets/, fixtures/acme/ and arena/tasks/*/hidden/. Written by the unattended run; to be reviewed by a human. Checked by scripts/check_frozen.py.
 
+Refreshed 2026-12-01 after a human decision (FINDINGS item 3 and 5): goals.toml drops the N3 gate and defers L1.recall and L1.ece until the linking test set has at least 100 pairs. No other frozen file changed.
+
 `04fe0c0a4d606afd4ea41f15faa93de92a23b670f671af0cda54440807724c73`  `arena/tasks/A1/hidden/test_a1.py`
 `9dc5628ec54ea0d76316f806a1c51d9d2470acdb0fbe74e283969e36a658d651`  `arena/tasks/A2/hidden/test_a2.py`
 `f3064b792e036b2c56d7764e5d28bbcc4f11f8d1b1c893ae9e6c59b24f4e54bd`  `arena/tasks/A3/hidden/test_a3.py`
@@ -103,4 +105,4 @@ SHA-256 of goals.toml and every file under bench/keys/, bench/sets/, fixtures/ac
 `73120a04bf45cf9687e2ed3ea9c4733e3fac86fb66b4045fec2e8d3e002b599b`  `fixtures/acme/team/handbook/.omni/rules/report-rounding.md`
 `e41b65814173258daf5ad6cbfd625188ed5538d38f00c33e3de2d4f20e69d79e`  `fixtures/acme/team/handbook/README.md`
 `fd2747cff36beb649d19f84428d60223e7d65ce9ceccbbd851a52c8589b3daa0`  `fixtures/acme/team/handbook/reports/period.py`
-`72e1abe2ac7f0b893bc24f5482b70dafc76efef3487825e161f11a7d75bde648`  `goals.toml`
+`0221e07133936480a75dd9987f22be69a94912b954071dd484c339ac436d7ca9`  `goals.toml`

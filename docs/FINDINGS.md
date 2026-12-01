@@ -82,6 +82,19 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — Human decisions on items 1–10
+
+- Items 1, 2, 10: approved as taken.
+- Item 3: N3 (v0.8) is no longer a gate. `goals.toml` now lists N0, N1, N2 for M1.baselines and Q1 beats only N2.
+  `docs/FREEZE.md` refreshed with a note; no other frozen file changed.
+- Item 4: thresholds unchanged. M3/M4 accepted provisionally; work moves to M5 so learned claims exist. Portuguese
+  queries are evaluated under the `multilingual` profile. Re-measure after M5; a stronger reranker may then be tried.
+- Item 5: keep the cross-encoder + cosine model. `L1.recall` and `L1.ece` carry `defer_until = pairs >= 100` in
+  `goals.toml` and report `pending` until the linking test set reaches 100 pairs.
+- Items 6 and 9: nothing deleted; re-evaluate after M5/M6, on larger slices and on the holdout.
+- Item 7: investigate why a 1-hop `produces` neighbour of the top contract ranks 11th before any model or card change.
+- Item 8: make scale indexing resumable and memory-capped; the human runs `omni bench --suites perf` outside Claude Code.
+
 ### 2026-12-01 — goals after applying PLAN 6.2 slice gating
 
 `omni goals --milestone M4` (same bench file): passed 14, failed 9, pending 6, blocked 6. Failing: C1 (E9, UC06),

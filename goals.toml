@@ -62,7 +62,7 @@ title = "E9 and R1 on macOS and Linux (CI matrix)"
 id = "M1.baselines"
 milestone = "M1"
 kind = "baselines"
-baselines = ["N0", "N1", "N2", "N3"]
+baselines = ["N0", "N1", "N2"]
 suites = ["retrieval"]
 title = "Baseline numbers recorded"
 
@@ -130,7 +130,7 @@ suite = "retrieval"
 metric = "ndcg@10"
 slice = "all"
 min = 0.70
-beats = [{ baseline = "N2", margin = 0.10 }, { baseline = "N3", margin = 0.10 }]
+beats = [{ baseline = "N2", margin = 0.10 }]
 title = "nDCG@10 on the golden set"
 
 [[goal]]
@@ -259,6 +259,7 @@ kind = "metric"
 suite = "linking"
 metric = "recall"
 min = 0.70
+defer_until = { metric = "pairs", min = 100 }
 title = "Doc-code linking recall"
 
 [[goal]]
@@ -268,6 +269,7 @@ kind = "metric"
 suite = "linking"
 metric = "ece"
 max = 0.05
+defer_until = { metric = "pairs", min = 100 }
 title = "Doc-code linking calibration error"
 
 [[goal]]

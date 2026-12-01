@@ -190,6 +190,12 @@ def evaluate_metric(run: Run, goal: dict[str, Any]) -> Outcome:
             ok = ok and beat_ok
         notes.append(note)
     status = "FAIL" if not ok else "blocked" if blocked else "pass"
+    defer = goal.get("defer_until")
+    if status == "FAIL" and defer:
+        measured = run.results.get("suites", {}).get(goal["suite"], {}).get("metrics", {}).get(defer["metric"], 0)
+        if measured < defer["min"]:
+            notes.append(f"deferred: {defer['metric']} {measured} < {defer['min']} (human decision)")
+            return Outcome(goal=goal["id"], title=goal["title"], status="pending", value="; ".join(notes))
     size = slice_size(run, goal)
     if status == "FAIL" and goal.get("slice", "all") != "all" and size < SLICE_GATE:
         status = "pending"
