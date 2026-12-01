@@ -1,6 +1,9 @@
 import sqlite3
+from pathlib import Path
 
+from omni.envs import Service
 from omni.ontology import INTENTS, PREDICATES
+from omni.scan import file_hash
 from omni.store import edge_confidence
 from omni.vectors import VectorIndex, stored_checksum
 
@@ -40,8 +43,44 @@ def ontology_findings() -> list[str]:
     return found
 
 
-def run_doctor(db: sqlite3.Connection, model_id: str) -> list[str]:
-    findings = []
+def cycle_findings(db: sqlite3.Connection) -> list[str]:
+    found: list[str] = []
+    for name in [n for n, spec in PREDICATES.items() if spec.get("acyclic")]:
+        graph: dict[str, list[str]] = {}
+        for src, dst in db.execute("SELECT src, dst FROM edges WHERE predicate = ? AND state = 'active'", (name,)):
+            graph.setdefault(src, []).append(dst)
+        state: dict[str, int] = {}
+        for start in graph:
+            stack = [(start, iter(graph.get(start, [])))]
+            state[start] = state.get(start, 1)
+            while stack and not found:
+                node, children = stack[-1]
+                child = next(children, None)
+                if child is None:
+                    state[node] = 2
+                    stack.pop()
+                elif state.get(child) == 1:
+                    found.append(f"cycle in acyclic predicate {name} at {child}")
+                elif child not in state:
+                    state[child] = 1
+                    stack.append((child, iter(graph.get(child, []))))
+    return found
+
+
+def global_findings(db: sqlite3.Connection, root: Path) -> list[str]:
+    found = []
+    for locator, digest in db.execute("SELECT locator, content_hash FROM extraction_units WHERE project_id IS NULL AND state = 'active'"):
+        path = root / str(locator).removeprefix("global:")
+        if not path.exists():
+            found.append(f"global copy without its file: {locator}")
+        elif file_hash(path) != digest:
+            found.append(f"global copy differs from its file: {locator}")
+    return found
+
+
+def run_doctor(service: Service, env: str) -> list[str]:
+    db, model_id = service.db(env), service.model_id
+    findings = global_findings(db, service.home / "global" / "sources") + cycle_findings(db)
     for label, query in CHECKS.items():
         rows = db.execute(query).fetchall()
         findings += [f"{label}: {row[0]}" for row in rows[:20]]

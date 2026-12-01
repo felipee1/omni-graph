@@ -215,6 +215,8 @@ class Indexer:
                 node_id = insert_node(self.db, draft, owner[0], unit_id, parent, now)
             ids[draft.key] = node_id
             write_revision(self.db, node_id, draft, planned[draft.key], self.model_id, self.ensure_batch(), now)
+            if draft.origin:
+                self.supersede_origin(draft.origin, node_id, now)
             previous = old.get(draft.key)
             if previous is not None and previous["rev_ast"] and draft.ast_hash and previous["rev_ast"] != draft.ast_hash:
                 stale_dependents(self.db, node_id, "anchor logic changed", now)
@@ -223,6 +225,12 @@ class Indexer:
                 stale_dependents(self.db, row["id"], "anchor removed", now)
                 tombstone(self.db, row["id"], now)
                 self.key_projects.add(owner[1])
+
+    def supersede_origin(self, origin: str, copy: str, now: int) -> None:
+        if self.db.execute("SELECT 1 FROM nodes WHERE id = ? AND id != ? AND state NOT IN ('tombstoned', 'superseded')", (origin, copy)).fetchone():
+            self.db.execute("DELETE FROM edges WHERE (src = ? OR dst = ?) AND predicate NOT IN ('supersedes', 'derived_from')", (origin, origin))
+            self.db.execute("UPDATE nodes SET state = 'superseded', superseded_by = ?, updated_at = ? WHERE id = ?", (copy, now, origin))
+            self.db.execute("INSERT OR REPLACE INTO aliases (old_id, new_id) VALUES (?, ?)", (origin, copy))
 
     def node_id(self, key: str | None) -> str | None:
         row = self.db.execute("SELECT id FROM nodes WHERE canonical_key = ?", (key,)).fetchone() if key else None

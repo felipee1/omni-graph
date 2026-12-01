@@ -39,6 +39,12 @@ def build_parser() -> argparse.ArgumentParser:
     rollback = commands.add_parser("rollback", help="roll back a batch")
     rollback.add_argument("batch")
     rollback.add_argument("--env", default="default")
+    sql = commands.add_parser("sql", help="read-only SQL against one environment")
+    sql.add_argument("query")
+    sql.add_argument("--env", default="default")
+    promote = commands.add_parser("promote", help="promote a claim, rule, skill or mode to global sources")
+    promote.add_argument("id")
+    promote.add_argument("--env", default="default")
     commands.add_parser("tools", help="print the tool schemas")
     commands.add_parser("daemon", help="run the daemon in the foreground")
     commands.add_parser("mcp", help="stdio MCP proxy to the daemon")
@@ -47,6 +53,41 @@ def build_parser() -> argparse.ArgumentParser:
     tool.add_argument("name")
     tool.add_argument("arguments", default="{}", nargs="?")
     return parser
+
+
+def sleep_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.sleep import apply_run, omni_sleep, prepare
+
+    if args.apply:
+        return apply_run(service, args.env, args.apply)
+    return prepare(service, args.env) if args.prepare else omni_sleep(service, args.env)
+
+
+def rollback_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.batches import rollback
+
+    return rollback(service, args.env, args.batch)
+
+
+def sql_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.operations import run_sql
+
+    return run_sql(service, args.env, args.query)
+
+
+def promote_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.operations import promote
+
+    return promote(service, args.env, args.id)
+
+
+def doctor_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.doctor import run_doctor
+
+    return {"env": args.env, "findings": run_doctor(service, args.env)}
+
+
+OPERATIONS = {"sleep": sleep_command, "rollback": rollback_command, "sql": sql_command, "promote": promote_command, "doctor": doctor_command}
 
 
 def run_service(args: argparse.Namespace) -> Any:
@@ -70,17 +111,8 @@ def run_service(args: argparse.Namespace) -> Any:
     if args.command == "remove":
         service.remove(args.env, args.project)
         return {"removed": args.project}
-    if args.command in {"sleep", "rollback"}:
-        from omni.batches import rollback
-        from omni.sleep import apply_run, omni_sleep, prepare
-
-        if args.command == "rollback":
-            return rollback(service, args.env, args.batch)
-        return apply_run(service, args.env, args.apply) if args.apply else prepare(service, args.env) if args.prepare else omni_sleep(service, args.env)
-    if args.command == "doctor":
-        from omni.doctor import run_doctor
-
-        return {"env": args.env, "findings": run_doctor(service.db(args.env), service.model_id)}
+    if args.command in OPERATIONS:
+        return OPERATIONS[args.command](service, args)
     from omni.tools import dispatch
 
     return dispatch(service, args.name, json.loads(args.arguments))

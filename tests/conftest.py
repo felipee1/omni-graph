@@ -91,6 +91,27 @@ class Env:
         return hashlib.sha256(self.db_file().read_bytes()).hexdigest()
 
 
+SLOTS = ("statement", "subtype", "when", "do", "avoid", "why")
+SEEDS = {s["label"]: s for name in ("learned-acme.json", "learned-team.json")
+         for s in json.loads((ROOT / "bench" / "sets" / name).read_text(encoding="utf-8"))}
+
+
+def add_team(env: Env) -> str:
+    target = env.base / "repos" / "handbook"
+    shutil.copytree(FIXTURE / "team" / "handbook", target)
+    env.service.add([target], "team")
+    return "handbook"
+
+
+def learn_seed_in(env: Env, workspace: str, label: str, session: str) -> str:
+    seed = SEEDS[label]
+    draft = {k: seed[k] for k in SLOTS if k in seed} | {"anchors": seed.get("anchors", [])}
+    proposal = env.call("omni_propose_knowledge", workspace=workspace, draft=draft, session_id=session)
+    result = env.call("omni_commit_knowledge", workspace=workspace, proposal_id=proposal["proposal_id"], session_id=session,
+                      ops=[{"op": "CREATE", "confirmed": True}])
+    return str(result["results"][0]["id"])
+
+
 def build(base: Path, profile: str = "en") -> Env:
     for name in REPOS:
         shutil.copytree(FIXTURE / name, base / "repos" / name)

@@ -11,6 +11,7 @@ PARSER = MarkdownIt("commonmark")
 TARGET_TOKENS = 400
 DOC_PRIOR = (0.8, 5.0)
 FILE_PRIOR = (0.9, 10.0)
+SLOTS = ("statement", "when", "do", "avoid", "why")
 
 
 def parse_scalar(value: str) -> Any:
@@ -110,13 +111,18 @@ class MarkdownFile:
 
     def whole(self, key: str, kind: str, subtype: str, body: str, prior: tuple[float, float]) -> NodeDraft:
         fields = {"lines": [1, len(self.lines)], "path": self.display, "front_matter": self.meta}
+        if kind == "claim" and subtype != "rule":
+            fields["slots"] = {k: str(self.meta[k]) for k in SLOTS if k in self.meta}
         return NodeDraft(key=key, kind=kind, subtype=subtype, title=self.title(), body=body, span=f"{self.display}:L1-L{len(self.lines)}",
-                         content_hash=sha(self.source), chunks=chunk(self.title(), body, self.count), fields=fields, prior=prior)
+                         content_hash=sha(self.source), chunks=chunk(self.title(), body, self.count), fields=fields, prior=prior,
+                         origin=str(self.meta["origin_id"]) if self.meta.get("origin_id") else None)
 
 
 def role_of(display: str) -> str:
     parts = PurePosixPath(display).parts
     folder = parts[-2] if len(parts) > 1 else ""
+    if folder == "claims" and parts[0] == "global":
+        return "claim"
     if folder in {"rules", "skills", "modes"} and (parts[0] == "global" or ".omni" in parts):
         return folder[:-1]
     return "doc"
@@ -128,6 +134,8 @@ def extract_markdown(display: str, source: str, count: Counter) -> Extraction:
     slug = str(page.meta.get("name") or PurePosixPath(display).stem)
     if role == "rule":
         page.out.nodes.append(page.whole(f"rule:{display}", "claim", "rule", page.body.strip(), FILE_PRIOR))
+    elif role == "claim":
+        page.out.nodes.append(page.whole(f"claim:{display}", "claim", str(page.meta.get("subtype") or "fact"), page.body.strip(), FILE_PRIOR))
     elif role == "mode":
         page.out.nodes.append(page.whole(f"mode:{slug}", "mode", "", page.body.strip(), FILE_PRIOR))
     elif role == "skill":

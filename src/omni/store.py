@@ -74,9 +74,10 @@ def insert_node(db: sqlite3.Connection, draft: NodeDraft, project: str | None, u
     node_id = ulid(now)
     a, b = prior(*draft.prior)
     db.execute(
-        "INSERT INTO nodes (id, kind, canonical_key, project_id, unit_id, parent_id, title, subtype, trust_a, trust_b,"
-        " trust_updated_at, searchable, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (node_id, draft.kind, draft.key, project, unit, parent, draft.title, draft.subtype, a, b, now, int(draft.searchable), now, now),
+        "INSERT INTO nodes (id, kind, canonical_key, project_id, unit_id, parent_id, origin_id, title, subtype, trust_a, trust_b,"
+        " trust_updated_at, searchable, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (node_id, draft.kind, draft.key, project, unit, parent, draft.origin, draft.title, draft.subtype, a, b, now, int(draft.searchable),
+         now, now),
     )
     return node_id
 

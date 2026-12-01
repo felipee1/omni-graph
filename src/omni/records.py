@@ -18,6 +18,7 @@ class NodeDraft(BaseModel):
     chunks: list[str] = Field(default_factory=list)
     tags: str = ""
     prior: tuple[float, float] = (0.99, 50.0)
+    origin: str | None = None
 
 
 class EdgeDraft(BaseModel):
