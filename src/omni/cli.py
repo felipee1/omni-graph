@@ -7,6 +7,24 @@ from pathlib import Path
 from typing import Any
 
 
+def add_operations(commands: Any) -> None:
+    doctor = commands.add_parser("doctor", help="check the environment database")
+    doctor.add_argument("--env", default="default")
+    sleep = commands.add_parser("sleep", help="prepare and apply consolidation from a snapshot")
+    sleep.add_argument("--env", default="default")
+    sleep.add_argument("--prepare", action="store_true", help="only prepare a run from a snapshot")
+    sleep.add_argument("--apply", metavar="RUN", help="apply a prepared run with compare-and-set")
+    rollback = commands.add_parser("rollback", help="roll back a batch")
+    rollback.add_argument("batch")
+    rollback.add_argument("--env", default="default")
+    sql = commands.add_parser("sql", help="read-only SQL against one environment")
+    sql.add_argument("query")
+    sql.add_argument("--env", default="default")
+    promote = commands.add_parser("promote", help="promote a claim, rule, skill or mode to global sources")
+    promote.add_argument("id")
+    promote.add_argument("--env", default="default")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="omni")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -30,21 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     remove = commands.add_parser("remove", help="remove a project from an environment")
     remove.add_argument("project")
     remove.add_argument("--env", default="default")
-    doctor = commands.add_parser("doctor", help="check the environment database")
-    doctor.add_argument("--env", default="default")
-    sleep = commands.add_parser("sleep", help="prepare and apply consolidation from a snapshot")
-    sleep.add_argument("--env", default="default")
-    sleep.add_argument("--prepare", action="store_true", help="only prepare a run from a snapshot")
-    sleep.add_argument("--apply", metavar="RUN", help="apply a prepared run with compare-and-set")
-    rollback = commands.add_parser("rollback", help="roll back a batch")
-    rollback.add_argument("batch")
-    rollback.add_argument("--env", default="default")
-    sql = commands.add_parser("sql", help="read-only SQL against one environment")
-    sql.add_argument("query")
-    sql.add_argument("--env", default="default")
-    promote = commands.add_parser("promote", help="promote a claim, rule, skill or mode to global sources")
-    promote.add_argument("id")
-    promote.add_argument("--env", default="default")
+    add_operations(commands)
     tools = commands.add_parser("tools", help="print the tool schemas")
     tools.add_argument("--markdown", action="store_true", help="print TOOLS.md")
     commands.add_parser("daemon", help="run the daemon in the foreground")

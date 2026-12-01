@@ -21,22 +21,8 @@ Newest entries first.
    against N3 (Q1, M1.baselines) show `blocked`, not pass. Options: run the bench on Linux/macOS CI, or
    install WSL. The driver's output parsing is unverified because v0.8 could not be run.
    **Blocks:** M1.baselines; the N3 comparison inside Q1.
-4. **Brief quality Q6 (open: lock the threshold from the corrected curve).** The fit now calls the real `omni_brief`
-   per cut (the old fit applied the cut after impact-map and anchored-knowledge items were added, unlike live briefs)
-   and maximises F2 on train: cut 0.55 for `en` (train F2 0.669; 0.60 gives 0.680 in a separate run), 0.60 for
-   `multilingual`. Corrected test curve, English test queries, real briefs:
-
-   | cut | coverage | precision |
-   | --- | --- | --- |
-   | 0.50 | 0.837 | 0.457 |
-   | 0.55 | 0.807 | 0.469 |
-   | 0.60 | 0.793 | 0.512 |
-   | 0.65 | 0.793 | 0.537 |
-   | 0.70 | 0.778 | 0.553 |
-
-   Bench Q6 (all 37 test queries, Portuguese routed to the multilingual profile): coverage 0.735, precision 0.481.
-   Q6 thresholds in `goals.toml` are still 0.85 / 0.70 until the human locks them.
-   **Blocks:** Q6.coverage, Q6.precision.
+4. **Brief quality Q6 (resolved by the fourth decision).** Train-fitted F2 cut on real `omni_brief` calls (0.55 `en`,
+   0.60 `multilingual`); `goals.toml` locks Q6.coverage ≥ 0.72 and Q6.precision ≥ 0.45. Bench: 0.735 / 0.481 (pass).
 
 5. **Doc↔code linking (L1) below threshold after three attempts.** Test split (17 pairs): precision 1.00 (pass),
    recall 0.67 (need 0.70), ECE 0.137 (need 0.05). Attempts: cross-encoder Platt only (recall 0.44, ECE 0.137);
@@ -81,31 +67,50 @@ Newest entries first.
    slices now (they then FAIL, see items 6 and 9). Growing these slices to 50 test queries needs new labels.
    **Blocks:** Q7, Q8.trust, Q8.lexical (reported, not gated).
 
-11. **Deduplication: UC22 (open).** Third decision applied: `compatible()` split (disjoint identifiers block every
-   class; numbers block equivalence and refinement only when neither side's numbers contain the other's, so "201 vs
-   200" now reaches CONFLICT and an added number is a refinement); durations normalised to days (week 7, month 30,
-   year 365) for NLI inputs and the number guard only, in propose, sleep dedup, K2 and G1/G2/G3; ADJUDICATE counts as
-   caught in UC24; UC24 recorded in `known_limitations` (pp17 scores neutral both ways).
-   K2 still passes (1.00 / 0.75). UC24: only pp17 remains. UC22: after normalisation P5 → paraphrase entails at
-   0.976, just below the fitted cut 0.981, so the proposal is `uncertain` and recommends ADJUDICATE; the frozen key
-   accepts NOOP or ENHANCE only. Options: (a) accept ADJUDICATE for UC22 as for UC24 (per D20; needs a key change);
-   (b) record UC22 as a known limitation; (c) lower the cut, which fitting on train does not support.
-   **Blocks:** R1 (UC22) and C1 (E9 runs every test).
+11. **Deduplication (resolved by the fourth decision).** UC22 accepts ADJUDICATE (P5 → paraphrase entails at 0.976,
+   below the fitted cut 0.981, so the agent decides; the test then commits NOOP and still finds one claim). UC24 is a
+   known limitation for pp17 (neutral both ways). K2 1.00 / 0.75.
 
-12. **G3 consistency gate and the base NLI model (open).** G3 rejects a consolidation or approved merge when a
-   clause contradicts a rule or verified claim in scope (cosine ≥ `related` or a shared anchor; P_con ≥ 0.5 either
-   direction, RFC 11.5). The base model labels related-but-compatible statements as contradictions: "Money is rounded
-   with round_cents" vs the rule "never call `round()` on floats for money" scores 1.00. Three attempts: either
-   direction (5 of 10 related reference-rule pairs falsely contradicted), both directions (3 of 10; also misses 1 of 8
-   labelled contradictions), whole rule as premise (11 of 30 references contradicted; a seeded real conflict scored
-   0.13). Taken (conservative, RFC-literal): reject on either direction; the clause splitter now joins wrapped
-   markdown lines and drops front matter. K3 passes; 14 of 15 good compaction references pass all gates.
-   Options: (a) keep rejecting (safe, blocks some valid consolidations); (b) G3 flags instead of rejects with this
-   model; (c) a dedicated contradiction model for G3.
-   **Blocks:** nothing gated (K3 passes); affects approvals of valid consolidations.
+12. **G3 with the base NLI model (resolved by the fourth decision).** G3 no longer rejects: a conflict blocks
+   auto-apply, raises the review item to high priority and lists each clause with the rule or verified claim it
+   contradicts; `APPROVE` then needs `override: true`. G4 (invented references) still rejects. K3: invented 15/15,
+   dropped 15/15, good references 15/15.
+
+13. **`omni migrate --from v0.8` (open, not gated).** Not built. The knowledge entries it must migrate (RFC 19.2) live
+   in v0.8's ChromaDB store, whose location and layout are documented only in v0.8's `docs/ARCHITECTURE.md`, which the
+   run rules do not allow reading; v0.8's tool list documents only `graph.db`. There is no v0.8 data on this machine
+   (`~/.omni-graph` holds only v2 models; `.baselines/v08-home` is empty because v0.8 does not run on Windows), so a
+   migration could not be tested here. Options: (a) allow reading v0.8's ARCHITECTURE.md for the storage layout and
+   provide a v0.8 home from macOS or Linux to test against; (b) export v0.8 knowledge through its own tools into a
+   neutral JSONL that `omni migrate` imports through `omni_propose_knowledge`; (c) drop migration from v2.0.
+   **Blocks:** no goal (PLAN lists it in M7's scope but no goal gates it).
+
+14. **C2 mutation score (blocked here).** `mutmut` needs `fork` (no Windows support) and each mutant reruns a
+   scenario suite that loads the ONNX models (about 4 minutes), so a run takes hours. Written as the nightly Linux CI
+   job PLAN describes (`.github/workflows/ci.yml`, `[tool.mutmut]` over retrieve, graph, knowledge, trust and
+   reconcile; `scripts/mutation_score.py` turns `mutmut export-cicd-stats` into the bench `mutation` suite). Not run:
+   there is no CI runner. `mutmut` is used through `uv run --with mutmut` and is not a declared dependency.
+   **Blocks:** C2.
 
 
 ## Log
+
+### 2026-12-01 — M7 built (isolation, global sources, operations); goals M7: 31 pass, 0 fail
+
+- Fourth decision applied: Q6 locked at 0.72 / 0.45; UC22 key accepts ADJUDICATE; G3 flags with `override`;
+  `omni_review_queue` lists merges by default; the daemon unloads the FP32 NLI model after 5 idle minutes
+  (`service_actions` hook); the cached `models.nli` helper was removed so the model can actually be freed.
+- Built: `omni sql` (read-only connection, `query_only`, an authorizer that allows only reads; 200-row cap);
+  `omni promote` (atomic `.md` write into `global/sources/` with `origin_id`; promoted claims carry their slots in
+  front matter; reconciliation supersedes the original in its source environment and aliases it to the copy);
+  doctor checks for global copies against their files and for cycles in acyclic predicates; bench `doctor` suite (R3);
+  `omni-graph` entry point and a UC01 test that builds the wheel and runs it through `uvx`; `omni tools --markdown`
+  and `TOOLS.md` (UC02 checks it matches); README for the M5–M7 commands; nightly CI job for mutation testing.
+- Tests: UC01, UC33, UC34, INV08, INV09, INV10, INV21 pass. Full suite 54 passed, 2 failed (UC06 and UC24, both known
+  limitations) in 293 s: close to the E8 limit of 300 s.
+- `omni goals --milestone M7` (bench `bench/results/raw/goals-m7.json`): passed 31, failed 0, pending 7, blocked 6.
+  R1 34/34 (known limitations UC06, UC24), R2 22/22, R3 0 findings, K1–K4 pass, C2 blocked (item 14).
+- Memory: full bench 3.88 GB peak tree RSS (largest process 3.85 GB; free fell to 0.72 GB).
 
 ### 2026-12-01 — Third decisions applied; M6 tests pass; memory measured
 
@@ -368,19 +373,21 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 ```
 
-## Morning review summary (2026-12-01, after the third human decisions; M6 built and tested)
+## Morning review summary (2026-12-01, M7 built)
 
-Latest `uv run omni goals --milestone M6` (bench `bench/results/raw/goals-m6.json`): passed 26, failed 4, pending 7,
-blocked 5. Tags: `m0`, `m1`, `m1-freeze`. `scripts/check_frozen.py` passes.
+Latest `uv run omni goals --milestone M7` (bench `bench/results/raw/goals-m7.json`): passed 31, failed 0, pending 7,
+blocked 6. Tags: `m0`, `m1`, `m1-freeze` (no later milestone is closed while its perf goals are blocked).
+`scripts/check_frozen.py` passes.
 
-| Goal | Measured | Blocking item |
+| Goal | State | Item |
 | --- | --- | --- |
-| Q6.coverage, Q6.precision | 0.735 / 0.481 (thresholds still 0.85 / 0.70) | 4: lock Q6 from the corrected curve |
-| R1, C1 (E9) | UC22 recommends ADJUDICATE (entailment 0.976 < cut 0.981) | 11 |
 | P1.p50, P1.p95, P2.sync10, P2.sync0, P3 | blocked: scale perf run by the human | 8 |
+| C2 | blocked: nightly Linux CI job (mutmut) | 14 |
 | L1.recall, L1.ece | pending: deferred until 100 linking pairs | 5 |
 | Q8.trust, Q8.lexical | pending: slices < 50 queries (PLAN 6.2) | 10 |
 | M1.review, M4.holdout, C1.platforms | human-only gates | — |
 
-M6 goals K3 and K4 pass. Open decisions: items 4, 11, 12. To do by the human: run the scale perf suite, the Zeta
-holdout (M4 and M6) and CI on macOS and Linux; review `docs/FREEZE.md`.
+Open decision: item 13 (`omni migrate --from v0.8`, not gated). Known limitations recorded in `goals.toml`: UC06,
+UC24. Watch: the full test suite takes 293 s against the 300 s E8 limit. To do by the human: run the scale perf
+suite, the Zeta holdout (M4, M6) and CI on macOS and Linux (including the nightly mutation job); review
+`docs/FREEZE.md`; then M8.

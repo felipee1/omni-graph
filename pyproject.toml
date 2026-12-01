@@ -65,3 +65,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
+
+[tool.mutmut]
+paths_to_mutate = ["src/omni/retrieve.py", "src/omni/graph.py", "src/omni/knowledge.py", "src/omni/trust.py", "src/omni/reconcile.py"]
+tests_dir = ["tests/"]

@@ -3,9 +3,12 @@ name: ci
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "0 3 * * *"
 
 jobs:
   scenarios:
+    if: github.event_name != 'schedule'
     strategy:
       fail-fast: false
       matrix:
@@ -19,8 +22,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.omni-graph/models
-          key: omni-models-${{ hashFiles('src/omni/profiles.py') }}
-      - run: uv run omni goals --milestone M4
+          key: omni-models-${{ hashFiles('src/omni/models.py') }}
+      - run: uv run omni bench --suites retrieval,brief,linking,contracts,impact,dedup,staleness,compaction,rollback,doctor --fit --blocked "perf=scale fixture runs in the nightly job" --blocked "mutation=mutation testing runs in the nightly job" --out bench/results/raw/ci.json
+      - run: uv run omni goals --milestone M7 --results bench/results/raw/ci.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -28,3 +32,30 @@ jobs:
           path: |
             goals-report.md
             bench/results/raw/
+
+  nightly:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install 3.12
+      - run: uv sync
+      - uses: actions/cache@v4
+        with:
+          path: ~/.omni-graph/models
+          key: omni-models-${{ hashFiles('src/omni/models.py') }}
+      - run: uv run omni bench --suites retrieval,brief,linking,contracts,impact,dedup,staleness,compaction,rollback,doctor,perf --fit --out bench/results/raw/nightly.json
+      - run: uv run --with mutmut mutmut run
+      - run: uv run --with mutmut mutmut export-cicd-stats
+      - run: uv run python scripts/mutation_score.py mutants/mutmut-cicd-stats.json bench/results/raw/nightly.json
+      - run: uv run omni goals --milestone M7 --results bench/results/raw/nightly.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly
+          path: |
+            goals-report.md
+            bench/results/raw/
+            mutants/mutmut-cicd-stats.json
