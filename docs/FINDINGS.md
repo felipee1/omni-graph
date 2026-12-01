@@ -20,6 +20,7 @@ Newest entries first.
    `search-knowledge` per query, cached) and reports N3 as unavailable on Windows; goals that compare
    against N3 (Q1, M1.baselines) show `blocked`, not pass. Options: run the bench on Linux/macOS CI, or
    install WSL. The driver's output parsing is unverified because v0.8 could not be run.
+   **Blocks:** M1.baselines; the N3 comparison inside Q1.
 4. **Retrieval and brief quality below threshold after three focused attempts (Q1, Q2, Q6; PLAN 11.3).**
    Golden test split, `en` profile (bge-small-en-v1.5 + ms-marco-MiniLM-L-6-v2):
    nDCG@10 ~0.68 (need 0.70; N2 0.554, N0 0.622), Recall@20 ~0.77 (need 0.90), MRR ~0.81 (pass),
@@ -34,6 +35,8 @@ Newest entries first.
    P5–L5; (2) allow a larger or code-tuned reranker (needs a model decision, D8); (3) add identifier word splits and
    callers to symbol cards (extractor change, needs a scale re-index); (4) revise thresholds (human-owned).
    Taken: none of the thresholds or keys were changed; goals report FAIL.
+   **Blocks:** Q1, Q2, Q6.coverage, Q6.precision. Fourth attempt (2026-12-01): identifier words in symbol cards
+   (extractor v3) gave Q1 0.689, Q2 0.783 but Q6.coverage 0.618 and L1 worse; reverted.
 5. **Doc↔code linking (L1) below threshold after three attempts.** Test split (17 pairs): precision 1.00 (pass),
    recall 0.67 (need 0.70), ECE 0.137 (need 0.05). Attempts: cross-encoder Platt only (recall 0.44, ECE 0.137);
    cross-encoder logit + dense cosine in one logistic model fitted on the training split (recall 0.67, ECE 0.137;
@@ -42,16 +45,20 @@ Newest entries first.
    or consume it. With 17 test pairs, ECE ≤ 0.05 needs near-certain probabilities. Deviation from RFC 8.1: the
    score combines the cross-encoder logit with dense cosine (still a trained classifier, never cosine alone).
    Options: a code-aware cross-encoder; more labelled pairs (seed set is 58); accept ECE on a larger set.
+   **Blocks:** L1.recall, L1.ece.
 6. **Simplicity gate (Q8) and the RFC's central components (PLAN 11.3).** On the test split the ablations are
    close to v2: no reranker (A2) nDCG 0.645 vs 0.679; no trust factor (A3) on the knowledge slice 0.633 vs 0.636;
    no lexical channel (A4) on the exact slice hit@1 1.00 in both (dense finds identifiers because symbol cards
    start with the name). If the gate reads "remove", the RFC treats all three as central (D7, D16, D17).
    Taken (conservative): nothing is deleted; the goals report shows the measured gate. A human decides.
+   **Blocks:** Q8.reranker, Q8.trust, Q8.lexical.
 7. **UC06 (Portuguese query, multilingual profile) fails.** `publish_order_created` ranks 11th (reached by graph
    expansion from the `kafka:acme.orders.created` seed, which is 1st). The mmarco reranker scores undocumented
    symbol cards low for Portuguese text. Options: natural-language text in cards (identifier words, caller names),
    a stronger multilingual reranker, or accept for M3 and revisit with option 3 of item 4.
    This single failure also fails R1 (16/17 use cases) and E9 inside C1 (28/29 tests on win32).
+   **Blocks:** R1 (UC06) and C1 (its E9 part counts the same failing test). The fourth attempt above (card words)
+   left `publish_order_created` at rank 12.
 8. **Scale performance goals not measured (P1, P2.sync10, P2.sync0, P3).** The scale fixture index (201k symbols,
    ~945k calls, 51k sections) takes 1–2 hours to build on this machine; the build was stopped by Claude Code
    because the system was critically low on memory, and the run instructions say not to restart it unattended.
@@ -59,11 +66,13 @@ Newest entries first.
    `omni bench --blocked perf=<reason>` records the suite as blocked; Acme first index (P2.first) is still measured
    (2.4 s, pass). Action: run `uv run omni bench --suites perf` on a machine with ≥16 GB free (or with
    `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`), then `uv run omni goals --milestone M4 --results <file>`.
+   **Blocks:** P1.p50, P1.p95, P2.sync10, P2.sync0, P3.
 9. **Q7 and Q8 measured on small test slices.** Q7 multi-hop (9 test queries): +0.013, lower bound −0.037.
    Q8: reranker +0.034 (lower bound −0.019, needs > 0.02); trust +0.006 (lower bound 0.000); lexical +0.000.
    PLAN 6.2 gates slices only at ≥ 50 queries but Q7/Q8 name slices explicitly; with 9 and 7 test queries the
    bootstrap cannot show a positive lower bound. See item 6 for the removal question; nothing was removed.
 
+   **Blocks:** Q7 (and supports item 6 for Q8).
 ## Log
 
 ### 2026-12-01 — `omni goals --milestone M4` (bench file `bench/results/raw/goals-m4.json`)
@@ -194,3 +203,7 @@ Pending for the human, in order:
    simplicity-gate removals (nothing deleted), UC06 multilingual, scale perf rerun, small-slice gates.
 4. Run N3 (v0.8) on Linux or macOS; run CI (`.github/workflows/ci.yml`) for macOS and Linux (C1.platforms).
 5. Draft `arena/PREREGISTRATION.md` must be committed as final by a human before any C3 arena run (M8).
+
+Goal-to-item map for every M0–M4 goal that is not passing: M1.baselines → 3; Q1 → 3, 4; Q2, Q6.coverage,
+Q6.precision → 4; L1.recall, L1.ece → 5; Q8.reranker, Q8.trust, Q8.lexical → 6, 9; R1, C1 → 7; P1.p50, P1.p95,
+P2.sync10, P2.sync0, P3 → 8; Q7 → 9. Human-only gates: M1.review, M4.holdout, C1.platforms.
