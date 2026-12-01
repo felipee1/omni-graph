@@ -13,7 +13,7 @@ import numpy as np
 
 from omni.clock import Clock, ulid
 from omni.logs import Writer
-from omni.models import PROFILES, Embedder, Nli, Reranker, embedder, reranker
+from omni.models import PROFILES, Embedder, Nli, Reranker, embedder, nli, release_nli, reranker
 from omni.reconcile import Indexer, Report, Source
 from omni.records import NodeDraft
 from omni.retrieve import Options
@@ -47,7 +47,6 @@ class Service:
         self.indexes: dict[str, VectorIndex] = {}
         self.options = Options(**self.config.get("retrieval", {}))
         self.brief_ratio: float | None = None
-        self.loaded_nli: Nli | None = None
         self.nli_used = 0.0
 
     @property
@@ -73,13 +72,11 @@ class Service:
     @property
     def nli(self) -> Nli:
         self.nli_used = time.monotonic()
-        if self.loaded_nli is None:
-            self.loaded_nli = Nli(PROFILES[self.profile].nli, self.models_dir)
-        return self.loaded_nli
+        return nli(self.profile, self.models_dir)
 
     def release_idle(self) -> None:
-        if self.loaded_nli is not None and time.monotonic() - self.nli_used > NLI_IDLE_S:
-            self.loaded_nli = None
+        idle = float(self.config.get("nli_idle_seconds", NLI_IDLE_S))
+        if time.monotonic() - self.nli_used > idle and release_nli(self.profile, self.models_dir):
             gc.collect()
 
     @cached_property

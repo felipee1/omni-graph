@@ -2,7 +2,9 @@ import asyncio
 import json
 import os
 import sys
+import time
 
+import psutil
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -44,6 +46,22 @@ async def mcp_call(env: Env, name: str, arguments: dict) -> dict:
         await session.initialize()
         result = await session.call_tool(name, arguments)
         return dict(json.loads(result.content[0].text))
+
+
+def test_INV13_an_idle_daemon_releases_the_nli_model(acme_copy: Env) -> None:
+    config = acme_copy.home / "config.toml"
+    config.write_text(config.read_text(encoding="utf-8") + "nli_idle_seconds = 1\n", encoding="utf-8")
+    acme_copy.service.close()
+    draft = {"statement": "Refunds are issued to the original payment method."}
+    try:
+        asyncio.run(mcp_call(acme_copy, "omni_propose_knowledge", {"draft": draft, "workspace_path": str(acme_copy.repo())}))
+        daemon = psutil.Process(int(json.loads((acme_copy.home / "daemon.json").read_text(encoding="utf-8"))["pid"]))
+        loaded = daemon.memory_info().rss
+        time.sleep(3)
+        released = daemon.memory_info().rss
+    finally:
+        acme_copy.cli("stop", check=False)
+    assert loaded - released > 300 * 2**20
 
 
 def test_INV13_feedback_after_brief_applies_through_a_restarted_daemon(acme_copy: Env) -> None:

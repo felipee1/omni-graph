@@ -76,6 +76,9 @@ PROFILES = {
     "multilingual": Profile("multilingual", E5_SMALL, MMARCO_RERANK, NLI_MULTILINGUAL),
 }
 MAX_TOKENS = 512
+QUANTIZED = ("quint8", "qint8", "quantized", "int8")
+NLI_BATCH = 16
+NLI_MODELS: dict[tuple[str, Path], "Nli"] = {}
 
 
 def sha256(path: Path) -> str:
@@ -175,11 +178,28 @@ class Nli(OnnxModel):
     def probabilities(self, pairs: list[tuple[str, str]]) -> NDArray[np.float32]:
         if not pairs:
             return np.zeros((0, 3), dtype=np.float32)
-        logits = np.vstack([self.run([self.tokenizer.encode(*pair)])[0] for pair in pairs])
+        if any(mark in self.spec.onnx for mark in QUANTIZED):
+            logits = np.vstack([self.run([self.tokenizer.encode(*pair)])[0] for pair in pairs])
+        else:
+            ranked = np.argsort([len(a) + len(b) for a, b in pairs], kind="stable")
+            parts = [self.run(self.tokenizer.encode_batch([pairs[i] for i in ranked[s : s + NLI_BATCH]]))[0]
+                     for s in range(0, len(pairs), NLI_BATCH)]
+            logits = np.empty_like(np.vstack(parts))
+            logits[ranked] = np.vstack(parts)
         shifted = np.exp(logits - logits.max(axis=1, keepdims=True))
         probabilities = shifted / shifted.sum(axis=1, keepdims=True)
         order = [self.spec.labels.index(name) for name in ("entailment", "neutral", "contradiction")]
         return np.asarray(probabilities[:, order], dtype=np.float32)
+
+
+def nli(profile: str, models_dir: Path) -> Nli:
+    if (profile, models_dir) not in NLI_MODELS:
+        NLI_MODELS[(profile, models_dir)] = Nli(PROFILES[profile].nli, models_dir)
+    return NLI_MODELS[(profile, models_dir)]
+
+
+def release_nli(profile: str, models_dir: Path) -> bool:
+    return NLI_MODELS.pop((profile, models_dir), None) is not None
 
 
 @cache

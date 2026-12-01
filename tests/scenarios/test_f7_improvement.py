@@ -42,7 +42,14 @@ def test_UC29_sleep_proposes_one_consolidation_and_rejects_invented_references(a
 def test_UC30_rollback_restores_skill_files_and_rows_exactly(acme_copy: Env) -> None:
     proposal = consolidations(acme_copy)[0]
     files, rows = skill_files(acme_copy), graph_rows(acme_copy)
-    result = acme_copy.call("omni_commit_knowledge", proposal_id=proposal["job"], ops=[{"op": "APPROVE"}])
+    conflicting = proposal["content"] + "\n## Money\n\nAlways call round() on floats for money amounts.\n"
+    with pytest.raises(ToolError) as error:
+        acme_copy.call("omni_commit_knowledge", proposal_id=proposal["job"], ops=[{"op": "APPROVE", "content": conflicting}])
+    assert error.value.code == "conflict_flagged" and "round()" in error.value.message
+    assert skill_files(acme_copy) == files and graph_rows(acme_copy) == rows
+    result = acme_copy.call("omni_commit_knowledge", proposal_id=proposal["job"],
+                            ops=[{"op": "APPROVE", "content": conflicting, "override": True}])
+    assert result["gates"]["override"] and result["gates"]["G3_conflicts"]
     assert skill_files(acme_copy) != files and graph_rows(acme_copy) != rows
     assert acme_copy.node(SKILLS[1])["state"] == "tombstoned" or acme_copy.node(proposal["keys"][1])["state"] == "tombstoned"
     acme_copy.cli("rollback", result["batch_id"], "--env", "acme")

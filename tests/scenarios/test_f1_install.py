@@ -61,6 +61,16 @@ def test_UC01_uvx_install_indexes_acme_within_budget_and_doctor_is_clean(tmp_pat
     assert uvx(wheel, home, "omni", "doctor", "--env", "acme")["findings"] == []
 
 
+def test_UC01_nightly_mutation_stats_become_the_c2_score(tmp_path: Path) -> None:
+    stats, results = tmp_path / "stats.json", tmp_path / "results.json"
+    stats.write_text(json.dumps({"killed": 70, "timeout": 5, "survived": 20, "no_tests": 5, "skipped": 3}), encoding="utf-8")
+    results.write_text(json.dumps({"suites": {"retrieval": {"metrics": {"ndcg@10": 0.7}}}}), encoding="utf-8")
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "mutation_score.py"), str(stats), str(results)], check=True, capture_output=True)
+    suites = json.loads(results.read_text(encoding="utf-8"))["suites"]
+    assert suites["mutation"]["metrics"] == {"score": 0.75, "mutants": 100}
+    assert suites["retrieval"]["metrics"] == {"ndcg@10": 0.7}
+
+
 def test_UC02_mcp_lists_eleven_tools_and_skill_calls_validate(acme_copy: Env) -> None:
     try:
         tools, answer = asyncio.run(through_mcp(acme_copy))
