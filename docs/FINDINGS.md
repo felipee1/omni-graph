@@ -337,26 +337,26 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 ```
 
-## Morning review summary (2026-12-01, after the human decisions and M5)
+## Morning review summary (2026-12-01, after the second human decisions; M5 built, M6 built but untested)
 
-Latest `uv run omni goals --milestone M4` (bench `bench/results/raw/goals-m5.json`, commit `0fca307`):
-passed 16, failed 7, pending 7, blocked 5. Tags: `m0`, `m1`, `m1-freeze`. M2–M4 are built but not tagged; M5 is built.
+Latest `uv run omni goals --milestone M4` (bench `bench/results/raw/goals-m5.json`): passed 20, failed 3, pending 7,
+blocked 5. Tags: `m0`, `m1`, `m1-freeze`. Code is at the newest commit; `scripts/check_frozen.py` passes.
 
 Every M0–M4 goal that is not passing is blocked by a Needs-human item above:
 
 | Goal | Measured | Blocking item |
 | --- | --- | --- |
-| R1, C1 (E9) | UC06 fails (one test) | 7 |
-| Q1 | 0.727; beats N2 by +0.173, lower bound +0.075 (need > 0.10) | 4 |
-| Q2 | Recall@20 0.851 (need 0.90) | 4 |
-| Q6.coverage, Q6.precision | 0.674 / 0.521 (need 0.85 / 0.70) | 4 |
-| Q8.reranker | lower bound +0.008 (need > 0.02) | 6 |
+| Q6.coverage, Q6.precision | 0.677 / 0.517; no ratio reaches 0.85 and 0.70 together (curve in the log) | 4: the human locks the Q6 threshold |
+| C1 (E9) | UC22 and UC24 fail (M5 tests that E9 also runs) | 11: NLI model limits on unit paraphrases |
 | P1.p50, P1.p95, P2.sync10, P2.sync0, P3 | blocked: scale perf run by the human | 8 |
 | L1.recall, L1.ece | pending: deferred until 100 linking pairs | 5 |
 | Q8.trust, Q8.lexical | pending: slices < 50 queries (PLAN 6.2) | 10 |
 | M1.review, M4.holdout, C1.platforms | human-only gates | — |
 
-Decisions still open: item 4 (stronger English rerankers were evaluated and none beats MiniLM-L6 on train; next
-options are a code-tuned reranker or a threshold change), item 6 (simplicity gate), item 7 (UC06), item 11 (M5
-dedup: K2, UC22, UC24). To do by the human: run the scale perf suite outside Claude Code, the Zeta holdout, CI on macOS
-and Linux, and review `docs/FREEZE.md`.
+Passing since the second decisions: Q1 (0.730, lower bound vs N2 +0.078), Q2 (0.851), Q8.reranker (lower bound
++0.010), R1 (UC06 recorded as a known limitation). M5: K1 and K2 pass; UC22 and UC24 fail (item 11).
+M6: built and committed, lint and type clean, but its tests (UC29–UC32, INV15, INV20) and bench suites (K3, K4) have
+not run: the first test run was stopped by Claude Code for low memory and was not restarted.
+
+To do by the human: lock the Q6 threshold; decide on UC22/UC24 (item 11); run the M6 tests when memory allows; run the
+scale perf suite, the Zeta holdout and CI on macOS and Linux; review `docs/FREEZE.md`.
