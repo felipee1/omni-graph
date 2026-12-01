@@ -1,0 +1,461 @@
+[settings]
+order = ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8"]
+split = "test"
+bootstrap_resamples = 10000
+bootstrap_seed = 20261130
+suite_seconds_max = 300
+bench_seconds_max = 900
+
+[milestones.M0]
+use_cases = []
+invariants = []
+
+[milestones.M1]
+use_cases = []
+invariants = []
+
+[milestones.M2]
+use_cases = ["UC15", "UC16", "UC17", "UC20"]
+invariants = ["INV01", "INV02", "INV05", "INV06", "INV07", "INV11", "INV16", "INV17", "INV19"]
+
+[milestones.M3]
+use_cases = ["UC02", "UC03", "UC04", "UC05", "UC06", "UC07", "UC08"]
+invariants = ["INV14", "INV18", "INV22"]
+
+[milestones.M4]
+use_cases = ["UC09", "UC10", "UC11", "UC12", "UC13", "UC14"]
+invariants = []
+
+[milestones.M5]
+use_cases = ["UC18", "UC19", "UC21", "UC22", "UC23", "UC24", "UC25", "UC26", "UC27", "UC28"]
+invariants = ["INV03", "INV04", "INV12", "INV13"]
+
+[milestones.M6]
+use_cases = ["UC29", "UC30", "UC31", "UC32"]
+invariants = ["INV15", "INV20"]
+
+[milestones.M7]
+use_cases = ["UC01", "UC33", "UC34"]
+invariants = ["INV08", "INV09", "INV10", "INV21"]
+
+[milestones.M8]
+use_cases = []
+invariants = []
+
+[[goal]]
+id = "C1"
+milestone = "M0"
+kind = "rules"
+every = true
+rules = ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"]
+title = "Engineering rules E1-E10 pass"
+
+[[goal]]
+id = "C1.platforms"
+milestone = "M0"
+kind = "pending"
+every = true
+pending = "ci"
+title = "E9 and R1 on macOS and Linux (CI matrix)"
+
+[[goal]]
+id = "M1.baselines"
+milestone = "M1"
+kind = "baselines"
+baselines = ["N0", "N1", "N2", "N3"]
+suites = ["retrieval"]
+title = "Baseline numbers recorded"
+
+[[goal]]
+id = "M1.frozen"
+milestone = "M1"
+kind = "frozen"
+title = "Frozen set matches docs/FREEZE.md"
+
+[[goal]]
+id = "M1.review"
+milestone = "M1"
+kind = "pending"
+pending = "human"
+title = "Fixture, keys and labelled sets reviewed by a human"
+
+[[goal]]
+id = "R1"
+milestone = "M2"
+kind = "scenarios"
+every = true
+min = 1.0
+title = "Scenario suite for the milestone's use cases"
+
+[[goal]]
+id = "R2"
+milestone = "M2"
+kind = "invariants"
+every = true
+min = 1.0
+title = "Invariant suite for the milestone's invariants"
+
+[[goal]]
+id = "P2.sync10"
+milestone = "M2"
+kind = "metric"
+suite = "perf"
+metric = "sync_10_files_s"
+max = 5.0
+title = "Sync after 10 changed files (scale)"
+
+[[goal]]
+id = "P2.sync0"
+milestone = "M2"
+kind = "metric"
+suite = "perf"
+metric = "sync_no_change_s"
+max = 10.0
+title = "Sync with no change (scale)"
+
+[[goal]]
+id = "P2.first"
+milestone = "M2"
+kind = "metric"
+suite = "perf"
+metric = "acme_first_index_s"
+max = 60.0
+title = "Acme first index"
+
+[[goal]]
+id = "Q1"
+milestone = "M3"
+kind = "metric"
+suite = "retrieval"
+metric = "ndcg@10"
+slice = "all"
+min = 0.70
+beats = [{ baseline = "N2", margin = 0.10 }, { baseline = "N3", margin = 0.10 }]
+title = "nDCG@10 on the golden set"
+
+[[goal]]
+id = "Q2"
+milestone = "M3"
+kind = "metric"
+suite = "retrieval"
+metric = "recall@20"
+slice = "all"
+min = 0.90
+title = "Recall@20"
+
+[[goal]]
+id = "Q3"
+milestone = "M3"
+kind = "metric"
+suite = "retrieval"
+metric = "mrr"
+slice = "all"
+min = 0.70
+title = "MRR"
+
+[[goal]]
+id = "Q4"
+milestone = "M3"
+kind = "metric"
+suite = "retrieval"
+metric = "hit@1"
+slice = "exact"
+min = 0.95
+title = "Exact-identifier hit at rank 1"
+
+[[goal]]
+id = "Q5"
+milestone = "M3"
+kind = "metric"
+suite = "retrieval"
+metric = "silence"
+slice = "ood"
+min = 0.95
+title = "Out-of-domain silence"
+
+[[goal]]
+id = "Q6.coverage"
+milestone = "M3"
+kind = "metric"
+suite = "brief"
+metric = "coverage"
+slice = "all"
+min = 0.85
+title = "Brief coverage at the default budget"
+
+[[goal]]
+id = "Q6.precision"
+milestone = "M3"
+kind = "metric"
+suite = "brief"
+metric = "precision"
+slice = "all"
+min = 0.70
+title = "Brief precision at the default budget"
+
+[[goal]]
+id = "P4"
+milestone = "M3"
+kind = "metric"
+suite = "brief"
+metric = "tokens_p95"
+slice = "all"
+max = 2500
+title = "Brief size P95 within the default token budget"
+
+[[goal]]
+id = "Q7"
+milestone = "M4"
+kind = "metric"
+suite = "retrieval"
+metric = "ndcg@10"
+slice = "multihop"
+beats = [{ baseline = "A1", margin = 0.0 }]
+title = "Graph expansion gain on the multi-hop subset"
+
+[[goal]]
+id = "Q8.reranker"
+milestone = "M4"
+kind = "metric"
+suite = "retrieval"
+metric = "ndcg@10"
+slice = "all"
+beats = [{ baseline = "A2", margin = 0.02, removable = "reranker" }]
+title = "Simplicity gate: reranker"
+
+[[goal]]
+id = "Q8.trust"
+milestone = "M4"
+kind = "metric"
+suite = "retrieval"
+metric = "ndcg@10"
+slice = "knowledge"
+beats = [{ baseline = "A3", margin = 0.0, removable = "trust_factor" }]
+title = "Simplicity gate: trust factor"
+
+[[goal]]
+id = "Q8.lexical"
+milestone = "M4"
+kind = "metric"
+suite = "retrieval"
+metric = "ndcg@10"
+slice = "exact"
+beats = [{ baseline = "A4", margin = 0.0, removable = "lexical" }]
+title = "Simplicity gate: lexical channel"
+
+[[goal]]
+id = "L1.precision"
+milestone = "M4"
+kind = "metric"
+suite = "linking"
+metric = "precision"
+min = 0.90
+title = "Doc-code linking precision at tau_hi"
+
+[[goal]]
+id = "L1.recall"
+milestone = "M4"
+kind = "metric"
+suite = "linking"
+metric = "recall"
+min = 0.70
+title = "Doc-code linking recall"
+
+[[goal]]
+id = "L1.ece"
+milestone = "M4"
+kind = "metric"
+suite = "linking"
+metric = "ece"
+max = 0.05
+title = "Doc-code linking calibration error"
+
+[[goal]]
+id = "L2.precision"
+milestone = "M4"
+kind = "metric"
+suite = "contracts"
+metric = "precision"
+min = 0.95
+title = "Contract linking precision"
+
+[[goal]]
+id = "L2.recall"
+milestone = "M4"
+kind = "metric"
+suite = "contracts"
+metric = "recall"
+min = 0.80
+title = "Contract linking recall"
+
+[[goal]]
+id = "L2.decoys"
+milestone = "M4"
+kind = "metric"
+suite = "contracts"
+metric = "decoys_linked"
+max = 0
+title = "Zero decoy contracts linked"
+
+[[goal]]
+id = "L3.recall"
+milestone = "M4"
+kind = "metric"
+suite = "impact"
+metric = "recall"
+min = 1.0
+title = "Impact recall on statically resolvable dependents"
+
+[[goal]]
+id = "L3.precision"
+milestone = "M4"
+kind = "metric"
+suite = "impact"
+metric = "precision"
+min = 0.95
+title = "Impact precision"
+
+[[goal]]
+id = "L3.dynamic"
+milestone = "M4"
+kind = "metric"
+suite = "impact"
+metric = "dynamic_unknown"
+min = 1.0
+title = "Dynamic sites listed under unknown coverage"
+
+[[goal]]
+id = "P1.p50"
+milestone = "M4"
+kind = "metric"
+suite = "perf"
+metric = "brief_p50_ms"
+max = 150
+title = "omni_brief latency P50 (scale)"
+
+[[goal]]
+id = "P1.p95"
+milestone = "M4"
+kind = "metric"
+suite = "perf"
+metric = "brief_p95_ms"
+max = 250
+title = "omni_brief latency P95 (scale)"
+
+[[goal]]
+id = "P3"
+milestone = "M4"
+kind = "metric"
+suite = "perf"
+metric = "daemon_rss_mb"
+max = 700
+title = "Daemon memory after 1,000 briefs (scale)"
+
+[[goal]]
+id = "M4.holdout"
+milestone = "M4"
+kind = "pending"
+pending = "human"
+title = "Holdout (Zeta) run by a human at M4"
+
+[[goal]]
+id = "K1.logic"
+milestone = "M5"
+kind = "metric"
+suite = "staleness"
+metric = "logic_stale_rate"
+min = 1.0
+title = "Seeded logic edits stale their claims"
+
+[[goal]]
+id = "K1.reformat"
+milestone = "M5"
+kind = "metric"
+suite = "staleness"
+metric = "reformat_stale_rate"
+max = 0.0
+title = "Seeded reformat-only edits do not stale claims"
+
+[[goal]]
+id = "K2.precision"
+milestone = "M5"
+kind = "metric"
+suite = "dedup"
+metric = "precision"
+min = 0.95
+title = "Deduplication precision"
+
+[[goal]]
+id = "K2.recall"
+milestone = "M5"
+kind = "metric"
+suite = "dedup"
+metric = "recall"
+min = 0.70
+title = "Deduplication recall"
+
+[[goal]]
+id = "K3.invented"
+milestone = "M6"
+kind = "metric"
+suite = "compaction"
+metric = "invented_rejected"
+min = 1.0
+title = "Seeded invented references rejected"
+
+[[goal]]
+id = "K3.dropped"
+milestone = "M6"
+kind = "metric"
+suite = "compaction"
+metric = "dropped_flagged"
+min = 1.0
+title = "Seeded dropped clauses flagged"
+
+[[goal]]
+id = "K4"
+milestone = "M6"
+kind = "metric"
+suite = "rollback"
+metric = "identical"
+min = 1.0
+title = "Rollback restores byte-identical files and identical rows"
+
+[[goal]]
+id = "R3"
+milestone = "M7"
+kind = "metric"
+suite = "doctor"
+metric = "findings"
+max = 0
+title = "omni doctor after the full scenario suite"
+
+[[goal]]
+id = "C2"
+milestone = "M7"
+kind = "metric"
+suite = "mutation"
+metric = "score"
+min = 0.70
+title = "Mutation score on deciding modules"
+
+[[goal]]
+id = "A1"
+milestone = "M8"
+kind = "pending"
+pending = "human"
+title = "Arena hypotheses H1-H8"
+
+[[goal]]
+id = "X1"
+milestone = "M8"
+kind = "pending"
+pending = "human"
+title = "Holdout quality on Zeta"
+
+[[goal]]
+id = "X2"
+milestone = "M8"
+kind = "pending"
+pending = "human"
+title = "Holdout arena on Zeta"
