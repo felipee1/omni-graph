@@ -20,8 +20,68 @@ Newest entries first.
    `search-knowledge` per query, cached) and reports N3 as unavailable on Windows; goals that compare
    against N3 (Q1, M1.baselines) show `blocked`, not pass. Options: run the bench on Linux/macOS CI, or
    install WSL. The driver's output parsing is unverified because v0.8 could not be run.
+4. **Retrieval and brief quality below threshold after three focused attempts (Q1, Q2, Q6; PLAN 11.3).**
+   Golden test split, `en` profile (bge-small-en-v1.5 + ms-marco-MiniLM-L-6-v2):
+   nDCG@10 ~0.68 (need 0.70; N2 0.554, N0 0.622), Recall@20 ~0.77 (need 0.90), MRR ~0.81 (pass),
+   exact hit@1 1.00, OOD silence 1.00. Brief coverage 0.685 (need 0.85), precision 0.543 (need 0.70).
+   Attempts (measurements in the log below): (a) Platt calibration + τ_rel from out-of-domain train queries;
+   (b) bounded PPR expansion with explanation paths and seed support; (c) model profiles (bge/e5 embedder ×
+   MiniLM/mmarco reranker) and rerank depth 25 vs 50, all within 0.60–0.70 nDCG; (d) brief relevance cut fitted on
+   train (`brief_ratio` 0.65) and an impact map for edit briefs. Structural limits found:
+   learned claims (P5, L2–L5) only exist after M5, so their key entries are unreachable at M3/M4 (recall ceiling
+   without claims 0.98); Portuguese queries score ~0 on the English profile (3 of 37 test queries), and the
+   multilingual profile is worse overall (nDCG 0.58). Options: (1) accept for M3/M4 and re-measure after M5 learns
+   P5–L5; (2) allow a larger or code-tuned reranker (needs a model decision, D8); (3) add identifier word splits and
+   callers to symbol cards (extractor change, needs a scale re-index); (4) revise thresholds (human-owned).
+   Taken: none of the thresholds or keys were changed; goals report FAIL.
+5. **Doc↔code linking (L1) below threshold after three attempts.** Test split (17 pairs): precision 1.00 (pass),
+   recall 0.67 (need 0.70), ECE 0.137 (need 0.05). Attempts: cross-encoder Platt only (recall 0.44, ECE 0.137);
+   cross-encoder logit + dense cosine in one logistic model fitted on the training split (recall 0.67, ECE 0.137;
+   kept); + identifier-overlap feature (recall 0.44, ECE 0.132; removed). Deterministic anchors added: routes in
+   Markdown tables, and a documented contract links to the symbols of the section's project that expose, produce
+   or consume it. With 17 test pairs, ECE ≤ 0.05 needs near-certain probabilities. Deviation from RFC 8.1: the
+   score combines the cross-encoder logit with dense cosine (still a trained classifier, never cosine alone).
+   Options: a code-aware cross-encoder; more labelled pairs (seed set is 58); accept ECE on a larger set.
+6. **Simplicity gate (Q8) and the RFC's central components (PLAN 11.3).** On the test split the ablations are
+   close to v2: no reranker (A2) nDCG 0.645 vs 0.679; no trust factor (A3) on the knowledge slice 0.633 vs 0.636;
+   no lexical channel (A4) on the exact slice hit@1 1.00 in both (dense finds identifiers because symbol cards
+   start with the name). If the gate reads "remove", the RFC treats all three as central (D7, D16, D17).
+   Taken (conservative): nothing is deleted; the goals report shows the measured gate. A human decides.
+7. **UC06 (Portuguese query, multilingual profile) fails.** `publish_order_created` ranks 11th (reached by graph
+   expansion from the `kafka:acme.orders.created` seed, which is 1st). The mmarco reranker scores undocumented
+   symbol cards low for Portuguese text. Options: natural-language text in cards (identifier words, caller names),
+   a stronger multilingual reranker, or accept for M3 and revisit with option 3 of item 4.
 
 ## Log
+
+### 2026-12-01 — M2 to M4 built (engine), measurements and deviations
+
+- Built: schema and store (STRICT tables, FTS5 in the chunk transaction, explicit tombstones, vector epoch),
+  ontology table, tree-sitter extractors (Python, TypeScript), Markdown (docs, rules, skills, modes), configs and
+  OpenAPI, reconciliation by content hash with renames and zero-write re-runs, tiered call/import resolver,
+  `omni doctor` (RFC 14.4 subset), daemon (localhost HTTP + token) and stdio MCP proxy (MCP SDK 2.3), 11 tool
+  schemas (7 implemented; propose, commit, feedback, review queue and ingest return `not_implemented` until
+  M5–M7), retrieval (FTS5 + dense, RRF, Platt-calibrated rerank, trust factor), bounded PPR expansion with
+  best-first explanation paths, brief packing with slots and token budget, Fellegi–Sunter contract linking,
+  doc↔code linker, `omni_impact`, `omni_trace` (Yen K-shortest), bench suites (retrieval, brief, linking,
+  contracts, impact, perf) and fits on training splits (`--fit`).
+- Deviations, all deliberate and small: embeddings are computed inline in the unit's reconciliation transaction
+  (no background job; vectors and chunks can never diverge); symbol canonical keys omit the signature unless
+  overloads exist; class fields are symbols (subtype `field`) but excluded from recall; Fellegi–Sunter m/u are a
+  MAP estimate from labelled training pairs with Beta priors of strength 20 (no EM over unlabelled pairs yet);
+  `omni_trace` without an end node is not built yet; `governs` is evaluated at query time from rule globs rather
+  than stored as edges.
+- Contracts (L2): precision 1.00, recall 1.00, zero decoys linked (P2 topic resolved from `.env.example`,
+  P3 `acme.orders.created.v2` and `events` kept apart). Impact (L3): static recall 1.00, precision 1.00, dynamic
+  sites 1.00 (P6 `getattr` dispatch and the subscript registry reported as unknown coverage), verdicts 10/10.
+- Scenario and invariant suite: 28 of 29 pass on Windows (UC06 fails, item 7 above). The suite took 378 s while
+  the scale index was building in parallel; E8 is re-measured in the final goals run.
+- Scale fixture: indexing is compute-bound on the bi-encoder (~260 texts/s at 71 tokens for bge-small INT8 on
+  the Ryzen 5 7600X); a full index of 201k symbols and 51k sections takes about 1–2 hours and is cached by a digest
+  of the indexing modules (`~/.omni-graph/bench/scale-<profile>-<digest>`), outside the repository. Its build time
+  is reported as `scale_index_s` and excluded from the E8 benchmark time.
+- Test reads use a `query_only` connection: a read-only URI cannot recover a WAL left by a killed writer.
+- Tests use `jsonschema` (installed with `mcp`) to validate skill-file tool calls; it is not a runtime import.
 
 ### 2026-12-01 — M1 closed except human gates (tags `m1-freeze`, `m1`)
 
