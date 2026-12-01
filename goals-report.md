@@ -1,14 +1,14 @@
-# omni goals --milestone M5
+# omni goals --milestone M4
 
 | Goal | Status | Value | Title |
 | --- | --- | --- | --- |
-| C1 | FAIL | E4: [*] 1 fixable with `--fix`.; E9: win32: 39/43 tests pass | Engineering rules E1-E10 pass |
+| C1 | FAIL | E9: win32: 40/43 tests pass | Engineering rules E1-E10 pass |
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 | M1.baselines | pass | recorded: N0, N1, N2; BLOCKED N3: v0.8 imports fcntl and does not run on Windows | Baseline numbers recorded |
 | M1.frozen | pass | frozen set: 102 files recorded, 0 findings | Frozen set matches docs/FREEZE.md |
 | M1.review | pending | needs human | Fixture, keys and labelled sets reviewed by a human |
-| R1 | FAIL | 24/27 pass; failing UC06, UC22, UC24 | Scenario suite for the milestone's use cases |
-| R2 | FAIL | 15/16 pass; failing INV01 | Invariant suite for the milestone's invariants |
+| R1 | FAIL | 16/17 pass; failing UC06 | Scenario suite for the milestone's use cases |
+| R2 | pass | 12/12 pass | Invariant suite for the milestone's invariants |
 | P2.sync10 | blocked | BLOCKED: scale perf suite is run by the human outside Claude Code (FINDINGS item 8) | Sync after 10 changed files (scale) |
 | P2.sync0 | blocked | BLOCKED: scale perf suite is run by the human outside Claude Code (FINDINGS item 8) | Sync with no change (scale) |
 | P2.first | pass | 2.689 | Acme first index |
@@ -37,9 +37,5 @@
 | P1.p95 | blocked | BLOCKED: scale perf suite is run by the human outside Claude Code (FINDINGS item 8) | omni_brief latency P95 (scale) |
 | P3 | blocked | BLOCKED: scale perf suite is run by the human outside Claude Code (FINDINGS item 8) | Daemon memory after 1,000 briefs (scale) |
 | M4.holdout | pending | needs human | Holdout (Zeta) run by a human at M4 |
-| K1.logic | pass | 1.000 | Seeded logic edits stale their claims |
-| K1.reformat | pass | 0.000 | Seeded reformat-only edits do not stale claims |
-| K2.precision | FAIL | 0.000 | Deduplication precision |
-| K2.recall | FAIL | 0.000 | Deduplication recall |
 
-passed 17, failed 10, pending 7, blocked 5
+passed 16, failed 7, pending 7, blocked 5

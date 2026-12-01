@@ -93,6 +93,22 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — Item 4 follow-up: stronger rerankers evaluated after M5 (no change)
+
+Same harness for all (bge-small embedder, learned seeds, calibration and brief cut fitted on the English training
+queries; test split reported). nDCG@10 / Recall@20 / MRR, latency for 25 long pairs on the Ryzen 5 7600X:
+
+| Reranker | Train nDCG@10 | Test nDCG@10 | Test Recall@20 | Test MRR | 25 pairs |
+| --- | --- | --- | --- | --- | --- |
+| ms-marco-MiniLM-L-6-v2 (current) | 0.671 | 0.718 | 0.817 | 0.833 | 26 ms |
+| ms-marco-MiniLM-L12-v2 | 0.671 | 0.699 | 0.831 | 0.788 | 74 ms |
+| mxbai-rerank-xsmall-v1 | 0.560 | 0.647 | 0.738 | 0.739 | 144 ms |
+| bge-reranker-base (multilingual) | 0.656 | 0.669 | 0.796 | 0.785 | 254 ms |
+
+No candidate beats the current model on the training split, so the profile is unchanged (fitting stays on train).
+Q1 (lower bound vs N2 +0.075, need > 0.10), Q2 (0.851) and Q6 (0.674 / 0.521) remain open under item 4; the
+remaining options are a code-tuned reranker or a threshold decision.
+
 ### 2026-12-01 — M5 built (knowledge and trust), measured
 
 - Built: structured claims (statement, when/do/avoid/why, subtype, anchors), `omni_propose_knowledge` (blocking by dense
