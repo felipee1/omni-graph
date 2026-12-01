@@ -10,6 +10,7 @@ ALPHA, EPSILON, MAX_PUSHES = 0.2, 1e-3, 500
 TAU_E, P_MIN = 0.15, 1e-3
 EDGE_CAP, NEIGHBOUR_CAP = 5000, 8
 SKIP = {"supersedes", "derived_from"}
+STRUCTURAL = "('project', 'document')"
 
 
 @dataclass
@@ -33,8 +34,9 @@ def intent_weight(predicate: str, direction: str, intent: str) -> float:
 
 def edges_touching(db: sqlite3.Connection, nodes: list[str], predicates: set[str] | None) -> list[sqlite3.Row]:
     marks = ",".join("?" * len(nodes))
-    rows = db.execute(f"SELECT src, dst, predicate, confidence FROM edges WHERE state = 'active' AND (src IN ({marks}) OR dst IN ({marks}))",
-                      nodes + nodes).fetchall()
+    rows = db.execute(f"SELECT e.src, e.dst, e.predicate, e.confidence FROM edges e JOIN nodes s ON s.id = e.src JOIN nodes d ON d.id = e.dst"
+                      f" WHERE e.state = 'active' AND (e.src IN ({marks}) OR e.dst IN ({marks})) AND s.kind NOT IN {STRUCTURAL}"
+                      f" AND d.kind NOT IN {STRUCTURAL}", nodes + nodes).fetchall()
     return [r for r in rows if r["predicate"] not in SKIP and (predicates is None or r["predicate"] in predicates)]
 
 

@@ -78,21 +78,39 @@ def brief_suite(queries: list[dict[str, Any]], brief: Callable[[dict[str, Any]],
     return {"queries": meta, "systems": {"v2": {"per_query": per_query}}, "metrics": {"tokens_p95": float(np.percentile(tokens, 95))}}
 
 
-def fit_all(root: Path, profile: str, queries: list[dict[str, Any]], results: dict[str, Any]) -> None:
+LANGUAGE_PROFILE = {"pt": "multilingual"}
+
+
+def fit_profile(root: Path, profile: str, queries: list[dict[str, Any]], results: dict[str, Any], links: bool) -> None:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         service = build(root, Path(temp), profile, models_dir())
         try:
             db = service.db("acme")
-            results["fits"] = {"contracts": fit_fs(db, load_jsonl(root / "bench" / "sets" / "contracts.jsonl")),
-                               "doclinks": fit_doclinks(service, db, load_jsonl(root / "bench" / "sets" / "linking.jsonl"))}
+            if links:
+                results["fits"] = {"contracts": fit_fs(db, load_jsonl(root / "bench" / "sets" / "contracts.jsonl")),
+                                   "doclinks": fit_doclinks(service, db, load_jsonl(root / "bench" / "sets" / "linking.jsonl"))}
             params = calibrate(service, "acme", queries)
             write_calibration(service.reranker.spec.name, params)
             params["brief_ratio"] = fit_brief_ratio(service, Path(temp), queries)
             write_calibration(service.reranker.spec.name, params)
-            results["calibration"] = params
+            results.setdefault("calibration", {})[profile] = params
         finally:
             service.close()
 
+
+def fit_all(root: Path, profile: str, queries: list[dict[str, Any]], results: dict[str, Any]) -> None:
+    fit_profile(root, profile, queries, results, True)
+    for language, other in LANGUAGE_PROFILE.items():
+        if other != profile:
+            fit_profile(root, other, [q for q in queries if language in q["slices"] or not q["relevant"]], results, False)
+
+
+def routed(main: Callable[[dict[str, Any]], Any], others: dict[str, Callable[[dict[str, Any]], Any]]) -> Callable[[dict[str, Any]], Any]:
+    def run(query: dict[str, Any]) -> Any:
+        language = next((s for s in query["slices"] if s in others), None)
+        return others[language](query) if language else main(query)
+
+    return run
 
 def link_suites(root: Path, service: Any, workspace: str, suites: set[str], results: dict[str, Any]) -> None:
     db = service.db("acme")
@@ -108,18 +126,25 @@ def link_suites(root: Path, service: Any, workspace: str, suites: set[str], resu
 def v2_suites(root: Path, suites: set[str], profile: str, fit: bool, queries: list[dict[str, Any]], results: dict[str, Any]) -> None:
     if fit:
         fit_all(root, profile, queries, results)
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as other:
         service = build(root, Path(temp), profile, models_dir())
+        languages = {lang: build(root, Path(other), name, models_dir()) for lang, name in LANGUAGE_PROFILE.items() if name != profile}
         try:
             results["components"] = components(service)
+            results["language_profiles"] = {lang: LANGUAGE_PROFILE[lang] for lang in languages}
             if "retrieval" in suites:
-                systems = baseline_systems(root, profile) | v2_systems(service, Path(temp))
+                extra = {lang: v2_systems(s, Path(other)) for lang, s in languages.items()}
+                mine = v2_systems(service, Path(temp))
+                systems = baseline_systems(root, profile) | {n: routed(f, {lang: extra[lang][n] for lang in extra}) for n, f in mine.items()}
                 results["suites"]["retrieval"] = retrieval_suite(queries, systems)
             if "brief" in suites:
-                results["suites"]["brief"] = brief_suite(queries, briefer(service, Path(temp)))
+                brief = routed(briefer(service, Path(temp)), {lang: briefer(s, Path(other)) for lang, s in languages.items()})
+                results["suites"]["brief"] = brief_suite(queries, brief)
             link_suites(root, service, str(Path(temp) / "repos" / repos(root)[0]), suites, results)
         finally:
             service.close()
+            for other_service in languages.values():
+                other_service.close()
 
 def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit: bool = False, blocked: dict[str, str] | None = None) -> Path:
     started = time.perf_counter()
