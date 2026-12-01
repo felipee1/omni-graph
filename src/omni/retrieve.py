@@ -90,7 +90,7 @@ def lexical(db: sqlite3.Connection, query: str) -> list[tuple[int, str]]:
     if not expression:
         return []
     rows = db.execute(
-        "SELECT f.rowid, n.id FROM chunks_fts f JOIN chunks c ON c.rid = f.rowid JOIN nodes n ON n.current_rev = c.revision_id"
+        "SELECT f.rowid, n.id FROM chunks_fts f CROSS JOIN chunks c ON c.rid = f.rowid CROSS JOIN nodes n ON n.current_rev = c.revision_id"
         f" WHERE chunks_fts MATCH ? AND {live_filter()} ORDER BY bm25(chunks_fts, 4.0, 3.0, 2.0, 1.0, 1.0) LIMIT ?",
         (expression, LEXICAL_LIMIT)).fetchall()
     return [(int(r[0]), str(r[1])) for r in rows]
@@ -112,7 +112,7 @@ def dense(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query:
     if not hits:
         return []
     marks = ",".join("?" * len(hits))
-    owners = dict(db.execute(f"SELECT c.rid, n.id FROM chunks c JOIN nodes n ON n.current_rev = c.revision_id WHERE c.rid IN ({marks})"
+    owners = dict(db.execute(f"SELECT c.rid, n.id FROM chunks c CROSS JOIN nodes n ON n.current_rev = c.revision_id WHERE c.rid IN ({marks})"
                              f" AND {live_filter()}", [h[0] for h in hits]).fetchall())
     return [(rid, owners[rid]) for rid, _ in hits if rid in owners][:DENSE_LIMIT]
 

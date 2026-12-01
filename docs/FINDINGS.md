@@ -89,6 +89,16 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — Join order pinned with CROSS JOIN after the new kind/state index misled the planner
+
+The human checked the scale database (`scale-en-e266808c615e586e`) with EXPLAIN QUERY PLAN: with `ix_nodes_kind_state`
+the planner started `candidate_cards` from the 201k symbols (2,689 ms per section) instead of the 80 chunk rows
+(0.05 ms); `related_projects` 334 ms → 22 ms when started from the project. Fixed with `CROSS JOIN` (SQLite keeps the
+written order) in `link/docs.py` (`candidate_cards`, `related_projects`) and in the two chunk-driven joins of
+`retrieve.py` (lexical, dense). Plans checked on a fresh database: chunk primary key, then `ix_nodes_current_rev`.
+Retrieval and linking bench results are identical to the M7 run; full suite 56 passed, 2 known limitations, 254 s.
+New scale-cache digest `f440d7e69c610ff9` (the human reuses the extracted build by renaming the cache directory).
+
 ### 2026-12-01 — Missing node indexes found by the human perf run; doc linking batched
 
 The human stopped the scale perf run after more than two hours in `link_docs`: `nodes(current_rev)` had no index, so

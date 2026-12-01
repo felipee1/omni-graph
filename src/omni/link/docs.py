@@ -102,7 +102,7 @@ def candidate_cards(db: sqlite3.Connection, hits: list[tuple[int, float]], proje
         return []
     marks = ",".join("?" * len(hits))
     rows = db.execute(
-        "SELECT c.rid, n.canonical_key, c.text, COALESCE(p.name, '') FROM chunks c JOIN nodes n ON n.current_rev = c.revision_id"
+        "SELECT c.rid, n.canonical_key, c.text, COALESCE(p.name, '') FROM chunks c CROSS JOIN nodes n ON n.current_rev = c.revision_id"
         f" LEFT JOIN projects p ON p.id = n.project_id WHERE c.rid IN ({marks}) AND n.kind IN ('symbol', 'contract')"
         " AND n.state = 'active' AND n.canonical_key NOT LIKE '%:tests/%'", [h[0] for h in hits]).fetchall()
     by_rid = {r[0]: (r[1], r[2], r[3]) for r in rows}
@@ -129,8 +129,9 @@ def section_rows(db: sqlite3.Connection, units: set[str] | None) -> list[sqlite3
 
 def related_projects(db: sqlite3.Connection, project: str) -> set[str]:
     rows = db.execute(
-        "SELECT DISTINCT p2.name FROM edges e JOIN nodes a ON a.id = e.src JOIN nodes b ON b.id = e.dst JOIN projects p1 ON p1.id = a.project_id"
-        " JOIN projects p2 ON p2.id = b.project_id WHERE p1.name = ? AND e.state = 'active' AND e.predicate IN ('calls', 'imports')", (project,))
+        "SELECT DISTINCT p2.name FROM projects p1 CROSS JOIN nodes a ON a.project_id = p1.id CROSS JOIN edges e ON e.src = a.id"
+        " CROSS JOIN nodes b ON b.id = e.dst CROSS JOIN projects p2 ON p2.id = b.project_id"
+        " WHERE p1.name = ? AND e.state = 'active' AND e.predicate IN ('calls', 'imports')", (project,))
     return {project} | {r[0] for r in rows}
 
 
