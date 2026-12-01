@@ -183,10 +183,5 @@ class Nli(OnnxModel):
 
 
 @cache
-def nli(profile: str, models_dir: Path) -> Nli:
-    return Nli(PROFILES[profile].nli, models_dir)
-
-
-@cache
 def reranker(profile: str, models_dir: Path) -> Reranker:
     return Reranker(PROFILES[profile].reranker, models_dir)

@@ -74,7 +74,7 @@ def authorities(db: sqlite3.Connection, ids: list[str], now: int) -> list[tuple[
     return found
 
 
-def conflicts(service: Service, db: sqlite3.Connection, text: str, ids: list[str], now: int) -> list[str]:
+def conflicts(service: Service, db: sqlite3.Connection, text: str, ids: list[str], now: int) -> list[dict[str, str]]:
     scope = authorities(db, ids, now)
     new = clauses(text) or [text]
     if not scope or (not ids and not new):
@@ -89,7 +89,8 @@ def conflicts(service: Service, db: sqlite3.Connection, text: str, ids: list[str
         return []
     forward = entailment(service, [(a, b) for a, b, _ in pairs])
     backward = entailment(service, [(b, a) for a, b, _ in pairs])
-    return sorted({node for (_, _, node), f, b in zip(pairs, forward, backward, strict=True) if max(f[2], b[2]) >= CONFLICT})
+    found = {(node, clause, authority) for (clause, authority, node), f, b in zip(pairs, forward, backward, strict=True) if max(f[2], b[2]) >= CONFLICT}
+    return [{"id": node, "clause": clause, "conflicts_with": authority} for node, clause, authority in sorted(found)]
 
 
 def replay_history(db: sqlite3.Connection, ids: list[str]) -> int:
@@ -107,6 +108,7 @@ def run_gates(service: Service, db: sqlite3.Connection, sources: list[str], text
     report: dict[str, Any] = {"G4_invented": invented(db, sources, text), "G1_uncovered": uncovered(service, new, old, True),
                               "G2_unsupported": uncovered(service, old, new, False), "G5": "no_history" if history < REPLAY else f"{history} retrievals",
                               "G6_size": round(size, 3), "G3_conflicts": conflicts(service, db, text, ids, service.clock.now())}
-    report["rejected"] = bool(report["G4_invented"] or report["G3_conflicts"])
-    report["flags"] = [g for g in ("G1_uncovered", "G2_unsupported") if report[g]] + (["G6_size"] if size > 1.0 else [])
+    report["rejected"] = bool(report["G4_invented"])
+    report["flags"] = [g for g in ("G3_conflicts", "G1_uncovered", "G2_unsupported") if report[g]] + (["G6_size"] if size > 1.0 else [])
+    report["priority"] = "high" if report["G3_conflicts"] else "normal"
     return report

@@ -97,7 +97,7 @@ def omni_commit_knowledge(service: Service, args: CommitInput) -> dict[str, Any]
     if args.ops and args.ops[0].op == "APPROVE":
         from omni.sleep import approve
 
-        return approve(service, env, args.proposal_id, args.ops[0].content)
+        return approve(service, env, args.proposal_id, args.ops[0].content, args.ops[0].override)
     payload = load_proposal(service, env, args.proposal_id)
     check_choice(payload, args.ops)
     draft = normalized(ClaimDraft(**payload["draft"]))

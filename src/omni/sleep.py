@@ -10,7 +10,7 @@ import numpy as np
 from omni.batches import backup, backup_path, file_record
 from omni.clock import ulid
 from omni.envs import Service, ToolError
-from omni.gates import run_gates
+from omni.gates import conflicts, run_gates
 from omni.knowledge import compatible, entailment, thresholds
 from omni.merging import merge_into
 
@@ -134,7 +134,10 @@ def claim_ops(service: Service, snap: sqlite3.Connection) -> list[dict[str, Any]
         members = [keep] + [i for i in group if i != keep]
         auto = (all(rows[i]["state"] == "proposed" for i in group) and len({tuple(anchors[rows[i]["id"]]) for i in group}) == 1
                 and all(jaccard(statements[keep], statements[i]) >= NEAR_EXACT for i in group))
-        ops.append({"op": "MERGE_CLAIMS", "members": [rows[i]["id"] for i in members], "statements": [statements[i] for i in members],
+        found = conflicts(service, snap, statements[keep], [rows[i]["id"] for i in group], service.clock.now()) if auto else []
+        auto = auto and not found
+        ops.append({"gates": {"G3_conflicts": found, "priority": "high" if found else "normal"},
+                    "op": "MERGE_CLAIMS", "members": [rows[i]["id"] for i in members], "statements": [statements[i] for i in members],
                     "base": {rows[i]["id"]: [rows[i]["current_rev"], rows[i]["state"]] for i in members}, "auto": auto})
     return ops
 
@@ -234,7 +237,7 @@ def write_skill(service: Service, env: str, op: dict[str, Any], content: str) ->
     return records
 
 
-def approve(service: Service, env: str, job: str, content: str | None) -> dict[str, Any]:
+def approve(service: Service, env: str, job: str, content: str | None, override: bool = False) -> dict[str, Any]:
     row = service.db(env).execute("SELECT payload FROM jobs WHERE id = ? AND kind = 'merge_proposal' AND state = 'open'", (job,)).fetchone()
     if row is None:
         raise ToolError("not_found", f"no open review item {job}")
@@ -244,8 +247,11 @@ def approve(service: Service, env: str, job: str, content: str | None) -> dict[s
     sources = [FRONT.sub("", t, count=1) for t in op["sources"]] if skills else op["statements"]
     gates = run_gates(service, service.db(env), sources, FRONT.sub("", text, count=1), op["members"])
     if gates["rejected"]:
-        raise ToolError("gate_rejected", f"invented references: {', '.join(gates['G4_invented']) or 'none'};"
-                        f" contradicts: {', '.join(gates['G3_conflicts']) or 'none'}")
+        raise ToolError("gate_rejected", f"invented references: {', '.join(gates['G4_invented'])}")
+    if gates["G3_conflicts"] and not override:
+        raise ToolError("conflict_flagged", "contradicts verified knowledge; approve again with override after review: "
+                        + "; ".join(f"{c['clause']} <> {c['conflicts_with']} ({c['id']})" for c in gates["G3_conflicts"]))
+    gates["override"] = bool(gates["G3_conflicts"])
 
     def work(db: sqlite3.Connection) -> str:
         if not unchanged(db, op["base"]):

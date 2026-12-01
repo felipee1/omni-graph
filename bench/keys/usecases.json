@@ -52,7 +52,7 @@
   "UC21": {"claim": "P5", "anchor": "orders-api:app/routes.py#get_order_endpoint",
            "related_query": "show a customer's order from last year", "workspace": "orders-api"},
   "UC22": {"paraphrase": "Old orders vanish from GET /v1/orders/{order_id} after three months since they get archived; the archive endpoint still has them.",
-           "operations": ["NOOP", "ENHANCE"]},
+           "operations": ["NOOP", "ENHANCE", "ADJUDICATE"]},
   "UC23": {"draft": "Orders are kept forever; GET /v1/orders/{order_id} always works.", "classification": "contradiction"},
   "UC24": {"equivalent_pairs": 20, "distinct_pairs": 20, "source": "bench/sets/paraphrase.jsonl"},
   "UC25": {"claim": "L2", "query": "rules for changing event payloads", "briefs": 50},

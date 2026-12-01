@@ -82,12 +82,13 @@ def job_items(db: sqlite3.Connection, kind: str, limit: int) -> list[dict[str, A
     kinds = {"jobs": None, "merges": "merge_proposal", "extract": "extract"}
     query = "SELECT id, kind, payload, state FROM jobs WHERE kind != 'proposal'" + (" AND kind = ?" if kinds[kind] else "") + " LIMIT ?"
     rows = db.execute(query, (kinds[kind], limit) if kinds[kind] else (limit,))
-    return [{"kind": r[1], "job": r[0], "state": r[3], **json.loads(r[2])} for r in rows]
+    found = [{"kind": r[1], "job": r[0], "state": r[3], **json.loads(r[2])} for r in rows]
+    return sorted(found, key=lambda item: item.get("gates", {}).get("priority") != "high")
 
 
 def omni_review_queue(service: Service, args: ReviewInput) -> dict[str, Any]:
     db = service.db(service.env_for(args.workspace_path))
-    kinds = [args.kind] if args.kind else ["stale", "conflicts", "links"]
+    kinds = [args.kind] if args.kind else ["merges", "stale", "conflicts", "links"]
     items: list[dict[str, Any]] = []
     for kind in kinds:
         source = {"stale": stale_items, "links": link_items, "conflicts": conflict_items}.get(kind)

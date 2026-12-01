@@ -60,6 +60,9 @@ class DaemonServer(ThreadingHTTPServer):
         self.token = secrets.token_hex(16)
         self.lock = threading.Lock()
 
+    def service_actions(self) -> None:
+        self.service.release_idle()
+
 
 def serve(home: Path) -> int:
     home.mkdir(parents=True, exist_ok=True)

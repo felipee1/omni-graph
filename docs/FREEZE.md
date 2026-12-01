@@ -8,6 +8,8 @@ Refreshed 2026-12-01 after a second human decision (FINDINGS items 4, 6 and 7): 
 
 Refreshed 2026-12-01 after a third human decision (FINDINGS item 11): goals.toml adds UC24 to settings.known_limitations. No other frozen file changed.
 
+Refreshed 2026-12-01 after a fourth human decision (FINDINGS items 4 and 11): goals.toml locks Q6.coverage >= 0.72 and Q6.precision >= 0.45 (train-fitted F2 cut, all test queries), and bench/keys/usecases.json accepts ADJUDICATE for UC22. No other frozen file changed.
+
 `04fe0c0a4d606afd4ea41f15faa93de92a23b670f671af0cda54440807724c73`  `arena/tasks/A1/hidden/test_a1.py`
 `9dc5628ec54ea0d76316f806a1c51d9d2470acdb0fbe74e283969e36a658d651`  `arena/tasks/A2/hidden/test_a2.py`
 `f3064b792e036b2c56d7764e5d28bbcc4f11f8d1b1c893ae9e6c59b24f4e54bd`  `arena/tasks/A3/hidden/test_a3.py`
@@ -33,7 +35,7 @@ Refreshed 2026-12-01 after a third human decision (FINDINGS item 11): goals.toml
 `d7213b5b4b1ad047946493fb2c41e411b4c217aded327c7e5cf3040dd9f99554`  `arena/tasks/E3/hidden/test_e3.py`
 `5a681c77d3c9ac09955e995d845a6ddc2d2217cb04b191c35b1ddd008a00dc9b`  `bench/keys/impact.json`
 `2037c30432c89de11e6f77088d90b98635fda7e04c9980e0c0263b64507318fd`  `bench/keys/retrieval.jsonl`
-`bb35b66a047493ba5e0f86d83360d7653d9da7c8bcf1bdcee167f4c0234bcf1b`  `bench/keys/usecases.json`
+`6cd522f82e2afa59cb998bed55f013a83c9b95bd5f14deafdb8240a5830fc619`  `bench/keys/usecases.json`
 `9203d04d659f2cad036de1fc89a7ea75033474ab832414b48a6605cbfb5434e1`  `bench/sets/clusters.json`
 `3d7b22b067be099b6c98061ccbf6c86662cca294c8e1fccc55459a66e0bf704f`  `bench/sets/compaction.jsonl`
 `99d68b01dbf8550c24a1831451553cba0ba208be75b8fcadde8ca1cc855af095`  `bench/sets/contracts.jsonl`
@@ -109,4 +111,4 @@ Refreshed 2026-12-01 after a third human decision (FINDINGS item 11): goals.toml
 `73120a04bf45cf9687e2ed3ea9c4733e3fac86fb66b4045fec2e8d3e002b599b`  `fixtures/acme/team/handbook/.omni/rules/report-rounding.md`
 `e41b65814173258daf5ad6cbfd625188ed5538d38f00c33e3de2d4f20e69d79e`  `fixtures/acme/team/handbook/README.md`
 `fd2747cff36beb649d19f84428d60223e7d65ce9ceccbbd851a52c8589b3daa0`  `fixtures/acme/team/handbook/reports/period.py`
-`828ed7e342ee7611d621fcd8f3395307acdfdc28273ae6a9ab5f51403bdc747a`  `goals.toml`
+`8ee77a213792356477241cccf52e3d94b0caeea4b149fc251beb54e6b08bb3ed`  `goals.toml`

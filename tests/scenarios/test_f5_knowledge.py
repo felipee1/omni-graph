@@ -31,10 +31,13 @@ def test_UC21_learned_gotcha_is_anchored_and_returned_in_a_new_session(acme_copy
 
 def test_UC22_paraphrase_from_another_session_does_not_duplicate(acme_copy: Env) -> None:
     key = KEYS["UC22"]
-    learn_seed(acme_copy, "P5", "s-first")
+    original = learn_seed(acme_copy, "P5", "s-first")
     proposal = acme_copy.tool("omni_propose_knowledge", draft={"statement": key["paraphrase"]}, session_id="s-second")
     recommended = proposal["recommended"][0]
     assert recommended["op"] in key["operations"]
+    if recommended["op"] == "ADJUDICATE":
+        assert recommended["with"] == [original]
+        recommended = {"op": "NOOP", "target": original}
     acme_copy.call("omni_commit_knowledge", proposal_id=proposal["proposal_id"], session_id="s-second", ops=[recommended])
     assert live_claims(acme_copy) == 1
 

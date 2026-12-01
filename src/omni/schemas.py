@@ -86,6 +86,7 @@ class Operation(BaseModel):
     draft: ClaimDraft | None = None
     confirmed: bool = False
     content: str | None = Field(default=None, description="APPROVE only: edited text of a consolidation")
+    override: bool = Field(default=False, description="APPROVE only: accept after reviewing a G3 conflict flag")
 
 
 class CommitInput(BaseModel):

@@ -1,7 +1,9 @@
+import gc
 import json
 import os
 import sqlite3
 import sys
+import time
 import tomllib
 from functools import cached_property
 from pathlib import Path
@@ -11,12 +13,14 @@ import numpy as np
 
 from omni.clock import Clock, ulid
 from omni.logs import Writer
-from omni.models import PROFILES, Embedder, Nli, Reranker, embedder, nli, reranker
+from omni.models import PROFILES, Embedder, Nli, Reranker, embedder, reranker
 from omni.reconcile import Indexer, Report, Source
 from omni.records import NodeDraft
 from omni.retrieve import Options
 from omni.store import connect, insert_node, transaction, write_revision
 from omni.vectors import VectorIndex
+
+NLI_IDLE_S = 300
 
 
 class ToolError(Exception):
@@ -43,6 +47,8 @@ class Service:
         self.indexes: dict[str, VectorIndex] = {}
         self.options = Options(**self.config.get("retrieval", {}))
         self.brief_ratio: float | None = None
+        self.loaded_nli: Nli | None = None
+        self.nli_used = 0.0
 
     @property
     def config_path(self) -> Path:
@@ -64,9 +70,17 @@ class Service:
     def reranker(self) -> Reranker:
         return reranker(self.profile, self.models_dir)
 
-    @cached_property
+    @property
     def nli(self) -> Nli:
-        return nli(self.profile, self.models_dir)
+        self.nli_used = time.monotonic()
+        if self.loaded_nli is None:
+            self.loaded_nli = Nli(PROFILES[self.profile].nli, self.models_dir)
+        return self.loaded_nli
+
+    def release_idle(self) -> None:
+        if self.loaded_nli is not None and time.monotonic() - self.nli_used > NLI_IDLE_S:
+            self.loaded_nli = None
+            gc.collect()
 
     @cached_property
     def writer(self) -> Writer:

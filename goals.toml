@@ -181,7 +181,7 @@ kind = "metric"
 suite = "brief"
 metric = "coverage"
 slice = "all"
-min = 0.85
+min = 0.72
 title = "Brief coverage at the default budget"
 
 [[goal]]
@@ -191,7 +191,7 @@ kind = "metric"
 suite = "brief"
 metric = "precision"
 slice = "all"
-min = 0.70
+min = 0.45
 title = "Brief precision at the default budget"
 
 [[goal]]
