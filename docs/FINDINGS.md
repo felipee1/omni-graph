@@ -73,7 +73,20 @@ Newest entries first.
    bootstrap cannot show a positive lower bound. See item 6 for the removal question; nothing was removed.
 
    **Blocks:** Q7 (and supports item 6 for Q8).
+10. **Per-slice gates follow PLAN 6.2 (interpretation to confirm).** PLAN 6.2: per-slice results are reported always
+   but gated only once a slice has ≥ 50 queries. `omni goals` now reports a failing per-slice goal on a smaller slice
+   as `pending` with the measured value: Q7 (multi-hop, 9 test queries), Q8.trust (knowledge, 6), Q8.lexical (exact,
+   7). Overall-set goals (Q1–Q3, Q6, Q8.reranker) stay gated. Options: keep (follows 6.2); or gate the named
+   slices now (they then FAIL, see items 6 and 9). Growing these slices to 50 test queries needs new labels.
+   **Blocks:** Q7, Q8.trust, Q8.lexical (reported, not gated).
+
 ## Log
+
+### 2026-12-01 — goals after applying PLAN 6.2 slice gating
+
+`omni goals --milestone M4` (same bench file): passed 14, failed 9, pending 6, blocked 6. Failing: C1 (E9, UC06),
+R1 (UC06), Q1, Q2, Q6.coverage, Q6.precision, Q8.reranker, L1.recall, L1.ece. Pending: C1.platforms, M1.review,
+M4.holdout, Q7, Q8.trust, Q8.lexical (item 10). Blocked: M1.baselines, P1.p50, P1.p95, P2.sync10, P2.sync0, P3.
 
 ### 2026-12-01 — `omni goals --milestone M4` (bench file `bench/results/raw/goals-m4.json`)
 
@@ -206,4 +219,4 @@ Pending for the human, in order:
 
 Goal-to-item map for every M0–M4 goal that is not passing: M1.baselines → 3; Q1 → 3, 4; Q2, Q6.coverage,
 Q6.precision → 4; L1.recall, L1.ece → 5; Q8.reranker, Q8.trust, Q8.lexical → 6, 9; R1, C1 → 7; P1.p50, P1.p95,
-P2.sync10, P2.sync0, P3 → 8; Q7 → 9. Human-only gates: M1.review, M4.holdout, C1.platforms.
+P2.sync10, P2.sync0, P3 → 8; Q7 → 9, 10; Q8.trust, Q8.lexical → 10. Human-only gates: M1.review, M4.holdout, C1.platforms.

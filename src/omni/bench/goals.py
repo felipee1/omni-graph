@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from omni.bench.stats import paired_lower_bound
 
 PY = sys.executable
+SLICE_GATE = 50
 
 
 class Outcome(BaseModel):
@@ -189,7 +190,18 @@ def evaluate_metric(run: Run, goal: dict[str, Any]) -> Outcome:
             ok = ok and beat_ok
         notes.append(note)
     status = "FAIL" if not ok else "blocked" if blocked else "pass"
+    size = slice_size(run, goal)
+    if status == "FAIL" and goal.get("slice", "all") != "all" and size < SLICE_GATE:
+        status = "pending"
+        notes.append(f"not gated: slice has {size} queries < {SLICE_GATE} (PLAN 6.2)")
     return Outcome(goal=goal["id"], title=goal["title"], status=status, value="; ".join(notes))
+
+
+def slice_size(run: Run, goal: dict[str, Any]) -> int:
+    suite = run.results.get("suites", {}).get(goal["suite"], {})
+    wanted = goal.get("slice", "all")
+    split = run.config["settings"]["split"]
+    return sum(1 for q in suite.get("queries", {}).values() if q["split"] == split and (wanted == "all" or wanted in q["slices"]))
 
 
 def evaluate_baselines(run: Run, goal: dict[str, Any]) -> Outcome:

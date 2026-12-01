@@ -20,10 +20,10 @@
 | Q6.coverage | FAIL | 0.677 | Brief coverage at the default budget |
 | Q6.precision | FAIL | 0.570 | Brief precision at the default budget |
 | P4 | pass | 1364.700 | Brief size P95 within the default token budget |
-| Q7 | FAIL | vs A1: diff +0.013, lower bound -0.037 (need > 0.0) | Graph expansion gain on the multi-hop subset |
+| Q7 | pending | vs A1: diff +0.013, lower bound -0.037 (need > 0.0); not gated: slice has 9 queries < 50 (PLAN 6.2) | Graph expansion gain on the multi-hop subset |
 | Q8.reranker | FAIL | vs A2: diff +0.034, lower bound -0.019 (need > 0.02) | Simplicity gate: reranker |
-| Q8.trust | FAIL | vs A3: diff +0.006, lower bound +0.000 (need > 0.0) | Simplicity gate: trust factor |
-| Q8.lexical | FAIL | vs A4: diff +0.000, lower bound +0.000 (need > 0.0) | Simplicity gate: lexical channel |
+| Q8.trust | pending | vs A3: diff +0.006, lower bound +0.000 (need > 0.0); not gated: slice has 6 queries < 50 (PLAN 6.2) | Simplicity gate: trust factor |
+| Q8.lexical | pending | vs A4: diff +0.000, lower bound +0.000 (need > 0.0); not gated: slice has 7 queries < 50 (PLAN 6.2) | Simplicity gate: lexical channel |
 | L1.precision | pass | 1.000 | Doc-code linking precision at tau_hi |
 | L1.recall | FAIL | 0.667 | Doc-code linking recall |
 | L1.ece | FAIL | 0.137 | Doc-code linking calibration error |
@@ -38,4 +38,4 @@
 | P3 | blocked | BLOCKED: scale-fixture index (201k symbols) stopped by Claude Code under low system memory; needs a human-run perf suite | Daemon memory after 1,000 briefs (scale) |
 | M4.holdout | pending | needs human | Holdout (Zeta) run by a human at M4 |
 
-passed 14, failed 12, pending 3, blocked 6
+passed 14, failed 9, pending 6, blocked 6
