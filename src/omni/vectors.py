@@ -19,10 +19,15 @@ class VectorIndex:
         current = epoch(self.db)
         if current == self.epoch:
             return
-        rows = self.db.execute("SELECT chunk_rid, vec FROM chunk_vectors WHERE model_id = ? ORDER BY chunk_rid", (self.model_id,)).fetchall()
-        self.rids = np.array([r[0] for r in rows], dtype=np.int64)
-        vectors = [np.frombuffer(r[1], dtype=np.float16) for r in rows]
-        self.matrix = np.vstack(vectors).astype(np.float32) if vectors else np.zeros((0, 0), dtype=np.float32)
+        count, dim = self.db.execute("SELECT COUNT(*), MAX(dim) FROM chunk_vectors WHERE model_id = ?", (self.model_id,)).fetchone()
+        self.rids = np.zeros(count, dtype=np.int64)
+        self.matrix = np.zeros((count, dim or 0), dtype=np.float32)
+        cursor = self.db.execute("SELECT chunk_rid, vec FROM chunk_vectors WHERE model_id = ? ORDER BY chunk_rid", (self.model_id,))
+        for index, (rid, vec) in enumerate(cursor):
+            if index >= count:
+                break
+            self.rids[index] = rid
+            self.matrix[index] = np.frombuffer(vec, dtype=np.float16)
         self.epoch = current
         self.builds += 1
 

@@ -1,3 +1,4 @@
+import gc
 import json
 import sqlite3
 from collections.abc import Callable
@@ -26,6 +27,7 @@ from omni.store import (
     write_revision,
 )
 
+RELIEF_EVERY = 200
 Embed = Callable[[list[str]], np.ndarray[Any, np.dtype[np.float32]]]
 
 
@@ -53,12 +55,16 @@ class Indexer:
         self.batch: str | None = None
         self.dirty_units: set[str] = set()
         self.key_projects: set[str] = set()
+        row = db.execute("SELECT value FROM meta WHERE key = 'pending_links'").fetchone()
+        self.full = bool(row and row[0])
+        self.reconciled = 0
 
     def locator(self, source: Source, rel: str) -> str:
         return f"global:{rel}" if source.project_id is None else rel
 
     def units(self, source: Source) -> dict[str, sqlite3.Row]:
-        rows = self.db.execute("SELECT * FROM extraction_units WHERE COALESCE(project_id, '') = ? AND state = 'active'",
+        rows = self.db.execute("SELECT id, locator, size, mtime, extractor_version, content_hash FROM extraction_units"
+                               " WHERE COALESCE(project_id, '') = ? AND state = 'active'",
                                (source.project_id or "",)).fetchall()
         return {row["locator"]: row for row in rows}
 
@@ -79,6 +85,7 @@ class Indexer:
         self.renames(source, dirty, gone, report)
         for locator, stat, digest in dirty:
             self.reconcile(source, locator, stat, digest)
+            self.relieve()
             report.changed += 1
             report.projects.add(source.name)
         for row in gone.values():
@@ -86,6 +93,12 @@ class Indexer:
             self.key_projects.add(source.name)
             report.deleted += 1
             report.projects.add(source.name)
+
+    def relieve(self) -> None:
+        self.reconciled += 1
+        if self.reconciled % RELIEF_EVERY == 0:
+            self.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            gc.collect()
 
     def renames(self, source: Source, dirty: list[tuple[str, FileStat, str]], gone: dict[str, sqlite3.Row], report: Report) -> None:
         by_hash = {row["content_hash"]: loc for loc, row in gone.items()}
@@ -108,6 +121,7 @@ class Indexer:
     def ensure_batch(self) -> str:
         if self.batch is None:
             self.batch = ulid(self.now())
+            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('pending_links', 1)")
             self.db.execute("INSERT INTO batches (id, kind, state, created_at, applied_at) VALUES (?, 'reconcile', 'applied', ?, ?)",
                             (self.batch, self.now(), self.now()))
         return self.batch
@@ -243,26 +257,33 @@ class Indexer:
 
     def resolve_changes(self) -> None:
         projects = self.key_projects - {"global"}
+        if self.full:
+            projects = {r[0] for r in self.db.execute("SELECT name FROM projects")}
         if not projects and not self.dirty_units:
             return
         if projects:
             projects |= self.importers(projects)
         table = load_table(self.db)
-        rows = self.db.execute("SELECT u.id, u.locator, u.refs, p.name FROM extraction_units u JOIN projects p ON p.id = u.project_id"
+        rows = self.db.execute("SELECT u.id, u.locator, p.name FROM extraction_units u JOIN projects p ON p.id = u.project_id"
                                " WHERE u.state = 'active' AND u.role = 'code'").fetchall()
-        for unit_id, locator, refs, project in rows:
+        for unit_id, locator, project in rows:
             if project not in projects and unit_id not in self.dirty_units:
                 continue
+            refs = self.db.execute("SELECT refs FROM extraction_units WHERE id = ?", (unit_id,)).fetchone()[0]
             resolver = FileResolver(table, project, locator, json.loads(refs))
+            self.relieve()
             edges, ambiguous = resolver.edges()
             with transaction(self.db):
                 self.diff_evidence(unit_id, edges + resolver.file_imports(), "resolver")
                 self.write_candidates(unit_id, ambiguous)
         self.link_contracts()
         self.link_docs()
+        with transaction(self.db):
+            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('pending_links', 0)")
 
     def link_docs(self) -> None:
-        units = {r[0] for r in self.db.execute("SELECT id FROM extraction_units WHERE role = 'doc' AND state = 'active'")} & self.dirty_units
+        units = {r[0] for r in self.db.execute("SELECT id FROM extraction_units WHERE role = 'doc' AND state = 'active'")}
+        units = units if self.full else units & self.dirty_units
         if not units or self.links is None:
             return
         edges, review = plan_links(self.db, units, *self.links())

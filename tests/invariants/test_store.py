@@ -112,7 +112,11 @@ def test_INV11_killed_reconciliation_leaves_a_consistent_database_and_resumes(ac
     partial = acme_copy.sql("SELECT COUNT(*) FROM extraction_units u JOIN projects p ON p.id = u.project_id WHERE p.name LIKE 'svc-%'")[0][0]
     assert partial < 2 * 61 + 2 * 2
     assert_healthy(acme_copy)
+    early = [r[0] for r in acme_copy.sql("SELECT u.id FROM extraction_units u JOIN projects p ON p.id = u.project_id"
+                                         " WHERE p.name LIKE 'svc-%' AND u.role = 'code' AND u.locator LIKE 'app/module_%'")]
     acme_copy.cli("add", *map(str, repos), "--env", "acme")
+    assert early and all(acme_copy.sql("SELECT 1 FROM edge_evidence WHERE unit_id = ? AND producer = 'resolver'", unit) for unit in early)
+    assert acme_copy.sql("SELECT value FROM meta WHERE key = 'pending_links'")[0][0] == 0
     done = acme_copy.sql("SELECT COUNT(*) FROM extraction_units u JOIN projects p ON p.id = u.project_id"
                          " WHERE p.name LIKE 'svc-%' AND u.state = 'active'")[0][0]
     assert done == 2 * (60 + 2)

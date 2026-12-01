@@ -82,6 +82,22 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — Items 7 and 8 done as decided
+
+- Item 7 (UC06) inspected: `publish_order_created` is not among the 53 recall candidates, so there is no direct
+  cross-encoder score overriding the expanded one. Expansion mass was being absorbed by structural parents
+  (`project:` and `document` nodes, never returned); they are now excluded from the expansion subgraph (target score
+  0.25 → 0.31; train nDCG@10 0.601 → 0.623). The remaining gap: the three contract seeds get near-equal relevance
+  (0.556 / 0.497 / 0.497), so producers and consumers of all three compete; the target ranks about 9th. Symbol cards
+  were not changed. Portuguese queries are now measured on the `multilingual` profile in the bench.
+- Item 8: scale indexing resumes: a partial cache is kept and `omni add` continues from the committed units; a
+  `pending_links` flag in `meta` forces full call, contract and doc linking after an interrupted sync (INV11 checks
+  it). Every 200 files the indexer runs `PRAGMA wal_checkpoint(TRUNCATE)` and `gc.collect()`; unit lists no longer
+  load `refs`; the vector matrix is filled in place instead of through a list of arrays.
+- `omni goals --milestone M4` (bench `bench/results/raw/goals-m4b.json`): passed 15, failed 7, pending 8, blocked 5.
+  Failing: C1 and R1 (UC06), Q1 0.699, Q2 0.813, Q6 0.609 / 0.567, Q8.reranker (lower bound −0.011).
+  Per item 4, M3/M4 are accepted provisionally and work moves to M5.
+
 ### 2026-12-01 — Human decisions on items 1–10
 
 - Items 1, 2, 10: approved as taken.

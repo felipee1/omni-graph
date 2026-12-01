@@ -56,8 +56,8 @@ def scale_home(root: Path, profile: str, models: Path) -> tuple[Path, Path, floa
     fixture, home = cache / "fixture", cache / "home"
     if (cache / "complete").exists():
         return home, fixture, None
-    shutil.rmtree(cache, ignore_errors=True)
-    subprocess.run([sys.executable, str(root / "fixtures" / "scale" / "generate.py"), str(fixture)], check=True, capture_output=True)
+    if not (fixture / "svc-00").exists():
+        subprocess.run([sys.executable, str(root / "fixtures" / "scale" / "generate.py"), str(fixture)], check=True, capture_output=True)
     write_config(home, profile, models)
     seconds = cli(home, "add", *[str(p) for p in sorted(fixture.iterdir()) if p.is_dir()], "--env", "scale")
     (cache / "complete").write_text(f"{seconds:.1f}", encoding="utf-8")
