@@ -1,6 +1,8 @@
 import gc
 import json
+import os
 import sqlite3
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -47,6 +49,13 @@ class Report:
     projects: set[str] = field(default_factory=set)
 
 
+def mark(phase: str) -> None:
+    path = os.environ.get("OMNI_PHASE_LOG")
+    if path:
+        with open(path, "a", encoding="utf-8") as log:
+            log.write(f"{time.time():.3f} {phase}\n")
+
+
 def stale_dependents(db: sqlite3.Connection, node_id: str, reason: str, now: int) -> None:
     anchor = db.execute("SELECT canonical_key FROM nodes WHERE id = ?", (node_id,)).fetchone()
     rows = db.execute("SELECT c.id, c.title FROM edges e JOIN nodes c ON c.id = e.src WHERE e.dst = ? AND e.predicate = 'about'"
@@ -80,6 +89,7 @@ class Indexer:
         return {row["locator"]: row for row in rows}
 
     def sync(self, source: Source, report: Report) -> None:
+        mark("extract")
         files = scan(source.root)
         known = self.units(source)
         present = {self.locator(source, rel): stat for rel, stat in files.items()}
@@ -287,6 +297,7 @@ class Indexer:
             return
         if projects:
             projects |= self.importers(projects)
+        mark("resolve_calls")
         table = load_table(self.db)
         rows = self.db.execute("SELECT u.id, u.locator, p.name FROM extraction_units u JOIN projects p ON p.id = u.project_id"
                                " WHERE u.state = 'active' AND u.role = 'code'").fetchall()
@@ -300,10 +311,13 @@ class Indexer:
             with transaction(self.db):
                 self.diff_evidence(unit_id, edges + resolver.file_imports(), "resolver")
                 self.write_candidates(unit_id, ambiguous)
+        mark("link_contracts")
         self.link_contracts()
+        mark("link_docs")
         self.link_docs()
         with transaction(self.db):
             self.db.execute("INSERT OR REPLACE INTO meta VALUES ('pending_links', 0)")
+        mark("done")
 
     def link_docs(self) -> None:
         units = {r[0] for r in self.db.execute("SELECT id FROM extraction_units WHERE role = 'doc' AND state = 'active'")}

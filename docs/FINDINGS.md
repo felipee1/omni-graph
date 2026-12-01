@@ -76,14 +76,8 @@ Newest entries first.
    contradicts; `APPROVE` then needs `override: true`. G4 (invented references) still rejects. K3: invented 15/15,
    dropped 15/15, good references 15/15.
 
-13. **`omni migrate --from v0.8` (open, not gated).** Not built. The knowledge entries it must migrate (RFC 19.2) live
-   in v0.8's ChromaDB store, whose location and layout are documented only in v0.8's `docs/ARCHITECTURE.md`, which the
-   run rules do not allow reading; v0.8's tool list documents only `graph.db`. There is no v0.8 data on this machine
-   (`~/.omni-graph` holds only v2 models; `.baselines/v08-home` is empty because v0.8 does not run on Windows), so a
-   migration could not be tested here. Options: (a) allow reading v0.8's ARCHITECTURE.md for the storage layout and
-   provide a v0.8 home from macOS or Linux to test against; (b) export v0.8 knowledge through its own tools into a
-   neutral JSONL that `omni migrate` imports through `omni_propose_knowledge`; (c) drop migration from v2.0.
-   **Blocks:** no goal (PLAN lists it in M7's scope but no goal gates it).
+13. **`omni migrate --from v0.8` (resolved: dropped from v2.0 by human decision).** v2 indexes from source; v0.8
+   knowledge is not migrated.
 
 14. **C2 mutation score (blocked here).** `mutmut` needs `fork` (no Windows support) and each mutant reruns a
    scenario suite that loads the ONNX models (about 4 minutes), so a run takes hours. Written as the nightly Linux CI
@@ -94,6 +88,18 @@ Newest entries first.
 
 
 ## Log
+
+### 2026-12-01 — Ready for the scale perf run: per-phase memory sampler, stable cache digest
+
+- The scale build now records peak memory per indexing phase: the indexer writes phase markers (`extract`,
+  `resolve_calls`, `link_contracts`, `link_docs`, `done`) to the file named by `OMNI_PHASE_LOG`; the harness samples
+  the indexing process tree every 0.5 s and saves `memory.json` next to the cached build; the perf suite reports
+  `index_peak_mb` and `index_memory_mb` per phase. Checked on Acme: extract 170 MB, link_docs 263 MB.
+- Scale-cache digest: extractors, `link/*.py`, schema, store, reconcile, resolve, scan, ontology, records, the scale
+  generator, and the embedder and reranker specs (name, revision, ONNX hash). No longer `models.py` (NLI changes do
+  not invalidate the build); `vectors.py`, `retrieve.py` and the daemon are not included, so P3 work on the in-memory
+  index will not force a rebuild. `calibration.json` is not included (affects doc links only).
+- The indexer's stderr goes to `index.err` in the scale home instead of a pipe that could fill and hang the run.
 
 ### 2026-12-01 — M7 built (isolation, global sources, operations); goals M7: 31 pass, 0 fail
 

@@ -14,10 +14,11 @@ import numpy as np
 import psutil
 
 from omni.bench.system import repos
+from omni.models import PROFILES
 
 CHANGED_FILES = 10
 WARMUP, BRIEFS = 50, 1000
-INDEXING_MODULES = ["schema.sql", "store.py", "reconcile.py", "resolve.py", "scan.py", "ontology.py", "records.py", "models.py"]
+INDEXING_MODULES = ["schema.sql", "store.py", "reconcile.py", "resolve.py", "scan.py", "ontology.py", "records.py"]
 
 
 def cli(home: Path, *args: str) -> float:
@@ -25,6 +26,43 @@ def cli(home: Path, *args: str) -> float:
     environment = dict(os.environ, OMNI_HOME=str(home))
     subprocess.run([sys.executable, "-m", "omni.cli", *args], env=environment, check=True, capture_output=True)
     return time.perf_counter() - started
+
+
+def tree_rss(process: psutil.Process) -> int:
+    total = 0
+    for member in [process, *process.children(recursive=True)]:
+        try:
+            total += member.memory_info().rss
+        except psutil.Error:
+            continue
+    return total
+
+
+def phase_peaks(samples: list[tuple[float, int]], log: Path) -> dict[str, float]:
+    lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+    marks = sorted((float(at), name) for at, name in (line.split(" ", 1) for line in lines))
+    peaks: dict[str, float] = {}
+    for at, rss in samples:
+        phase = next((name for when, name in reversed(marks) if when <= at), "startup")
+        peaks[phase] = max(peaks.get(phase, 0.0), round(rss / 2**20, 1))
+    return peaks
+
+
+def sampled(home: Path, *args: str) -> tuple[float, dict[str, float]]:
+    log = home / "phases.log"
+    log.unlink(missing_ok=True)
+    environment = dict(os.environ, OMNI_HOME=str(home), OMNI_PHASE_LOG=str(log))
+    started = time.perf_counter()
+    errors = (home / "index.err").open("wb")
+    process = subprocess.Popen([sys.executable, "-m", "omni.cli", *args], env=environment, stdout=subprocess.DEVNULL, stderr=errors)
+    watched, samples = psutil.Process(process.pid), []
+    while process.poll() is None:
+        samples.append((time.time(), tree_rss(watched)))
+        time.sleep(0.5)
+    errors.close()
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, args, stderr=(home / "index.err").read_bytes()[-4000:])
+    return time.perf_counter() - started, phase_peaks(samples, log)
 
 
 def write_config(home: Path, profile: str, models: Path) -> None:
@@ -42,24 +80,28 @@ def acme_first_index(root: Path, profile: str, models: Path) -> float:
         return cli(base / "home", "add", *[str(base / "repos" / n) for n in repos(root)], "--env", "acme")
 
 
-def source_digest(root: Path) -> str:
+def source_digest(root: Path, profile: str) -> str:
     digest = hashlib.sha256()
     package = root / "src" / "omni"
-    indexing = [*sorted((package / "extract").glob("*.py")), *(package / n for n in INDEXING_MODULES), root / "fixtures" / "scale" / "generate.py"]
+    indexing = [*sorted((package / "extract").glob("*.py")), *sorted((package / "link").glob("*.py")),
+                *(package / n for n in INDEXING_MODULES), root / "fixtures" / "scale" / "generate.py"]
     for path in indexing:
         digest.update(path.read_bytes())
+    for spec in (PROFILES[profile].embedder, PROFILES[profile].reranker):
+        digest.update(f"{spec.name}:{spec.revision}:{spec.onnx_sha256}".encode())
     return digest.hexdigest()[:16]
 
 
 def scale_home(root: Path, profile: str, models: Path) -> tuple[Path, Path, float | None]:
-    cache = models.parent / "bench" / f"scale-{profile}-{source_digest(root)}"
+    cache = models.parent / "bench" / f"scale-{profile}-{source_digest(root, profile)}"
     fixture, home = cache / "fixture", cache / "home"
     if (cache / "complete").exists():
         return home, fixture, None
     if not (fixture / "svc-00").exists():
         subprocess.run([sys.executable, str(root / "fixtures" / "scale" / "generate.py"), str(fixture)], check=True, capture_output=True)
     write_config(home, profile, models)
-    seconds = cli(home, "add", *[str(p) for p in sorted(fixture.iterdir()) if p.is_dir()], "--env", "scale")
+    seconds, memory = sampled(home, "add", *[str(p) for p in sorted(fixture.iterdir()) if p.is_dir()], "--env", "scale")
+    (cache / "memory.json").write_text(json.dumps(memory, indent=1), encoding="utf-8")
     (cache / "complete").write_text(f"{seconds:.1f}", encoding="utf-8")
     return home, fixture, seconds
 
@@ -115,4 +157,8 @@ def perf_suite(root: Path, profile: str, models: Path) -> dict[str, Any]:
     keys = root / "bench" / "keys" / "retrieval.jsonl"
     queries = [json.loads(line)["query"] for line in keys.read_text(encoding="utf-8").splitlines() if line.strip()]
     metrics |= brief_latency(home, fixture, queries)
-    return {"metrics": metrics, "setup_seconds": built or 0.0}
+    memory_file = home.parent / "memory.json"
+    memory = json.loads(memory_file.read_text(encoding="utf-8")) if memory_file.exists() else {}
+    if memory:
+        metrics["index_peak_mb"] = max(memory.values())
+    return {"metrics": metrics, "index_memory_mb": memory, "setup_seconds": built or 0.0}
