@@ -21,22 +21,14 @@ Newest entries first.
    against N3 (Q1, M1.baselines) show `blocked`, not pass. Options: run the bench on Linux/macOS CI, or
    install WSL. The driver's output parsing is unverified because v0.8 could not be run.
    **Blocks:** M1.baselines; the N3 comparison inside Q1.
-4. **Retrieval and brief quality below threshold after three focused attempts (Q1, Q2, Q6; PLAN 11.3).**
-   Golden test split, `en` profile (bge-small-en-v1.5 + ms-marco-MiniLM-L-6-v2):
-   nDCG@10 ~0.68 (need 0.70; N2 0.554, N0 0.622), Recall@20 ~0.77 (need 0.90), MRR ~0.81 (pass),
-   exact hit@1 1.00, OOD silence 1.00. Brief coverage 0.685 (need 0.85), precision 0.543 (need 0.70).
-   Attempts (measurements in the log below): (a) Platt calibration + τ_rel from out-of-domain train queries;
-   (b) bounded PPR expansion with explanation paths and seed support; (c) model profiles (bge/e5 embedder ×
-   MiniLM/mmarco reranker) and rerank depth 25 vs 50, all within 0.60–0.70 nDCG; (d) brief relevance cut fitted on
-   train (`brief_ratio` 0.65) and an impact map for edit briefs. Structural limits found:
-   learned claims (P5, L2–L5) only exist after M5, so their key entries are unreachable at M3/M4 (recall ceiling
-   without claims 0.98); Portuguese queries score ~0 on the English profile (3 of 37 test queries), and the
-   multilingual profile is worse overall (nDCG 0.58). Options: (1) accept for M3/M4 and re-measure after M5 learns
-   P5–L5; (2) allow a larger or code-tuned reranker (needs a model decision, D8); (3) add identifier word splits and
-   callers to symbol cards (extractor change, needs a scale re-index); (4) revise thresholds (human-owned).
-   Taken: none of the thresholds or keys were changed; goals report FAIL.
-   **Blocks:** Q1, Q2, Q6.coverage, Q6.precision. Fourth attempt (2026-12-01): identifier words in symbol cards
-   (extractor v3) gave Q1 0.689, Q2 0.783 but Q6.coverage 0.618 and L1 worse; reverted.
+4. **Brief quality Q6 (open: threshold to lock).** Q1 and Q2 pass after the second decision (Q1 0.730, lower bound
+   vs N2 +0.078 > 0.05; Q2 0.851 ≥ 0.85). Q6 fails: coverage 0.677 (need 0.85), precision 0.517 (need 0.70). One
+   inspection (as asked): the gap to Recall@20 is the score-ratio cut, not packing or the token budget. Test split:
+   ratio 0 → 0.873 / 0.265; 0.5 → 0.837 / 0.448; 0.6 → 0.800 / 0.549; 0.7 → 0.763 / 0.587; 0.9 → 0.665 / 0.620.
+   No ratio reaches both targets; precision tops out near 0.62 because queries have few relevant items.
+   Options: (a) keep the train-fitted F1 ratio (0.677 / 0.517) and lock Q6 near it; (b) coverage-first ratio ≈ 0.45
+   (≈ 0.84 / 0.42) with a lower precision target; (c) redefine Q6 precision over grade ≥ 1 items per slot.
+   **Blocks:** Q6.coverage, Q6.precision.
 5. **Doc↔code linking (L1) below threshold after three attempts.** Test split (17 pairs): precision 1.00 (pass),
    recall 0.67 (need 0.70), ECE 0.137 (need 0.05). Attempts: cross-encoder Platt only (recall 0.44, ECE 0.137);
    cross-encoder logit + dense cosine in one logistic model fitted on the training split (recall 0.67, ECE 0.137;
@@ -80,16 +72,16 @@ Newest entries first.
    slices now (they then FAIL, see items 6 and 9). Growing these slices to 50 test queries needs new labels.
    **Blocks:** Q7, Q8.trust, Q8.lexical (reported, not gated).
 
-11. **Deduplication with the small NLI model (K2, UC22, UC24).** `nli-deberta-v3-small` (INT8) misses paraphrases
-   and negations: "ignores unknown fields" vs "rejects events with unknown fields" scores 0.98 mutual entailment; the
-   UC22 paraphrase of P5 scores 0.71 contradiction. The equivalence cut fitted on the training split to reach
-   precision ≥ 0.95 is 0.983, and at that cut no test paraphrase passes (K2 precision 0, recall 0 on 15 test pairs).
-   The base-size multilingual NLI was more conservative still (recall 0.14). A deterministic guard (differing numbers,
-   disjoint identifier names) blocks number and identifier swaps. Note: dynamic INT8 quantisation made scores depend
-   on batch composition; pairs are now scored one at a time.
-   Options: a stronger English NLI model (`cross-encoder/nli-deberta-v3-base`, ~2× latency), more labelled paraphrase
-   pairs (50 seed pairs, 15 in test), or combining NLI with the agent's own adjudication for the uncertain band.
-   **Blocks:** K2.precision, K2.recall, R1 (UC22, UC24).
+11. **Deduplication: UC22 and UC24 (open).** After the second decision the English profile uses
+   `nli-deberta-v3-base` FP32 with an `ADJUDICATE` band for the agent and a relatedness gate on contradictions.
+   K2 passes (precision 1.00, recall 0.75, 11 test pairs). Still failing:
+   - UC22: "after three months" vs P5's "older than 90 days" scores neutral, so the proposal recommends CREATE.
+   - UC24: 0 distinct claims merged; 4 of 20 paraphrases not merged: pp05 and pp18 go to `ADJUDICATE` (agent
+     decides), pp09 ("14 days" vs "two weeks", read as a contradiction) and pp17 (neutral both ways) are model misses.
+   Options: (a) count `ADJUDICATE` as "no duplicate created" in UC24 (the agent decides, per D20), leaving 2 misses;
+   (b) normalise durations ("two weeks" → 14 days, "three months" → 90 days) before NLI, a small deterministic rule;
+   (c) accept UC22/UC24 as known limitations like UC06 (this also clears C1's E9 at M4).
+   **Blocks:** R1 at M5 (UC22, UC24) and C1 (E9 runs every test, so these M5 tests fail it at M4 too).
 
 ## Log
 
