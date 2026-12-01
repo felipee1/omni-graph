@@ -21,14 +21,23 @@ Newest entries first.
    against N3 (Q1, M1.baselines) show `blocked`, not pass. Options: run the bench on Linux/macOS CI, or
    install WSL. The driver's output parsing is unverified because v0.8 could not be run.
    **Blocks:** M1.baselines; the N3 comparison inside Q1.
-4. **Brief quality Q6 (open: threshold to lock).** Q1 and Q2 pass after the second decision (Q1 0.730, lower bound
-   vs N2 +0.078 > 0.05; Q2 0.851 ≥ 0.85). Q6 fails: coverage 0.677 (need 0.85), precision 0.517 (need 0.70). One
-   inspection (as asked): the gap to Recall@20 is the score-ratio cut, not packing or the token budget. Test split:
-   ratio 0 → 0.873 / 0.265; 0.5 → 0.837 / 0.448; 0.6 → 0.800 / 0.549; 0.7 → 0.763 / 0.587; 0.9 → 0.665 / 0.620.
-   No ratio reaches both targets; precision tops out near 0.62 because queries have few relevant items.
-   Options: (a) keep the train-fitted F1 ratio (0.677 / 0.517) and lock Q6 near it; (b) coverage-first ratio ≈ 0.45
-   (≈ 0.84 / 0.42) with a lower precision target; (c) redefine Q6 precision over grade ≥ 1 items per slot.
+4. **Brief quality Q6 (open: lock the threshold from the corrected curve).** The fit now calls the real `omni_brief`
+   per cut (the old fit applied the cut after impact-map and anchored-knowledge items were added, unlike live briefs)
+   and maximises F2 on train: cut 0.55 for `en` (train F2 0.669; 0.60 gives 0.680 in a separate run), 0.60 for
+   `multilingual`. Corrected test curve, English test queries, real briefs:
+
+   | cut | coverage | precision |
+   | --- | --- | --- |
+   | 0.50 | 0.837 | 0.457 |
+   | 0.55 | 0.807 | 0.469 |
+   | 0.60 | 0.793 | 0.512 |
+   | 0.65 | 0.793 | 0.537 |
+   | 0.70 | 0.778 | 0.553 |
+
+   Bench Q6 (all 37 test queries, Portuguese routed to the multilingual profile): coverage 0.735, precision 0.481.
+   Q6 thresholds in `goals.toml` are still 0.85 / 0.70 until the human locks them.
    **Blocks:** Q6.coverage, Q6.precision.
+
 5. **Doc↔code linking (L1) below threshold after three attempts.** Test split (17 pairs): precision 1.00 (pass),
    recall 0.67 (need 0.70), ECE 0.137 (need 0.05). Attempts: cross-encoder Platt only (recall 0.44, ECE 0.137);
    cross-encoder logit + dense cosine in one logistic model fitted on the training split (recall 0.67, ECE 0.137;
@@ -72,18 +81,48 @@ Newest entries first.
    slices now (they then FAIL, see items 6 and 9). Growing these slices to 50 test queries needs new labels.
    **Blocks:** Q7, Q8.trust, Q8.lexical (reported, not gated).
 
-11. **Deduplication: UC22 and UC24 (open).** After the second decision the English profile uses
-   `nli-deberta-v3-base` FP32 with an `ADJUDICATE` band for the agent and a relatedness gate on contradictions.
-   K2 passes (precision 1.00, recall 0.75, 11 test pairs). Still failing:
-   - UC22: "after three months" vs P5's "older than 90 days" scores neutral, so the proposal recommends CREATE.
-   - UC24: 0 distinct claims merged; 4 of 20 paraphrases not merged: pp05 and pp18 go to `ADJUDICATE` (agent
-     decides), pp09 ("14 days" vs "two weeks", read as a contradiction) and pp17 (neutral both ways) are model misses.
-   Options: (a) count `ADJUDICATE` as "no duplicate created" in UC24 (the agent decides, per D20), leaving 2 misses;
-   (b) normalise durations ("two weeks" → 14 days, "three months" → 90 days) before NLI, a small deterministic rule;
-   (c) accept UC22/UC24 as known limitations like UC06 (this also clears C1's E9 at M4).
-   **Blocks:** R1 at M5 (UC22, UC24) and C1 (E9 runs every test, so these M5 tests fail it at M4 too).
+11. **Deduplication: UC22 (open).** Third decision applied: `compatible()` split (disjoint identifiers block every
+   class; numbers block equivalence and refinement only when neither side's numbers contain the other's, so "201 vs
+   200" now reaches CONFLICT and an added number is a refinement); durations normalised to days (week 7, month 30,
+   year 365) for NLI inputs and the number guard only, in propose, sleep dedup, K2 and G1/G2/G3; ADJUDICATE counts as
+   caught in UC24; UC24 recorded in `known_limitations` (pp17 scores neutral both ways).
+   K2 still passes (1.00 / 0.75). UC24: only pp17 remains. UC22: after normalisation P5 → paraphrase entails at
+   0.976, just below the fitted cut 0.981, so the proposal is `uncertain` and recommends ADJUDICATE; the frozen key
+   accepts NOOP or ENHANCE only. Options: (a) accept ADJUDICATE for UC22 as for UC24 (per D20; needs a key change);
+   (b) record UC22 as a known limitation; (c) lower the cut, which fitting on train does not support.
+   **Blocks:** R1 (UC22) and C1 (E9 runs every test).
+
+12. **G3 consistency gate and the base NLI model (open).** G3 rejects a consolidation or approved merge when a
+   clause contradicts a rule or verified claim in scope (cosine ≥ `related` or a shared anchor; P_con ≥ 0.5 either
+   direction, RFC 11.5). The base model labels related-but-compatible statements as contradictions: "Money is rounded
+   with round_cents" vs the rule "never call `round()` on floats for money" scores 1.00. Three attempts: either
+   direction (5 of 10 related reference-rule pairs falsely contradicted), both directions (3 of 10; also misses 1 of 8
+   labelled contradictions), whole rule as premise (11 of 30 references contradicted; a seeded real conflict scored
+   0.13). Taken (conservative, RFC-literal): reject on either direction; the clause splitter now joins wrapped
+   markdown lines and drops front matter. K3 passes; 14 of 15 good compaction references pass all gates.
+   Options: (a) keep rejecting (safe, blocks some valid consolidations); (b) G3 flags instead of rejects with this
+   model; (c) a dedicated contradiction model for G3.
+   **Blocks:** nothing gated (K3 passes); affects approvals of valid consolidations.
+
 
 ## Log
+
+### 2026-12-01 — Third decisions applied; M6 tests pass; memory measured
+
+- Fixed a deadlock found in the first M6 test run: the pre-batch backup ran on the writer's own connection inside
+  `BEGIN IMMEDIATE` and waited forever for its own lock. It now reads through a separate read-only connection (WAL
+  allows this while the writer holds its lock, so the snapshot is still the state the batch starts from).
+- Built per the third decision: real-brief F2 fit; split guards and duration normaliser; shared merge helper
+  (`merging.py`: feedback re-pointed with (session, verdict) dedup, `about`/`governs` anchors and their evidence copied
+  to the survivor, strongest prior via a new revision; re-pointed feedback recorded in the batch and restored on
+  rollback), used by commit MERGE and sleep merges; `pending_reviews()` counts open `merge_proposal` and `reverify`
+  jobs; G3; gate name pattern now catches CLI flags and PascalCase names.
+- `omni goals --milestone M6` (bench `bench/results/raw/goals-m6.json`, K3 rerun after the gate fixes merged in):
+  passed 26, failed 4 (C1 and R1: UC22; Q6.coverage 0.735; Q6.precision 0.481), pending 7, blocked 5.
+  K3 invented 1.000, dropped 1.000; K4 1.000; R2 18/18; K1, K2 pass.
+- Memory (peak RSS of the whole process tree, sampled every 0.5 s): M6 tests 2.51 GB (largest process 1.27 GB);
+  M5 tests 1.72 GB; full suite 4.04 GB (largest 2.76 GB; free system memory fell to 0.45 GB); full bench with fit
+  4.06 GB (largest 3.81 GB; free fell to 0.43 GB). The machine has 15.6 GB with about 4 GB free at rest.
 
 ### 2026-12-01 — M6 started (sleep, consolidation, rollback); tests not yet run
 
@@ -329,26 +368,19 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 ```
 
-## Morning review summary (2026-12-01, after the second human decisions; M5 built, M6 built but untested)
+## Morning review summary (2026-12-01, after the third human decisions; M6 built and tested)
 
-Latest `uv run omni goals --milestone M4` (bench `bench/results/raw/goals-m5.json`): passed 20, failed 3, pending 7,
-blocked 5. Tags: `m0`, `m1`, `m1-freeze`. Code is at the newest commit; `scripts/check_frozen.py` passes.
-
-Every M0–M4 goal that is not passing is blocked by a Needs-human item above:
+Latest `uv run omni goals --milestone M6` (bench `bench/results/raw/goals-m6.json`): passed 26, failed 4, pending 7,
+blocked 5. Tags: `m0`, `m1`, `m1-freeze`. `scripts/check_frozen.py` passes.
 
 | Goal | Measured | Blocking item |
 | --- | --- | --- |
-| Q6.coverage, Q6.precision | 0.677 / 0.517; no ratio reaches 0.85 and 0.70 together (curve in the log) | 4: the human locks the Q6 threshold |
-| C1 (E9) | UC22 and UC24 fail (M5 tests that E9 also runs) | 11: NLI model limits on unit paraphrases |
+| Q6.coverage, Q6.precision | 0.735 / 0.481 (thresholds still 0.85 / 0.70) | 4: lock Q6 from the corrected curve |
+| R1, C1 (E9) | UC22 recommends ADJUDICATE (entailment 0.976 < cut 0.981) | 11 |
 | P1.p50, P1.p95, P2.sync10, P2.sync0, P3 | blocked: scale perf run by the human | 8 |
 | L1.recall, L1.ece | pending: deferred until 100 linking pairs | 5 |
 | Q8.trust, Q8.lexical | pending: slices < 50 queries (PLAN 6.2) | 10 |
 | M1.review, M4.holdout, C1.platforms | human-only gates | — |
 
-Passing since the second decisions: Q1 (0.730, lower bound vs N2 +0.078), Q2 (0.851), Q8.reranker (lower bound
-+0.010), R1 (UC06 recorded as a known limitation). M5: K1 and K2 pass; UC22 and UC24 fail (item 11).
-M6: built and committed, lint and type clean, but its tests (UC29–UC32, INV15, INV20) and bench suites (K3, K4) have
-not run: the first test run was stopped by Claude Code for low memory and was not restarted.
-
-To do by the human: lock the Q6 threshold; decide on UC22/UC24 (item 11); run the M6 tests when memory allows; run the
-scale perf suite, the Zeta holdout and CI on macOS and Linux; review `docs/FREEZE.md`.
+M6 goals K3 and K4 pass. Open decisions: items 4, 11, 12. To do by the human: run the scale perf suite, the Zeta
+holdout (M4 and M6) and CI on macOS and Linux; review `docs/FREEZE.md`.

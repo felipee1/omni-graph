@@ -14,6 +14,7 @@ from omni.knowledge import (
     normalized,
     render,
 )
+from omni.merging import merge_into
 from omni.records import EdgeDraft
 from omni.schemas import ClaimDraft, CommitInput, Operation
 from omni.store import Chunk, add_evidence, write_revision
@@ -76,11 +77,7 @@ def supersede(db: sqlite3.Connection, draft: ClaimDraft, op: Operation, context:
 
 def merge(db: sqlite3.Connection, draft: ClaimDraft, op: Operation, context: dict[str, Any]) -> str:
     target = enhance(db, draft, op, context)
-    for source in op.sources:
-        db.execute("UPDATE feedback SET target_id = ? WHERE target_id = ?", (target, source))
-        db.execute("DELETE FROM edges WHERE (src = ? OR dst = ?) AND predicate NOT IN ('supersedes', 'derived_from')", (source, source))
-        db.execute("UPDATE nodes SET state = 'superseded', superseded_by = ?, updated_at = ? WHERE id = ?", (target, context["now"], source))
-        db.execute("INSERT OR REPLACE INTO aliases VALUES (?, ?)", (source, target))
+    merge_into(db, target, op.sources, context["batch"], context["now"])
     return target
 
 

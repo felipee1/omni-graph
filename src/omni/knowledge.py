@@ -20,6 +20,9 @@ PRIORS = {"agent": (0.60, 3.0), "user": (0.85, 6.0)}
 IDENTIFIER = re.compile(r"[A-Za-z_][\w]*(?:[._/][\w{}]+)+|[a-z]+[A-Z]\w*|/[\w/{}.-]+")
 NUMBER = re.compile(r"\b\d+(?:\.\d+)?\b")
 LIVE = "('proposed', 'active', 'stale')"
+SPELLED = {w: i for i, w in enumerate(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], 1)}
+DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
+DURATION = re.compile(r"\b(\d+|" + "|".join(SPELLED) + r")\s+(second|minute|hour|day|week|month|year)s?\b", re.I)
 
 
 def normalized(draft: ClaimDraft | str) -> ClaimDraft:
@@ -38,12 +41,34 @@ def render(draft: ClaimDraft) -> str:
     return " ".join(parts)
 
 
-def compatible(first: str, second: str) -> bool:
-    numbers = NUMBER.findall(first), NUMBER.findall(second)
-    if numbers[0] and numbers[1] and set(numbers[0]) != set(numbers[1]):
-        return False
+def canonical(text: str) -> str:
+    def days(match: re.Match[str]) -> str:
+        count = int(match.group(1)) if match.group(1).isdigit() else SPELLED[match.group(1).lower()]
+        unit = match.group(2).lower()
+        if unit in DAYS:
+            total = count * DAYS[unit]
+            return f"{total} day" if total == 1 else f"{total} days"
+        return f"{count} {unit}" if count == 1 else f"{count} {unit}s"
+
+    return DURATION.sub(days, text)
+
+
+def distinct_subjects(first: str, second: str) -> bool:
     names = leaves(first), leaves(second)
-    return not (names[0] and names[1] and not names[0] & names[1])
+    return bool(names[0] and names[1] and not names[0] & names[1])
+
+
+def numbers_differ(first: str, second: str) -> bool:
+    numbers = set(NUMBER.findall(canonical(first))), set(NUMBER.findall(canonical(second)))
+    return not (numbers[0] <= numbers[1] or numbers[1] <= numbers[0])
+
+
+def compatible(first: str, second: str) -> bool:
+    return not distinct_subjects(first, second) and not numbers_differ(first, second)
+
+
+def entailment(service: Service, pairs: list[tuple[str, str]]) -> np.ndarray[Any, np.dtype[np.float32]]:
+    return service.nli.probabilities([(canonical(a), canonical(b)) for a, b in pairs])
 
 
 def leaves(text: str) -> set[str]:
@@ -65,10 +90,12 @@ def write_thresholds(service: Service, values: dict[str, float]) -> None:
 def classify(forward: np.ndarray[Any, np.dtype[np.float32]], backward: np.ndarray[Any, np.dtype[np.float32]],
              texts: tuple[str, str], cuts: dict[str, float], similarity: float) -> str:
     entail_ab, entail_ba = float(forward[0]), float(backward[0])
-    if not compatible(*texts):
+    if distinct_subjects(*texts):
         return "neutral"
     if similarity >= cuts["related"] and max(float(forward[2]), float(backward[2])) >= cuts["contradict"]:
         return "contradiction"
+    if numbers_differ(*texts):
+        return "neutral"
     if min(entail_ab, entail_ba) >= cuts["entail"]:
         return "equivalent"
     if entail_ab >= cuts["entail"]:
@@ -140,7 +167,7 @@ def omni_propose_knowledge(service: Service, args: ProposeInput) -> dict[str, An
     candidates = blocked(service, env, render(draft), anchors)[:NLI_PAIRS]
     texts = {node_id: statement_of(db, node_id) for node_id, _ in candidates}
     pairs = [(draft.statement, texts[n]) for n, _ in candidates] + [(texts[n], draft.statement) for n, _ in candidates]
-    probabilities = service.nli.probabilities(pairs)
+    probabilities = entailment(service, pairs)
     count = len(candidates)
     cuts = thresholds(service)
     classes = {node_id: classify(probabilities[i], probabilities[count + i], (draft.statement, texts[node_id]), cuts, similarity)

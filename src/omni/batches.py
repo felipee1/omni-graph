@@ -16,14 +16,15 @@ def backup_path(service: Service, env: str, batch: str) -> Path:
     return service.db_path(env).parent / "backups" / f"{batch}.db"
 
 
-def backup(service: Service, env: str, db: sqlite3.Connection, batch: str) -> Path:
+def backup(service: Service, env: str, batch: str) -> Path:
     path = backup_path(service, env, batch)
     path.parent.mkdir(parents=True, exist_ok=True)
-    target = sqlite3.connect(path)
+    source, target = connect(service.db_path(env), readonly=True), sqlite3.connect(path)
     try:
-        db.backup(target)
+        source.backup(target)
     finally:
         target.close()
+        source.close()
     return path
 
 
@@ -43,7 +44,7 @@ def restore_file(record: dict[str, Any]) -> None:
     os.utime(path, ns=(record["mtime_ns"], record["mtime_ns"]))
 
 
-def restore_tables(service: Service, env: str, source: Path, batches: list[str]) -> None:
+def restore_tables(service: Service, env: str, source: Path, batches: list[str], moved: list[list[str]]) -> None:
     db = connect(service.db_path(env))
     db.execute("ATTACH DATABASE ? AS b", (str(source),))
     try:
@@ -55,6 +56,7 @@ def restore_tables(service: Service, env: str, source: Path, batches: list[str])
             for table in GRAPH:
                 db.execute(f"INSERT INTO main.{table} SELECT * FROM b.{table}")
             db.execute(f"INSERT INTO chunks_fts (rowid, {FTS}) SELECT rowid, {FTS} FROM b.chunks_fts")
+            db.executemany("UPDATE feedback SET target_id = ? WHERE id = ?", [(old, feedback) for feedback, old in moved])
             bump_epoch(db)
             db.executemany("UPDATE batches SET state = 'rolled_back' WHERE id = ?", [(b,) for b in batches])
     finally:
@@ -78,6 +80,6 @@ def rollback(service: Service, env: str, batch: str) -> dict[str, Any]:
     covered = [r[0] for r in db.execute("SELECT id FROM batches WHERE id >= ? AND id <= ? AND state = 'applied'", (batch, through))]
     for record in reversed(ops.get("files", [])):
         restore_file(record)
-    restore_tables(service, env, source, covered)
+    restore_tables(service, env, source, covered, ops.get("feedback", []))
     source.unlink()
     return {"rolled_back": covered, "files": len(ops.get("files", []))}

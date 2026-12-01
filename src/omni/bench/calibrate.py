@@ -12,6 +12,8 @@ from omni.retrieve import CALIBRATION, RERANK_LIMIT, describe, recall, sigmoid
 OOD_FALSE_POSITIVE_MAX = 0.05
 TAU_FLOOR = 0.05
 
+BETA = 2.0
+
 
 def candidate_logits(service: Service, env: str, query: dict[str, Any]) -> list[tuple[float, int]]:
     db = service.db(env)
@@ -75,30 +77,34 @@ def calibrate(service: Service, env: str, queries: list[dict[str, Any]]) -> dict
     return {"a": a, "b": b, "tau_rel": tau, "pairs": float(len(pairs))}
 
 
-def fit_brief_ratio(service: Service, base: Path, queries: list[dict[str, Any]]) -> float:
+def f_beta(coverage: float, precision: float) -> float:
+    return (1 + BETA**2) * precision * coverage / (BETA**2 * precision + coverage) if precision + coverage else 0.0
+
+
+def brief_curve(service: Service, base: Path, queries: list[dict[str, Any]]) -> dict[float, tuple[float, float]]:
     from omni.bench.metrics import brief_metrics
     from omni.bench.system import to_item
     from omni.tools import dispatch
 
-    service.brief_ratio = 0.0
-    runs = []
-    for query in (q for q in queries if q["split"] == "train" and q["relevant"]):
-        found = dispatch(service, "omni_brief", {"query": query["query"], "intent": query["intent"],
-                                                 "workspace_path": str(base / "repos" / query["workspace"])})["items"]
-        runs.append((query, found))
+    curve = {}
+    for ratio in (round(float(r), 2) for r in np.arange(0.0, 0.95, 0.05)):
+        service.brief_ratio = ratio
+        coverage, precision = [], []
+        for query in queries:
+            found = dispatch(service, "omni_brief", {"query": query["query"], "intent": query["intent"],
+                                                     "workspace_path": str(base / "repos" / query["workspace"])})["items"]
+            metrics = brief_metrics([to_item(i) for i in found], query["relevant"])
+            if metrics.get("coverage") is not None:
+                coverage.append(float(metrics["coverage"] or 0.0))
+            precision.append(metrics.get("precision") or 0.0)
+        curve[ratio] = (float(np.mean(coverage)), float(np.mean(precision)))
     service.brief_ratio = None
-    best_ratio, best_value = 0.0, -1.0
-    for ratio in np.arange(0.0, 0.95, 0.05):
-        scores = []
-        for query, found in runs:
-            top = max((i["score"] for i in found if i["slot"] != "rules"), default=0.0)
-            kept = [to_item(i) for i in found if i["slot"] == "rules" or i["score"] >= ratio * top]
-            metrics = brief_metrics(kept, query["relevant"])
-            coverage, precision = metrics.get("coverage") or 0.0, metrics.get("precision") or 0.0
-            scores.append(2 * coverage * precision / (coverage + precision) if coverage + precision else 0.0)
-        if float(np.mean(scores)) > best_value:
-            best_ratio, best_value = float(ratio), float(np.mean(scores))
-    return best_ratio
+    return curve
+
+
+def fit_brief_ratio(service: Service, base: Path, queries: list[dict[str, Any]]) -> float:
+    curve = brief_curve(service, base, [q for q in queries if q["split"] == "train" and q["relevant"]])
+    return max(curve, key=lambda ratio: (f_beta(*curve[ratio]), -ratio))
 
 
 def write_calibration(name: str, params: dict[str, float], path: Path = CALIBRATION) -> None:

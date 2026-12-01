@@ -117,7 +117,9 @@ def concise(found: list[Candidate], ratio: float, rules: list[str]) -> list[Cand
 
 
 def pending_reviews(db: sqlite3.Connection) -> int:
-    return int(db.execute("SELECT COUNT(*) FROM link_candidates WHERE state = 'open' AND predicate != 'calls'").fetchone()[0])
+    links = db.execute("SELECT COUNT(*) FROM link_candidates WHERE state = 'open' AND predicate != 'calls'").fetchone()[0]
+    jobs = db.execute("SELECT COUNT(*) FROM jobs WHERE state = 'open' AND kind IN ('merge_proposal', 'reverify')").fetchone()[0]
+    return int(links) + int(jobs)
 
 
 def omni_brief(service: Service, args: BriefInput, session: str = "local") -> dict[str, Any]:

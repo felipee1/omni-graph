@@ -11,7 +11,8 @@ from omni.batches import backup, backup_path, file_record
 from omni.clock import ulid
 from omni.envs import Service, ToolError
 from omni.gates import run_gates
-from omni.knowledge import compatible, thresholds
+from omni.knowledge import compatible, entailment, thresholds
+from omni.merging import merge_into
 
 SKILL_AFFINITY, NEAR, NEIGHBOURS, NEAR_EXACT = 0.67, 0.55, 5, 0.6
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
@@ -112,8 +113,8 @@ def equivalence(service: Service, statements: list[str]) -> np.ndarray[Any, Any]
                     if sims[i, j] >= NEAR and compatible(statements[i], statements[j])})
     matrix = np.eye(len(statements))
     if pairs:
-        forward = service.nli.probabilities([(statements[i], statements[j]) for i, j in pairs])
-        backward = service.nli.probabilities([(statements[j], statements[i]) for i, j in pairs])
+        forward = entailment(service, [(statements[i], statements[j]) for i, j in pairs])
+        backward = entailment(service, [(statements[j], statements[i]) for i, j in pairs])
         cut = thresholds(service)["entail"]
         for (i, j), f, b in zip(pairs, forward, backward, strict=True):
             matrix[i, j] = matrix[j, i] = 1.0 if min(f[0], b[0]) >= cut else 0.0
@@ -172,16 +173,12 @@ def enqueue(db: sqlite3.Connection, op: dict[str, Any], reason: str, now: int) -
     return job
 
 
-def merge_claims(db: sqlite3.Connection, op: dict[str, Any], now: int) -> None:
-    keep = op["members"][0]
-    for node_id in op["members"][1:]:
-        db.execute("UPDATE nodes SET state = 'superseded', superseded_by = ?, updated_at = ? WHERE id = ?", (keep, now, node_id))
-        db.execute("INSERT OR REPLACE INTO aliases (old_id, new_id) VALUES (?, ?)", (node_id, keep))
+def open_batch(db: sqlite3.Connection, batch: str, kind: str, now: int) -> None:
+    db.execute("INSERT INTO batches (id, kind, state, created_at, applied_at) VALUES (?, ?, 'applied', ?, ?)", (batch, kind, now, now))
 
 
-def record_batch(db: sqlite3.Connection, batch: str, kind: str, ops: dict[str, Any], now: int) -> None:
-    db.execute("INSERT INTO batches (id, kind, state, ops, gate_report, created_at, applied_at) VALUES (?, ?, 'applied', ?, ?, ?, ?)",
-               (batch, kind, json.dumps(ops), json.dumps(ops.get("gates", {})), now, now))
+def close_batch(db: sqlite3.Connection, batch: str, ops: dict[str, Any]) -> None:
+    db.execute("UPDATE batches SET ops = ?, gate_report = ? WHERE id = ?", (json.dumps(ops), json.dumps(ops.get("gates", {})), batch))
 
 
 def apply_run(service: Service, env: str, run: str) -> dict[str, Any]:
@@ -193,18 +190,22 @@ def apply_run(service: Service, env: str, run: str) -> dict[str, Any]:
         ops = json.loads(row[0])["ops"]
         batch = ulid(now) if any(op["auto"] for op in ops) else None
         if batch:
-            backup(service, env, db, batch)
+            backup(service, env, batch)
+            open_batch(db, batch, "sleep_diff", now)
         report: dict[str, list[Any]] = {"applied": [], "queued": [], "requeued": []}
+        moved: list[list[str]] = []
         for op in ops:
             if not unchanged(db, op["base"]):
                 report["requeued"].append(enqueue(db, op, "base_changed", now))
-            elif op["auto"]:
-                merge_claims(db, op, now)
+            elif op["auto"] and batch:
+                moved += merge_into(db, op["members"][0], op["members"][1:], batch, now)
                 report["applied"].append(op["members"])
             else:
                 report["queued"].append(enqueue(db, op, "needs_approval", now))
         if batch and report["applied"]:
-            record_batch(db, batch, "sleep_diff", {"ops": [o for o in ops if o["members"] in report["applied"]]}, now)
+            close_batch(db, batch, {"ops": [o for o in ops if o["members"] in report["applied"]], "feedback": moved})
+        elif batch:
+            db.execute("DELETE FROM batches WHERE id = ?", (batch,))
         db.execute("UPDATE jobs SET state = 'applied' WHERE id = ?", (run,))
         return report | {"batch_id": batch, "kept": bool(report["applied"])}
 
@@ -238,27 +239,29 @@ def approve(service: Service, env: str, job: str, content: str | None) -> dict[s
     if row is None:
         raise ToolError("not_found", f"no open review item {job}")
     op = json.loads(row[0])
-    text = content or op.get("content", "")
-    gates = run_gates(service, service.db(env), [FRONT.sub("", t, count=1) for t in op["sources"]], FRONT.sub("", text, count=1),
-                      op["members"]) if op["op"] == "CONSOLIDATE_SKILLS" else {}
-    if gates.get("rejected"):
-        raise ToolError("gate_rejected", f"invented references: {', '.join(gates['G4_invented'])}")
+    skills = op["op"] == "CONSOLIDATE_SKILLS"
+    text = content or (op.get("content", "") if skills else op["statements"][0])
+    sources = [FRONT.sub("", t, count=1) for t in op["sources"]] if skills else op["statements"]
+    gates = run_gates(service, service.db(env), sources, FRONT.sub("", text, count=1), op["members"])
+    if gates["rejected"]:
+        raise ToolError("gate_rejected", f"invented references: {', '.join(gates['G4_invented']) or 'none'};"
+                        f" contradicts: {', '.join(gates['G3_conflicts']) or 'none'}")
 
     def work(db: sqlite3.Connection) -> str:
         if not unchanged(db, op["base"]):
             raise ToolError("stale_proposal", "a member changed since the proposal was prepared")
         now = service.clock.now()
         batch = ulid(now)
-        backup(service, env, db, batch)
-        records = write_skill(service, env, op, text) if op["op"] == "CONSOLIDATE_SKILLS" else []
-        if op["op"] == "MERGE_CLAIMS":
-            merge_claims(db, op, now)
-        record_batch(db, batch, "consolidation" if records else "merge", {"job": job, "files": records, "gates": gates}, now)
+        backup(service, env, batch)
+        open_batch(db, batch, "consolidation" if skills else "merge", now)
+        records = write_skill(service, env, op, text) if skills else []
+        moved = [] if skills else merge_into(db, op["members"][0], op["members"][1:], batch, now)
+        close_batch(db, batch, {"job": job, "files": records, "feedback": moved, "gates": gates})
         db.execute("UPDATE jobs SET state = 'done' WHERE id = ?", (job,))
         return batch
 
     batch = str(service.writer.call(env, work))
-    if op["op"] == "CONSOLIDATE_SKILLS":
+    if skills:
         service.sync(env)
         service.writer.call(env, lambda db: db.execute("UPDATE batches SET ops = json_set(ops, '$.through', (SELECT MAX(id) FROM batches))"
                                                        " WHERE id = ?", (batch,)))

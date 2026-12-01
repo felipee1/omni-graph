@@ -5,7 +5,7 @@ bootstrap_resamples = 10000
 bootstrap_seed = 20261130
 suite_seconds_max = 300
 bench_seconds_max = 900
-known_limitations = { UC06 = "Portuguese query on the small multilingual models (human decision, FINDINGS item 7)" }
+known_limitations = { UC06 = "Portuguese query on the small multilingual models (human decision, FINDINGS item 7)", UC24 = "pp17 paraphrase scores neutral both ways with nli-deberta-v3-base (human decision, FINDINGS item 11)" }
 
 [milestones.M0]
 use_cases = []

@@ -5,7 +5,7 @@ from typing import Any
 import numpy as np
 
 from omni.envs import Service
-from omni.knowledge import classify, thresholds, write_thresholds
+from omni.knowledge import classify, entailment, thresholds, write_thresholds
 from omni.tools import dispatch
 
 SLOTS = ("statement", "subtype", "when", "do", "avoid", "why")
@@ -40,8 +40,8 @@ Scored = list[tuple[dict[str, Any], Any, Any, float]]
 
 def pair_scores(service: Service, rows: list[dict[str, Any]]) -> Scored:
     chosen = [r for r in rows if r["label"] in SCORED]
-    forward = service.nli.probabilities([(r["a"], r["b"]) for r in chosen])
-    backward = service.nli.probabilities([(r["b"], r["a"]) for r in chosen])
+    forward = entailment(service, [(r["a"], r["b"]) for r in chosen])
+    backward = entailment(service, [(r["b"], r["a"]) for r in chosen])
     similarity = (service.embedder.embed([r["b"] for r in chosen], query=True) * service.embedder.embed([r["a"] for r in chosen])).sum(axis=1)
     return list(zip(chosen, forward, backward, (float(s) for s in similarity), strict=True))
 
