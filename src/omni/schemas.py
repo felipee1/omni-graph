@@ -80,11 +80,12 @@ class ProposeInput(BaseModel):
 
 
 class Operation(BaseModel):
-    op: Literal["CREATE", "ENHANCE", "MERGE", "SUPERSEDE", "SPLIT", "REJECT", "NOOP"]
+    op: Literal["CREATE", "ENHANCE", "MERGE", "SUPERSEDE", "SPLIT", "REJECT", "NOOP", "APPROVE"]
     target: str | None = None
     sources: list[str] = Field(default_factory=list)
     draft: ClaimDraft | None = None
     confirmed: bool = False
+    content: str | None = Field(default=None, description="APPROVE only: edited text of a consolidation")
 
 
 class CommitInput(BaseModel):

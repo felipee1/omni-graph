@@ -93,6 +93,28 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — M6 started (sleep, consolidation, rollback); tests not yet run
+
+- Built, lint and mypy clean, **not yet tested**: the first run of the M6 tests was stopped by Claude Code because the
+  machine ran low on memory; per the notice it was not restarted.
+- `omni sleep [--prepare | --apply RUN] --env E`: online-backup snapshot (deleted in `finally`), skill consolidation
+  (complete-link over 0.5 manifest cosine + 0.5 section overlap, cut 0.67: inside the P7 cluster ≥ 0.694, other
+  pairs ≤ 0.651; `clusters.json` has no split, so the cut was chosen on the only labelled set), claim dedup (dense
+  neighbours + mutual NLI entailment, complete-link), operations carry `base` (revision, state) per node.
+  Apply is compare-and-set: changed base → re-queued with reason `base_changed`; only near-exact merges of
+  `proposed` claims with identical anchors auto-apply (quarantined `sleep_diff` batch); everything else, including
+  every skill consolidation, goes to the review queue (`merges`).
+- Gates (`gates.py`): G4 grounding rejects identifiers absent from sources and graph; G1 coverage and G2 faithfulness
+  flag (verbatim check, then NLI ≥ 0.75 on the 3 nearest premises; G2 never concatenates sources); G5 reports
+  `no_history` below 5 positive retrievals; G6 size ratio. G3 (consistency with verified claims and rules) is not
+  built yet.
+- Approval: `omni_commit_knowledge` with `ops=[{"op": "APPROVE", "content"?}]` on a review item; skill consolidation
+  writes the merged file, moves the others to `.omni-graph/archive/` (never indexed) and syncs.
+- `omni rollback BATCH`: restores the files byte for byte (with mtimes) and the graph tables from a backup taken
+  inside the writer lock before the batch; refuses if a later batch is applied (roll back in order).
+  Shortcut: one database backup per batch; purge after 30 days is not built.
+- New tests UC29–UC32 and INV15, INV20; bench suites `compaction` (K3) and `rollback` (K4).
+
 ### 2026-12-01 — Second human decisions applied (items 4, 6, 7, 11)
 
 - `goals.toml` (frozen set refreshed with a note in `docs/FREEZE.md`): Q1 margin over N2 0.10 → 0.05; Q2 Recall@20

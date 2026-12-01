@@ -97,6 +97,10 @@ def apply(db: sqlite3.Connection, op: Operation, draft: ClaimDraft, context: dic
 
 def omni_commit_knowledge(service: Service, args: CommitInput) -> dict[str, Any]:
     env = service.env_for(args.workspace_path)
+    if args.ops and args.ops[0].op == "APPROVE":
+        from omni.sleep import approve
+
+        return approve(service, env, args.proposal_id, args.ops[0].content)
     payload = load_proposal(service, env, args.proposal_id)
     check_choice(payload, args.ops)
     draft = normalized(ClaimDraft(**payload["draft"]))

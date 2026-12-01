@@ -16,6 +16,7 @@ from omni.bench.calibrate import calibrate, fit_brief_ratio, write_calibration
 from omni.bench.knowledge_suites import dedup_suite, fit_entailment, staleness_suite
 from omni.bench.linking import contracts_suite, fit_doclinks, fit_fs, impact_suite, linking_suite
 from omni.bench.metrics import Item, brief_metrics, query_metrics
+from omni.bench.sleep_suites import compaction_suite, rollback_suite
 from omni.bench.system import briefer, build, components, repos
 from omni.bench.system import systems as v2_systems
 from omni.bench.v08 import unavailable_reason, v08_system
@@ -131,6 +132,10 @@ def knowledge_suites(root: Path, service: Any, base: Path, suites: set[str], res
     if "staleness" in suites:
         rows = load_jsonl(root / "bench" / "sets" / "staleness.jsonl")
         results["suites"]["staleness"] = staleness_suite(service, base, rows, str(base / "repos" / repos(root)[0]))
+    if "compaction" in suites:
+        results["suites"]["compaction"] = compaction_suite(service, load_jsonl(root / "bench" / "sets" / "compaction.jsonl"))
+    if "rollback" in suites:
+        results["suites"]["rollback"] = rollback_suite(service, base)
 
 
 def v2_suites(root: Path, suites: set[str], profile: str, fit: bool, queries: list[dict[str, Any]], results: dict[str, Any]) -> None:
@@ -168,7 +173,7 @@ def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit:
     results["suites"] = {}
     results["blocked_suites"] = blocked or {}
     suites = suites - set(results["blocked_suites"])
-    if suites & {"retrieval", "brief", "linking", "contracts", "impact", "dedup", "staleness"} or fit:
+    if suites & {"retrieval", "brief", "linking", "contracts", "impact", "dedup", "staleness", "compaction", "rollback"} or fit:
         v2_suites(root, suites, profile, fit, queries, results)
     setup = 0.0
     if "perf" in results["blocked_suites"]:

@@ -32,6 +32,13 @@ def build_parser() -> argparse.ArgumentParser:
     remove.add_argument("--env", default="default")
     doctor = commands.add_parser("doctor", help="check the environment database")
     doctor.add_argument("--env", default="default")
+    sleep = commands.add_parser("sleep", help="prepare and apply consolidation from a snapshot")
+    sleep.add_argument("--env", default="default")
+    sleep.add_argument("--prepare", action="store_true", help="only prepare a run from a snapshot")
+    sleep.add_argument("--apply", metavar="RUN", help="apply a prepared run with compare-and-set")
+    rollback = commands.add_parser("rollback", help="roll back a batch")
+    rollback.add_argument("batch")
+    rollback.add_argument("--env", default="default")
     commands.add_parser("tools", help="print the tool schemas")
     commands.add_parser("daemon", help="run the daemon in the foreground")
     commands.add_parser("mcp", help="stdio MCP proxy to the daemon")
@@ -63,6 +70,13 @@ def run_service(args: argparse.Namespace) -> Any:
     if args.command == "remove":
         service.remove(args.env, args.project)
         return {"removed": args.project}
+    if args.command in {"sleep", "rollback"}:
+        from omni.batches import rollback
+        from omni.sleep import apply_run, omni_sleep, prepare
+
+        if args.command == "rollback":
+            return rollback(service, args.env, args.batch)
+        return apply_run(service, args.env, args.apply) if args.apply else prepare(service, args.env) if args.prepare else omni_sleep(service, args.env)
     if args.command == "doctor":
         from omni.doctor import run_doctor
 
