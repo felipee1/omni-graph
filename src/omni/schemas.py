@@ -1,0 +1,129 @@
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+Intent = Literal["understand", "edit", "debug", "explore", "recall"]
+Verdict = Literal["helpful", "irrelevant", "incorrect", "outdated", "missing"]
+
+
+class BriefInput(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    workspace_path: str
+    intent: Intent | None = None
+    token_budget: int = Field(default=2500, ge=200, le=20000)
+
+
+class SearchInput(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    workspace_path: str
+    kinds: list[str] | None = None
+    limit: int = Field(default=20, ge=1, le=50)
+
+
+class GetInput(BaseModel):
+    id: str = Field(description="node ID, alias or canonical key")
+    workspace_path: str
+    section: str | None = None
+    history: bool = False
+
+
+class ReadSymbolInput(BaseModel):
+    id: str | None = Field(default=None, description="symbol ID or canonical key")
+    project: str | None = None
+    name: str | None = None
+    workspace_path: str
+    context_lines: int = Field(default=0, ge=0, le=50)
+
+
+class ImpactInput(BaseModel):
+    target: str = Field(description="symbol, file or contract: ID, canonical key or name")
+    workspace_path: str
+    depth: int = Field(default=3, ge=1, le=5)
+
+
+class TraceInput(BaseModel):
+    start: str
+    workspace_path: str
+    end: str | None = None
+    predicates: list[str] | None = None
+    max_depth: int = Field(default=6, ge=1, le=10)
+    k: int = Field(default=3, ge=1, le=10)
+    format: Literal["tree", "json", "mermaid"] = "tree"
+
+
+class IngestInput(BaseModel):
+    name: str
+    source: str
+    workspace_path: str
+    kind: str | None = None
+    tags: list[str] = Field(default_factory=list)
+    ttl_hours: int | None = None
+
+
+class ClaimDraft(BaseModel):
+    statement: str = Field(min_length=3, max_length=600)
+    subtype: Literal["rule", "gotcha", "decision", "fact", "procedure"] = "fact"
+    when: str = ""
+    do: str = ""
+    avoid: str = ""
+    why: str = ""
+    example: str = ""
+    anchors: list[str] = Field(default_factory=list)
+
+
+class ProposeInput(BaseModel):
+    draft: ClaimDraft | str
+    workspace_path: str
+    trigger_context: str = ""
+
+
+class Operation(BaseModel):
+    op: Literal["CREATE", "ENHANCE", "MERGE", "SUPERSEDE", "SPLIT", "REJECT", "NOOP"]
+    target: str | None = None
+    sources: list[str] = Field(default_factory=list)
+    draft: ClaimDraft | None = None
+
+
+class CommitInput(BaseModel):
+    ops: list[Operation]
+    workspace_path: str
+    proposal_id: str
+
+
+class VerdictItem(BaseModel):
+    item_id: str
+    verdict: Verdict
+    note: str = ""
+
+
+class FeedbackInput(BaseModel):
+    retrieval_id: str
+    workspace_path: str
+    verdicts: list[VerdictItem] = Field(default_factory=list)
+    outcome: dict[str, Any] | None = None
+
+
+class ReviewInput(BaseModel):
+    workspace_path: str
+    kind: Literal["links", "merges", "conflicts", "stale", "extract", "jobs"] | None = None
+    limit: int = Field(default=10, ge=1, le=50)
+    cursor: str | None = None
+
+
+DESCRIPTIONS: dict[str, tuple[str, type[BaseModel]]] = {
+    "omni_brief": ("Call first for every task: rules, skills, knowledge, code locations and cross-repo impact within a token budget.", BriefInput),
+    "omni_search": ("Ranked search over code, contracts, documents and knowledge.", SearchInput),
+    "omni_get": ("Full content of a node (skill playbook, section, claim, symbol card) with its edges.", GetInput),
+    "omni_read_symbol": ("Live source span of a symbol, checked against the indexed revision.", ReadSymbolInput),
+    "omni_impact": ("Known dependents of a symbol, file or contract across repositories, unknown coverage and a verdict.", ImpactInput),
+    "omni_trace": ("Named paths between two nodes, or a bounded tree from one node.", TraceInput),
+    "omni_ingest_external": ("Index an external document or URL into the environment.", IngestInput),
+    "omni_propose_knowledge": ("Classify a knowledge draft against existing claims; changes nothing.", ProposeInput),
+    "omni_commit_knowledge": ("Apply the chosen operations of a proposal as one batch.", CommitInput),
+    "omni_feedback": ("Report verdicts on items of a retrieval and the task outcome.", FeedbackInput),
+    "omni_review_queue": ("Pending review items with everything needed to decide them.", ReviewInput),
+}
+
+
+def tool_schemas() -> list[dict[str, Any]]:
+    return [{"name": name, "description": text, "inputSchema": model.model_json_schema()} for name, (text, model) in DESCRIPTIONS.items()]

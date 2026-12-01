@@ -3,25 +3,20 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
+from omni.briefing import omni_brief, omni_search
 from omni.envs import Service, ToolError
 from omni.extract.common import sha
-
-
-class GetInput(BaseModel):
-    id: str
-    workspace_path: str
-    section: str | None = None
-    history: bool = False
-
-
-class ReadSymbolInput(BaseModel):
-    id: str | None = None
-    project: str | None = None
-    name: str | None = None
-    workspace_path: str
-    context_lines: int = Field(default=0, ge=0, le=50)
+from omni.schemas import (
+    DESCRIPTIONS,
+    BriefInput,
+    GetInput,
+    ImpactInput,
+    ReadSymbolInput,
+    SearchInput,
+    TraceInput,
+)
 
 
 def like(text: str) -> str:
@@ -79,8 +74,8 @@ def omni_get(service: Service, args: GetInput) -> dict[str, Any]:
               "state": node["state"], "location": location(db, node), "body": rev["body"], "fields": json.loads(rev["fields"]),
               "revision": {"id": rev["id"], "version": rev["version"]}, "edges": edges_of(db, node["id"])}
     if node["kind"] == "skill":
-        rows = db.execute("SELECT n.title, r.body FROM nodes n JOIN node_revisions r ON r.id = n.current_rev WHERE n.parent_id = ?"
-                          " AND n.state = 'active' ORDER BY n.canonical_key", (node["id"],)).fetchall()
+        rows = db.execute("SELECT n.title, r.body FROM nodes n JOIN node_revisions r ON r.id = n.current_rev WHERE n.canonical_key LIKE ?"
+                          " AND n.state = 'active' ORDER BY r.span", (node["canonical_key"] + "#%",)).fetchall()
         result["playbook"] = "\n\n".join(f"## {r[0]}\n{r[1]}" for r in rows)
     if args.history:
         result["history"] = [dict(r) for r in db.execute("SELECT id, version, content_hash, created_at FROM node_revisions"
@@ -110,15 +105,25 @@ def omni_read_symbol(service: Service, args: ReadSymbolInput) -> dict[str, Any]:
             "code": "\n".join(lines[first - 1 : last]), "drift": drift}
 
 
+def not_built(service: Service, args: BaseModel) -> dict[str, Any]:
+    raise ToolError("not_implemented", f"{type(args).__name__} is planned for a later milestone")
+
+
 TOOLS: dict[str, tuple[type[BaseModel], Any]] = {
+    "omni_brief": (BriefInput, omni_brief),
+    "omni_search": (SearchInput, omni_search),
     "omni_get": (GetInput, omni_get),
     "omni_read_symbol": (ReadSymbolInput, omni_read_symbol),
 }
+TOOLS |= {name: (model, not_built) for name, (_, model) in DESCRIPTIONS.items() if name not in TOOLS}
 
 
 def dispatch(service: Service, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-    if name not in TOOLS:
+    from omni.impact import omni_impact, omni_trace
+
+    tools = TOOLS | {"omni_impact": (ImpactInput, omni_impact), "omni_trace": (TraceInput, omni_trace)}
+    if name not in tools:
         raise ToolError("not_found", f"unknown tool {name}")
-    model, handler = TOOLS[name]
+    model, handler = tools[name]
     result: dict[str, Any] = handler(service, model.model_validate(arguments))
     return result

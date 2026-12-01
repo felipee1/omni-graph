@@ -1,11 +1,10 @@
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 from typing import Any
-
-from omni.bench.goals import goals_main
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -19,6 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--suites", default="retrieval")
     bench.add_argument("--profile", default="en")
     bench.add_argument("--out", type=Path)
+    bench.add_argument("--fit", action="store_true", help="refit calibration on the training split")
     init = commands.add_parser("init", help="write config.toml and download models")
     init.add_argument("--profile", default="en")
     add = commands.add_parser("add", help="register projects and index them")
@@ -31,6 +31,10 @@ def build_parser() -> argparse.ArgumentParser:
     remove.add_argument("--env", default="default")
     doctor = commands.add_parser("doctor", help="check the environment database")
     doctor.add_argument("--env", default="default")
+    commands.add_parser("tools", help="print the tool schemas")
+    commands.add_parser("daemon", help="run the daemon in the foreground")
+    commands.add_parser("mcp", help="stdio MCP proxy to the daemon")
+    commands.add_parser("stop", help="stop the daemon")
     tool = commands.add_parser("tool", help="call a tool with JSON arguments")
     tool.add_argument("name")
     tool.add_argument("arguments", default="{}", nargs="?")
@@ -67,15 +71,41 @@ def run_service(args: argparse.Namespace) -> Any:
     return dispatch(service, args.name, json.loads(args.arguments))
 
 
+def processes(command: str) -> int:
+    home = Path(os.environ.get("OMNI_HOME", Path.home() / ".omni-graph"))
+    if command == "daemon":
+        from omni.daemon import serve
+
+        return serve(home)
+    from omni.mcp import call_daemon, daemon_state, run_proxy
+
+    if command == "mcp":
+        run_proxy(home)
+        return 0
+    if (home / "daemon.json").exists():
+        daemon_state(home, start=False)
+        print(json.dumps(call_daemon(home, "/shutdown", {})))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "goals":
+        from omni.bench.goals import goals_main
+
         return goals_main(Path.cwd(), args.milestone, args.results, args.skip_tests)
     if args.command == "bench":
         from omni.bench.runner import run_bench
 
-        print(run_bench(Path.cwd(), set(args.suites.split(",")), args.profile, args.out))
+        print(run_bench(Path.cwd(), set(args.suites.split(",")), args.profile, args.out, args.fit))
         return 0
+    if args.command == "tools":
+        from omni.schemas import tool_schemas
+
+        print(json.dumps({"tools": tool_schemas()}, indent=1))
+        return 0
+    if args.command in {"daemon", "mcp", "stop"}:
+        return processes(args.command)
     from omni.envs import ToolError
 
     try:

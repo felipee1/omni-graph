@@ -10,6 +10,9 @@ import numpy as np
 from omni.clock import ulid
 from omni.extract.common import Counter
 from omni.extract.dispatch import EXTRACTOR_VERSION, extract_unit, role
+from omni.link.contracts import contract_key, gc_contracts
+from omni.link.contracts import plan as plan_contracts
+from omni.link.docs import Scorer, plan_links
 from omni.records import EdgeDraft, Extraction, NodeDraft
 from omni.resolve import FileResolver, load_table
 from omni.scan import FileStat, file_hash, scan
@@ -43,9 +46,13 @@ class Report:
 
 
 class Indexer:
-    def __init__(self, db: sqlite3.Connection, now: Callable[[], int], embed: Embed, count: Counter, model_id: str) -> None:
+    def __init__(self, db: sqlite3.Connection, now: Callable[[], int], embed: Embed, count: Counter, model_id: str,
+                 links: Callable[[], tuple[Any, Scorer]] | None = None) -> None:
         self.db, self.now, self.embed, self.count, self.model_id = db, now, embed, count, model_id
+        self.links = links
         self.batch: str | None = None
+        self.dirty_units: set[str] = set()
+        self.key_projects: set[str] = set()
 
     def locator(self, source: Source, rel: str) -> str:
         return f"global:{rel}" if source.project_id is None else rel
@@ -76,6 +83,7 @@ class Indexer:
             report.projects.add(source.name)
         for row in gone.values():
             self.delete_unit(row)
+            self.key_projects.add(source.name)
             report.deleted += 1
             report.projects.add(source.name)
 
@@ -89,6 +97,7 @@ class Indexer:
             with transaction(self.db):
                 self.move_unit(source, row, locator)
             report.renamed += 1
+            self.key_projects.add(source.name)
 
     def move_unit(self, source: Source, row: sqlite3.Row, locator: str) -> None:
         old_rel, new_rel = row["locator"].removeprefix("global:"), locator.removeprefix("global:")
@@ -150,9 +159,10 @@ class Indexer:
         unit_id = unit[0] if unit else ulid(self.now())
         old = self.existing(unit_id) if unit else {}
         planned = self.plan(extraction.nodes, old)
+        self.dirty_units.add(unit_id)
         with transaction(self.db):
             self.write_unit(source, unit_id, locator, stat, digest, extraction, unit is None)
-            self.write_nodes(source, unit_id, extraction.nodes, planned, old)
+            self.write_nodes((source.project_id, source.name), unit_id, extraction.nodes, planned, old)
             self.diff_evidence(unit_id, extraction.edges, "extract")
 
     def write_unit(self, source: Source, unit_id: str, locator: str, stat: FileStat, digest: str, extraction: Extraction, new: bool) -> None:
@@ -165,7 +175,8 @@ class Indexer:
             self.db.execute("UPDATE extraction_units SET content_hash = ?, extractor_version = ?, size = ?, mtime = ?, refs = ?,"
                             " refreshed_at = ?, state = 'active' WHERE id = ?", (*values, unit_id))
 
-    def write_nodes(self, source: Source, unit_id: str, drafts: list[NodeDraft], planned: dict[str, list[Chunk] | None], old: dict[str, sqlite3.Row]) -> None:
+    def write_nodes(self, owner: tuple[str | None, str], unit_id: str | None, drafts: list[NodeDraft], planned: dict[str, list[Chunk] | None],
+                    old: dict[str, sqlite3.Row]) -> None:
         now = self.now()
         ids = {key: row["id"] for key, row in old.items()}
         for draft in drafts:
@@ -173,19 +184,22 @@ class Indexer:
                 continue
             node_id = ids.get(draft.key) or self.revive(draft, unit_id)
             parent = ids.get(draft.parent or "") or self.node_id(draft.parent)
+            if node_id is None or draft.key not in old:
+                self.key_projects.add(owner[1])
             if node_id is None:
-                node_id = insert_node(self.db, draft, source.project_id, unit_id, parent, now)
+                node_id = insert_node(self.db, draft, owner[0], unit_id, parent, now)
             ids[draft.key] = node_id
             write_revision(self.db, node_id, draft, planned[draft.key], self.model_id, self.ensure_batch(), now)
         for key, row in old.items():
             if key not in {d.key for d in drafts}:
                 tombstone(self.db, row["id"], now)
+                self.key_projects.add(owner[1])
 
     def node_id(self, key: str | None) -> str | None:
         row = self.db.execute("SELECT id FROM nodes WHERE canonical_key = ?", (key,)).fetchone() if key else None
         return row[0] if row else None
 
-    def revive(self, draft: NodeDraft, unit_id: str) -> str | None:
+    def revive(self, draft: NodeDraft, unit_id: str | None) -> str | None:
         node_id = self.node_id(draft.key)
         if node_id is not None:
             self.db.execute("UPDATE nodes SET state = 'active', deleted_at = NULL, unit_id = ? WHERE id = ?", (unit_id, node_id))
@@ -220,20 +234,67 @@ class Indexer:
             self.db.execute("DELETE FROM link_candidates WHERE unit_id = ?", (row["id"],))
             self.db.execute("UPDATE extraction_units SET state = 'deleted', refreshed_at = ? WHERE id = ?", (now, row["id"]))
 
-    def resolve(self, projects: set[str]) -> None:
-        if not projects:
+    def importers(self, projects: set[str]) -> set[str]:
+        marks = ",".join("?" * len(projects))
+        rows = self.db.execute(
+            "SELECT DISTINCT sp.name FROM edges e JOIN nodes s ON s.id = e.src JOIN nodes d ON d.id = e.dst JOIN projects sp ON sp.id = s.project_id"
+            f" JOIN projects dp ON dp.id = d.project_id WHERE e.predicate = 'imports' AND dp.name IN ({marks})", tuple(projects)).fetchall()
+        return {r[0] for r in rows}
+
+    def resolve_changes(self) -> None:
+        projects = self.key_projects - {"global"}
+        if not projects and not self.dirty_units:
             return
+        if projects:
+            projects |= self.importers(projects)
         table = load_table(self.db)
         rows = self.db.execute("SELECT u.id, u.locator, u.refs, p.name FROM extraction_units u JOIN projects p ON p.id = u.project_id"
                                " WHERE u.state = 'active' AND u.role = 'code'").fetchall()
         for unit_id, locator, refs, project in rows:
-            if project not in projects:
+            if project not in projects and unit_id not in self.dirty_units:
                 continue
             resolver = FileResolver(table, project, locator, json.loads(refs))
             edges, ambiguous = resolver.edges()
             with transaction(self.db):
                 self.diff_evidence(unit_id, edges + resolver.file_imports(), "resolver")
                 self.write_candidates(unit_id, ambiguous)
+        self.link_contracts()
+        self.link_docs()
+
+    def link_docs(self) -> None:
+        units = {r[0] for r in self.db.execute("SELECT id FROM extraction_units WHERE role = 'doc' AND state = 'active'")} & self.dirty_units
+        if not units or self.links is None:
+            return
+        edges, review = plan_links(self.db, units, *self.links())
+        with transaction(self.db):
+            for unit_id in units:
+                self.diff_evidence(unit_id, edges.get(unit_id, []), "doclinker")
+            self.db.execute(f"DELETE FROM link_candidates WHERE predicate = 'documents' AND unit_id IN ({','.join('?' * len(units))})", tuple(units))
+            for section, target, p in review:
+                ids = self.node_id(section), self.node_id(target)
+                if ids[0] and ids[1]:
+                    unit = self.db.execute("SELECT unit_id FROM nodes WHERE id = ?", (ids[0],)).fetchone()[0]
+                    self.db.execute("INSERT OR IGNORE INTO link_candidates (src, dst, predicate, p, unit_id) VALUES (?, ?, 'documents', ?, ?)",
+                                    (ids[0], ids[1], p, unit))
+
+    def link_contracts(self) -> None:
+        drafts, edges, candidates = plan_contracts(self.db)
+        rows = self.db.execute("SELECT n.*, r.content_hash AS rev_hash, r.span AS rev_span, r.body AS rev_body FROM nodes n LEFT JOIN"
+                               " node_revisions r ON r.id = n.current_rev WHERE n.kind = 'contract' AND n.state != 'tombstoned'").fetchall()
+        old = {row["canonical_key"]: row for row in rows}
+        planned = self.plan(list(drafts.values()), old)
+        units = {r[0] for r in self.db.execute("SELECT DISTINCT unit_id FROM edge_evidence WHERE producer = 'contracts'")} | set(edges)
+        with transaction(self.db):
+            self.write_nodes((None, "contracts"), None, list(drafts.values()), planned, {k: v for k, v in old.items() if k in drafts})
+            for unit_id in units:
+                self.diff_evidence(unit_id, edges.get(unit_id, []), "contracts")
+            gc_contracts(self.db, set(drafts), self.now())
+            self.db.execute("DELETE FROM link_candidates WHERE predicate = 'consumes'")
+            for pair in candidates:
+                ids = self.node_id(pair["consumer"].symbol), self.node_id(contract_key(pair["provider"]))
+                if ids[0] and ids[1]:
+                    self.db.execute("INSERT OR IGNORE INTO link_candidates (src, dst, predicate, p, features, unit_id) VALUES (?, ?, 'consumes', ?, ?, ?)",
+                                    (ids[0], ids[1], pair["p"], json.dumps(pair["features"]), pair["consumer"].unit))
 
     def write_candidates(self, unit_id: str, ambiguous: list[tuple[str, str, float]]) -> None:
         old = {(r[0], r[1]) for r in self.db.execute("SELECT s.canonical_key, d.canonical_key FROM link_candidates c JOIN nodes s ON s.id = c.src"

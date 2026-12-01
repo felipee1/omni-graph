@@ -1,0 +1,222 @@
+import json
+import math
+import re
+import sqlite3
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from omni.graph import Arc, expand
+from omni.models import Embedder, Reranker
+from omni.trust import trust_factor
+from omni.vectors import VectorIndex
+
+CALIBRATION = Path(__file__).parent / "calibration.json"
+STOP = set(["a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "has", "have", "how", "i", "if", "in", "into", "is", "it", "its", "of", "on", "or", "that", "the", "this", "to", "was", "what", "when", "where", "which", "who", "why", "will", "with", "my", "me", "we", "you", "your", "should", "get", "o", "os", "um", "uma", "de", "do", "da", "dos", "das", "no", "na", "em", "e", "é", "que", "como", "para", "por", "com", "se", "ao"])
+WORD = re.compile(r"[\w][\w./{}:-]*", re.UNICODE)
+IDENTIFIER = re.compile(r"[A-Za-z_][\w.]*[\w]|/[\w/{}.-]+")
+INTENT_WORDS = [("debug", {"error", "bug", "fails", "failing", "broken", "404", "500", "crash", "exception", "wrong"}),
+                ("edit", {"add", "change", "rename", "remove", "implement", "fix", "refactor", "update", "support"}),
+                ("explore", {"overview", "architecture", "explore", "map"})]
+LEXICAL_LIMIT = 50
+DENSE_LIMIT = 50
+RERANK_LIMIT = 25
+RRF_K = 60
+SEED_LIMIT = 10
+
+
+@dataclass
+class Options:
+    lexical: bool = True
+    dense: bool = True
+    reranker: bool = True
+    trust_factor: bool = True
+    graph: bool = True
+
+
+@dataclass
+class Candidate:
+    node_id: str
+    rid: int
+    lex: int | None = None
+    vec: int | None = None
+    rrf: float = 0.0
+    p: float = 0.0
+    trust: float = 1.0
+    score: float = 0.0
+    row: dict[str, Any] = field(default_factory=dict)
+    reason: str = "seed"
+
+
+def sigmoid(value: float) -> float:
+    return 1.0 / (1.0 + math.exp(-max(-60.0, min(60.0, value))))
+
+
+def calibration(model: str) -> dict[str, float]:
+    data = json.loads(CALIBRATION.read_text(encoding="utf-8")) if CALIBRATION.exists() else {}
+    found: dict[str, float] = data.get(model, {"a": 1.0, "b": 0.0, "tau_rel": 0.25})
+    return found
+
+
+def query_words(query: str) -> list[str]:
+    words = [w.strip(".:-/").lower() for w in WORD.findall(query)]
+    return list(dict.fromkeys(w for w in words if w and w not in STOP))
+
+
+def exact_tokens(query: str) -> list[str]:
+    found = []
+    for token in IDENTIFIER.findall(query):
+        if "_" in token or "." in token.strip(".") or "/" in token or re.search(r"[a-z][A-Z]", token) or (token.isupper() and len(token) > 3):
+            found.append(token.strip("."))
+    return found
+
+
+def intent_of(query: str, given: str | None) -> str:
+    if given:
+        return given
+    words = set(query_words(query))
+    return next((intent for intent, keys in INTENT_WORDS if words & keys), "understand")
+
+
+def live_filter(alias: str = "n", fields: bool = False) -> str:
+    reachable = "{a}.searchable = 1 OR {a}.subtype = 'field'" if fields else "{a}.searchable = 1 AND {a}.subtype != 'field'"
+    return f"{alias}.state IN ('active', 'stale') AND ({reachable.format(a=alias)})"
+
+
+def lexical(db: sqlite3.Connection, query: str) -> list[tuple[int, str]]:
+    terms = [t for t in dict.fromkeys(query_words(query) + exact_tokens(query)) if t]
+    expression = " OR ".join('"' + t.replace('"', "") + '"' for t in terms)
+    if not expression:
+        return []
+    rows = db.execute(
+        "SELECT f.rowid, n.id FROM chunks_fts f JOIN chunks c ON c.rid = f.rowid JOIN nodes n ON n.current_rev = c.revision_id"
+        f" WHERE chunks_fts MATCH ? AND {live_filter()} ORDER BY bm25(chunks_fts, 4.0, 3.0, 2.0, 1.0, 1.0) LIMIT ?",
+        (expression, LEXICAL_LIMIT)).fetchall()
+    return [(int(r[0]), str(r[1])) for r in rows]
+
+
+def exact_seeds(db: sqlite3.Connection, tokens: list[str]) -> list[tuple[int, str]]:
+    seeds = []
+    for token in tokens:
+        rows = db.execute(
+            "SELECT MIN(c.rid), n.id FROM nodes n JOIN chunks c ON c.revision_id = n.current_rev WHERE " + live_filter(fields=True) +
+            " AND (n.title = ? OR n.canonical_key LIKE ? OR n.canonical_key = ?) GROUP BY n.id ORDER BY length(n.canonical_key) LIMIT 3",
+            (token, "%#" + token, token)).fetchall()
+        seeds += [(int(r[0]), str(r[1])) for r in rows]
+    return seeds
+
+
+def dense(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query: str) -> list[tuple[int, str]]:
+    hits = index.search(embedder.embed([query], query=True)[0], DENSE_LIMIT * 2)
+    if not hits:
+        return []
+    marks = ",".join("?" * len(hits))
+    owners = dict(db.execute(f"SELECT c.rid, n.id FROM chunks c JOIN nodes n ON n.current_rev = c.revision_id WHERE c.rid IN ({marks})"
+                             f" AND {live_filter()}", [h[0] for h in hits]).fetchall())
+    return [(rid, owners[rid]) for rid, _ in hits if rid in owners][:DENSE_LIMIT]
+
+
+def fuse(lexical_hits: list[tuple[int, str]], dense_hits: list[tuple[int, str]], code_query: bool) -> list[Candidate]:
+    weights = (1.2, 1.0) if code_query else (0.8, 1.2)
+    found: dict[str, Candidate] = {}
+    for channel, hits in ((0, lexical_hits), (1, dense_hits)):
+        for rank, (rid, node_id) in enumerate(hits, 1):
+            candidate = found.setdefault(node_id, Candidate(node_id, rid))
+            if channel == 0 and candidate.lex is None:
+                candidate.lex = rank
+                candidate.rid = rid
+            elif channel == 1 and candidate.vec is None:
+                candidate.vec = rank
+                candidate.rid = rid if candidate.lex is None else candidate.rid
+    for candidate in found.values():
+        candidate.rrf = sum(w / (RRF_K + r) for w, r in zip(weights, (candidate.lex, candidate.vec), strict=True) if r is not None)
+    return sorted(found.values(), key=lambda c: -c.rrf)
+
+
+def describe(db: sqlite3.Connection, candidates: list[Candidate]) -> None:
+    if not candidates:
+        return
+    marks = ",".join("?" * len(candidates))
+    rows = db.execute(
+        "SELECT n.id, n.canonical_key, n.kind, n.subtype, n.title, n.state, n.trust_a, n.trust_b, n.unit_id, n.project_id,"
+        f" r.fields, r.body FROM nodes n JOIN node_revisions r ON r.id = n.current_rev WHERE n.id IN ({marks})",
+        [c.node_id for c in candidates]).fetchall()
+    by_id = {r["id"]: dict(r) for r in rows}
+    texts = dict(db.execute(f"SELECT rid, text FROM chunks WHERE rid IN ({','.join('?' * len(candidates))})", [c.rid for c in candidates]).fetchall())
+    for candidate in candidates:
+        candidate.row = by_id.get(candidate.node_id, {})
+        candidate.row["text"] = texts.get(candidate.rid, "")
+        fields = json.loads(candidate.row.get("fields") or "{}")
+        candidate.row["path"], candidate.row["lines"] = fields.get("path"), fields.get("lines")
+
+
+def rerank(reranker: Reranker | None, query: str, candidates: list[Candidate], params: dict[str, float]) -> None:
+    if reranker is None:
+        top = max((c.rrf for c in candidates), default=1.0) or 1.0
+        for candidate in candidates:
+            candidate.p = candidate.rrf / top
+        return
+    logits = reranker.score(query, [c.row["text"] for c in candidates])
+    for candidate, logit in zip(candidates, logits, strict=True):
+        candidate.p = sigmoid(params["a"] * float(logit) + params["b"])
+
+
+def apply_trust(candidates: list[Candidate], enabled: bool) -> None:
+    for candidate in candidates:
+        candidate.trust = trust_factor(candidate.row["trust_a"], candidate.row["trust_b"], candidate.row["state"]) if enabled else 1.0
+        candidate.score = candidate.p * candidate.trust
+
+
+def recall(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query: str, options: Options) -> list[Candidate]:
+    tokens = exact_tokens(query)
+    lexical_hits = exact_seeds(db, tokens) + lexical(db, query) if options.lexical else []
+    dense_hits = dense(db, index, embedder, query) if options.dense else []
+    return fuse(lexical_hits, dense_hits, bool(tokens))
+
+
+def ranked(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, reranker: Reranker | None, query: str,
+           options: Options, intent: str | None = None) -> tuple[list[Candidate], int]:
+    params = calibration(reranker.spec.name if reranker is not None else "none")
+    candidates = recall(db, index, embedder, query, options)[:RERANK_LIMIT]
+    describe(db, candidates)
+    rerank(reranker if options.reranker else None, query, candidates, params)
+    apply_trust(candidates, options.trust_factor)
+    kept = sorted((c for c in candidates if c.p >= params["tau_rel"]), key=lambda c: -c.score)
+    if options.graph and kept:
+        kept += expanded(db, kept, intent_of(query, intent), options.trust_factor)
+    return sorted(kept, key=lambda c: -c.score), len(candidates) - len([c for c in kept if c.reason == "seed"])
+
+
+def titles(db: sqlite3.Connection, ids: set[str]) -> dict[str, str]:
+    if not ids:
+        return {}
+    marks = ",".join("?" * len(ids))
+    return {r[0]: r[1] for r in db.execute(f"SELECT id, title FROM nodes WHERE id IN ({marks})", list(ids))}
+
+
+def render_path(path: list[tuple[str, Arc]], names: dict[str, str]) -> str:
+    parts = [f"`{names.get(path[0][0], path[0][0])}`"] if path else []
+    for _, arc in path:
+        arrow = f"-{arc.predicate}->" if arc.direction == "out" else f"<-{arc.predicate}-"
+        parts.append(f"{arrow} `{names.get(arc.target, arc.target)}`")
+    return " ".join(parts)
+
+
+def expanded(db: sqlite3.Connection, seeds: list[Candidate], intent: str, use_trust: bool) -> list[Candidate]:
+    found, support = expand(db, {c.node_id: c.score for c in seeds[:SEED_LIMIT]}, intent)
+    for seed in seeds[:SEED_LIMIT]:
+        seed.score = max(seed.score, support.get(seed.node_id, 0.0) * seed.trust)
+    if not found:
+        return []
+    marks = ",".join("?" * len(found))
+    rows = {r[0]: r[1] for r in db.execute(f"SELECT n.id, MIN(c.rid) FROM nodes n JOIN chunks c ON c.revision_id = n.current_rev"
+                                            f" WHERE n.id IN ({marks}) AND {live_filter(fields=True)} GROUP BY n.id", [f[0] for f in found])}
+    extra = [Candidate(node, int(rows[node]), p=score, reason="path") for node, score, _ in found if node in rows]
+    describe(db, extra)
+    names = titles(db, {n for _, _, path in found for n, _ in path} | {a.target for _, _, path in found for _, a in path})
+    paths = {node: path for node, _, path in found}
+    for candidate in extra:
+        candidate.trust = trust_factor(candidate.row["trust_a"], candidate.row["trust_b"], candidate.row["state"]) if use_trust else 1.0
+        candidate.score = candidate.p * candidate.trust
+        candidate.reason = render_path(paths.get(candidate.node_id, []), names) or "graph"
+    return extra

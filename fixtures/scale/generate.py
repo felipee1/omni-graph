@@ -48,7 +48,8 @@ def generate(target: Path, repos: int, modules: int, functions: int, calls: int,
             every += names
             totals["calls"] += sum(min(calls, i) for i in range(functions))
         totals["symbols"] += len(every)
-        (root / "docs" / "guide.md").write_text(markdown(rng, repo, every, sections), encoding="utf-8")
+        for page in range(0, sections, 100):
+            (root / "docs" / f"guide_{page // 100:03d}.md").write_text(markdown(rng, repo, every, min(100, sections - page)), encoding="utf-8")
         totals["sections"] += sections
     return totals
 

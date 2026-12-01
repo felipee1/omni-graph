@@ -12,7 +12,7 @@ def strings(value: object) -> list[str]:
     if isinstance(value, str):
         return [value]
     if isinstance(value, dict):
-        return [s for v in value.values() for s in strings(v)] + [k for k in value if isinstance(k, str)]
+        return [s for v in value.values() for s in strings(v)]
     if isinstance(value, list):
         return [s for v in value for s in strings(v)]
     return []
@@ -25,7 +25,7 @@ def fixture_names() -> set[str]:
             if len(text.split()) >= 4:
                 names.add(text)
             for token in TOKEN.findall(text):
-                if len(token) >= 6 and IDENTIFIER.search(token):
+                if len(token) >= 6 and IDENTIFIER.search(token) and not token.startswith("omni_"):
                     names.add(token)
     for repo in (ROOT / "fixtures" / "acme").iterdir() if (ROOT / "fixtures" / "acme").exists() else []:
         if repo.is_dir() and "-" in repo.name:

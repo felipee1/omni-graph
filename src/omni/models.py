@@ -97,6 +97,7 @@ class OnnxModel:
         self.tokenizer = Tokenizer.from_file(str(tokenizer_path))
         self.tokenizer.enable_truncation(MAX_TOKENS)
         self.tokenizer.enable_padding()
+        self.counter = Tokenizer.from_file(str(tokenizer_path))
         options = ort.SessionOptions()
         options.log_severity_level = 3
         self.session = ort.InferenceSession(str(model_path), options, providers=["CPUExecutionProvider"])
@@ -115,8 +116,14 @@ class OnnxModel:
 class Embedder(OnnxModel):
     def embed(self, texts: list[str], query: bool = False, batch: int = 32) -> Matrix:
         prefix = self.spec.query_prefix if query else self.spec.passage_prefix
-        parts = [self.embed_batch([prefix + t for t in texts[i : i + batch]]) for i in range(0, len(texts), batch)]
-        return np.vstack(parts) if parts else np.zeros((0, 384), dtype=np.float32)
+        order = np.argsort([len(t) for t in texts], kind="stable")
+        ordered = [prefix + texts[i] for i in order]
+        parts = [self.embed_batch(ordered[i : i + batch]) for i in range(0, len(ordered), batch)]
+        if not parts:
+            return np.zeros((0, 384), dtype=np.float32)
+        result = np.empty_like(np.vstack(parts))
+        result[order] = np.vstack(parts)
+        return result
 
     def embed_batch(self, texts: list[str]) -> Matrix:
         hidden, mask = self.run(self.tokenizer.encode_batch(texts))
@@ -131,7 +138,7 @@ class Embedder(OnnxModel):
         return np.asarray(pooled / np.maximum(norms, 1e-12), dtype=np.float32)
 
     def count_tokens(self, text: str) -> int:
-        return len(self.tokenizer.encode(text, add_special_tokens=False).ids)
+        return len(self.counter.encode(text, add_special_tokens=False).ids)
 
 
 class Reranker(OnnxModel):

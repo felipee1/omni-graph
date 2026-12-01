@@ -10,10 +10,13 @@ from typing import Any
 import numpy as np
 
 from omni.clock import Clock, ulid
-from omni.models import PROFILES, Embedder, embedder
+from omni.logs import Writer
+from omni.models import PROFILES, Embedder, Reranker, embedder, reranker
 from omni.reconcile import Indexer, Report, Source
 from omni.records import NodeDraft
+from omni.retrieve import Options
 from omni.store import connect, insert_node, transaction, write_revision
+from omni.vectors import VectorIndex
 
 
 class ToolError(Exception):
@@ -37,6 +40,9 @@ class Service:
         self.config: dict[str, Any] = tomllib.loads(self.config_path.read_text(encoding="utf-8")) if self.config_path.exists() else {}
         self.clock = Clock(int(self.config.get("clock_offset_ms", 0)))
         self.dbs: dict[str, sqlite3.Connection] = {}
+        self.indexes: dict[str, VectorIndex] = {}
+        self.options = Options(**self.config.get("retrieval", {}))
+        self.brief_ratio: float | None = None
 
     @property
     def config_path(self) -> Path:
@@ -53,6 +59,19 @@ class Service:
     @cached_property
     def embedder(self) -> Embedder:
         return embedder(self.profile, self.models_dir)
+
+    @cached_property
+    def reranker(self) -> Reranker:
+        return reranker(self.profile, self.models_dir)
+
+    @cached_property
+    def writer(self) -> Writer:
+        return Writer(self.db_path)
+
+    def vector_index(self, env: str) -> VectorIndex:
+        if env not in self.indexes:
+            self.indexes[env] = VectorIndex(self.db(env), self.model_id)
+        return self.indexes[env]
 
     @property
     def model_id(self) -> str:
@@ -78,6 +97,10 @@ class Service:
         return self.dbs[env]
 
     def close(self) -> None:
+        if "writer" in self.__dict__:
+            self.writer.close()
+            del self.__dict__["writer"]
+        self.indexes.clear()
         for db in self.dbs.values():
             db.close()
         self.dbs.clear()
@@ -127,7 +150,13 @@ class Service:
         def embed(texts: list[str]) -> np.ndarray[Any, np.dtype[np.float32]]:
             return self.embedder.embed(texts)
 
-        return Indexer(self.db(env), self.clock.now, embed, self.embedder.count_tokens, self.model_id)
+        def count(text: str) -> int:
+            return self.embedder.count_tokens(text)
+
+        def links() -> tuple[VectorIndex, Any]:
+            return self.vector_index(env), self.reranker.score
+
+        return Indexer(self.db(env), self.clock.now, embed, count, self.model_id, links)
 
     def sources(self, env: str) -> list[Source]:
         rows = self.db(env).execute("SELECT id, name FROM projects ORDER BY name").fetchall()
@@ -143,8 +172,7 @@ class Service:
         report = Report()
         for source in self.sources(env):
             indexer.sync(source, report)
-        if report.changed or report.deleted or report.renamed:
-            indexer.resolve({s.name for s in self.sources(env) if s.project_id is not None})
+        indexer.resolve_changes()
         return report
 
     def remove(self, env: str, name: str) -> None:

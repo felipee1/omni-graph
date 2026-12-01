@@ -37,6 +37,26 @@ def calls_in(node: Node) -> list[dict[str, Any]]:
     return [call_record(n) for n in walk(node) if n.type == "call"]
 
 
+def local_assignments(node: Node | None) -> dict[str, str]:
+    found = {}
+    for item in walk(node) if node is not None else []:
+        if item.type == "assignment":
+            left, right = item.child_by_field_name("left"), item.child_by_field_name("right")
+            if left is not None and right is not None and left.type == "identifier":
+                found[text_of(left)] = text_of(right)[:200]
+    return found
+
+
+def keys_read(node: Node | None) -> list[str]:
+    found = []
+    for item in walk(node) if node is not None else []:
+        if item.type == "subscript":
+            index = item.child_by_field_name("subscript")
+            if index is not None and index.type == "string":
+                found.append(text_of(index).strip("'\""))
+    return sorted(set(found))
+
+
 def parameters(node: Node) -> dict[str, str]:
     found = {}
     params = node.child_by_field_name("parameters")
@@ -105,12 +125,13 @@ class PythonFile:
         is_class = node.type == "class_definition"
         subtype = "class" if is_class else "method" if prefix else "function"
         signature = text_of(node).split(":\n")[0].split("\n")[0][:200]
-        body = card(name, subtype, self.display, signature, doc, [c["callee"] for c in calls])
+        decorated = "\n".join("@" + d for d in decorators) + "\n" + signature if decorators else signature
+        body = card(name, subtype, self.display, decorated, doc, [c["callee"] for c in calls])
         draft = symbol_node(self.project, self.path, name, subtype, outer, parent, body, skip)
         superclasses = node.child_by_field_name("superclasses")
         bases = [text_of(b) for b in superclasses.named_children] if is_class and superclasses is not None else []
         self.add(draft, {"calls": [] if is_class else calls, "params": parameters(node), "bases": bases, "decorators": decorators,
-                         "class": prefix.rstrip(".") if prefix else ""})
+                         "class": prefix.rstrip(".") if prefix else "", "keys_read": keys_read(block), "locals": local_assignments(block)})
         if is_class and block is not None:
             self.members(block, name, draft.key)
 

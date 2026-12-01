@@ -2,14 +2,21 @@ import json
 import os
 import platform
 import subprocess
+import tempfile
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from omni.bench.baselines import FileIndex, NaiveRag, corpus, grep
-from omni.bench.metrics import Item, query_metrics
+from omni.bench.calibrate import calibrate, fit_brief_ratio, write_calibration
+from omni.bench.linking import contracts_suite, fit_doclinks, fit_fs, impact_suite, linking_suite
+from omni.bench.metrics import Item, brief_metrics, query_metrics
+from omni.bench.system import briefer, build, components, repos
+from omni.bench.system import systems as v2_systems
 from omni.bench.v08 import unavailable_reason, v08_system
 from omni.models import embedder
 
@@ -60,7 +67,61 @@ def machine() -> dict[str, Any]:
     return {"platform": platform.platform(), "cpu": platform.processor(), "cores": os.cpu_count()}
 
 
-def run_bench(root: Path, suites: set[str], profile: str, out: Path | None) -> Path:
+def brief_suite(queries: list[dict[str, Any]], brief: Callable[[dict[str, Any]], tuple[list[Item], int]]) -> dict[str, Any]:
+    per_query = {}
+    tokens = []
+    for query in queries:
+        items, used = brief(query)
+        per_query[query["id"]] = brief_metrics(items, query["relevant"])
+        tokens.append(used)
+    meta = {q["id"]: {"slices": q["slices"], "split": q["split"]} for q in queries}
+    return {"queries": meta, "systems": {"v2": {"per_query": per_query}}, "metrics": {"tokens_p95": float(np.percentile(tokens, 95))}}
+
+
+def fit_all(root: Path, profile: str, queries: list[dict[str, Any]], results: dict[str, Any]) -> None:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+        service = build(root, Path(temp), profile, models_dir())
+        try:
+            db = service.db("acme")
+            results["fits"] = {"contracts": fit_fs(db, load_jsonl(root / "bench" / "sets" / "contracts.jsonl")),
+                               "doclinks": fit_doclinks(service, db, load_jsonl(root / "bench" / "sets" / "linking.jsonl"))}
+            params = calibrate(service, "acme", queries)
+            write_calibration(service.reranker.spec.name, params)
+            params["brief_ratio"] = fit_brief_ratio(service, Path(temp), queries)
+            write_calibration(service.reranker.spec.name, params)
+            results["calibration"] = params
+        finally:
+            service.close()
+
+
+def link_suites(root: Path, service: Any, workspace: str, suites: set[str], results: dict[str, Any]) -> None:
+    db = service.db("acme")
+    if "linking" in suites:
+        results["suites"]["linking"] = linking_suite(service, db, load_jsonl(root / "bench" / "sets" / "linking.jsonl"))
+    if "contracts" in suites:
+        results["suites"]["contracts"] = contracts_suite(db, load_jsonl(root / "bench" / "sets" / "contracts.jsonl"))
+    if "impact" in suites:
+        keys = json.loads((root / "bench" / "keys" / "impact.json").read_text(encoding="utf-8"))
+        results["suites"]["impact"] = impact_suite(service, workspace, keys)
+
+
+def v2_suites(root: Path, suites: set[str], profile: str, fit: bool, queries: list[dict[str, Any]], results: dict[str, Any]) -> None:
+    if fit:
+        fit_all(root, profile, queries, results)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
+        service = build(root, Path(temp), profile, models_dir())
+        try:
+            results["components"] = components(service)
+            if "retrieval" in suites:
+                systems = baseline_systems(root, profile) | v2_systems(service, Path(temp))
+                results["suites"]["retrieval"] = retrieval_suite(queries, systems)
+            if "brief" in suites:
+                results["suites"]["brief"] = brief_suite(queries, briefer(service, Path(temp)))
+            link_suites(root, service, str(Path(temp) / "repos" / repos(root)[0]), suites, results)
+        finally:
+            service.close()
+
+def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit: bool = False) -> Path:
     started = time.perf_counter()
     queries = load_jsonl(root / "bench" / "keys" / "retrieval.jsonl")
     results: dict[str, Any] = {"commit": commit(root), "date": datetime.now(UTC).isoformat(), "machine": machine()}
@@ -69,9 +130,15 @@ def run_bench(root: Path, suites: set[str], profile: str, out: Path | None) -> P
     reason = unavailable_reason(root)
     results["unavailable"] = {"N3": reason} if reason else {}
     results["suites"] = {}
-    if "retrieval" in suites:
-        results["suites"]["retrieval"] = retrieval_suite(queries, baseline_systems(root, profile))
-    results["seconds"] = time.perf_counter() - started
+    if suites & {"retrieval", "brief", "linking", "contracts", "impact"} or fit:
+        v2_suites(root, suites, profile, fit, queries, results)
+    setup = 0.0
+    if "perf" in suites:
+        from omni.bench.perf import perf_suite
+
+        results["suites"]["perf"] = perf_suite(root, profile, models_dir())
+        setup = float(results["suites"]["perf"]["setup_seconds"])
+    results["seconds"] = time.perf_counter() - started - setup
     target = out or root / "bench" / "results" / f"{datetime.now(UTC):%Y-%m-%d}-{results['commit']}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(results, indent=1), encoding="utf-8")

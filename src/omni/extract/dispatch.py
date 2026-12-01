@@ -7,7 +7,7 @@ from omni.extract.python import extract_python
 from omni.extract.typescript import extract_typescript
 from omni.records import Extraction
 
-EXTRACTOR_VERSION = "1"
+EXTRACTOR_VERSION = "2"
 CODE = {".py", ".ts", ".tsx"}
 CONFIG = {".json", ".toml", ".yml", ".yaml"}
 

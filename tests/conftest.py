@@ -35,6 +35,9 @@ class Env:
         print(json.dumps(result, indent=1, default=str)[:4000])
         return result
 
+    def call(self, name: str, workspace: str = "orders-api", **arguments: Any) -> dict[str, Any]:
+        return dispatch(self.service, name, {"workspace_path": str(self.repo(workspace)), **arguments})
+
     def cli(self, *args: str, check: bool = True) -> dict[str, Any]:
         environment = dict(os.environ, OMNI_HOME=str(self.home))
         done = subprocess.run([sys.executable, "-m", "omni.cli", *args], capture_output=True, text=True, env=environment, encoding="utf-8")
@@ -73,11 +76,11 @@ class Env:
         return hashlib.sha256(self.db_file().read_bytes()).hexdigest()
 
 
-def build(base: Path) -> Env:
+def build(base: Path, profile: str = "en") -> Env:
     for name in REPOS:
         shutil.copytree(FIXTURE / name, base / "repos" / name)
     shutil.copytree(FIXTURE / "global", base / "home" / "global" / "sources")
-    (base / "home" / "config.toml").write_text(f'profile = "en"\nmodels_dir = "{MODELS.as_posix()}"\n', encoding="utf-8")
+    (base / "home" / "config.toml").write_text(f'profile = "{profile}"\nmodels_dir = "{MODELS.as_posix()}"\n', encoding="utf-8")
     env = Env(base)
     env.service.add([base / "repos" / name for name in REPOS], "acme")
     env.service.close()
@@ -104,6 +107,11 @@ def acme_base(tmp_path_factory: pytest.TempPathFactory) -> Env:
 @pytest.fixture(scope="session")
 def acme(acme_base: Env, tmp_path_factory: pytest.TempPathFactory) -> Env:
     return clone(acme_base, tmp_path_factory.mktemp("acme-shared"))
+
+
+@pytest.fixture(scope="session")
+def acme_multilingual(tmp_path_factory: pytest.TempPathFactory) -> Env:
+    return build(tmp_path_factory.mktemp("acme-multilingual"), "multilingual")
 
 
 @pytest.fixture
