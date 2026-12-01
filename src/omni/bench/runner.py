@@ -157,6 +157,11 @@ def v2_suites(root: Path, suites: set[str], profile: str, fit: bool, queries: li
                 results["suites"]["brief"] = brief_suite(queries, brief)
             link_suites(root, service, str(Path(temp) / "repos" / repos(root)[0]), suites, results)
             knowledge_suites(root, service, Path(temp), suites, results)
+            if "doctor" in suites:
+                from omni.doctor import run_doctor
+
+                findings = run_doctor(service, "acme")
+                results["suites"]["doctor"] = {"metrics": {"findings": len(findings)}, "findings": findings[:50]}
         finally:
             service.close()
             for other_service in languages.values():
@@ -173,7 +178,7 @@ def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit:
     results["suites"] = {}
     results["blocked_suites"] = blocked or {}
     suites = suites - set(results["blocked_suites"])
-    if suites & {"retrieval", "brief", "linking", "contracts", "impact", "dedup", "staleness", "compaction", "rollback"} or fit:
+    if suites & {"retrieval", "brief", "linking", "contracts", "impact", "dedup", "staleness", "compaction", "rollback", "doctor"} or fit:
         v2_suites(root, suites, profile, fit, queries, results)
     setup = 0.0
     if "perf" in results["blocked_suites"]:

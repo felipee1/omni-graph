@@ -45,7 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     promote = commands.add_parser("promote", help="promote a claim, rule, skill or mode to global sources")
     promote.add_argument("id")
     promote.add_argument("--env", default="default")
-    commands.add_parser("tools", help="print the tool schemas")
+    tools = commands.add_parser("tools", help="print the tool schemas")
+    tools.add_argument("--markdown", action="store_true", help="print TOOLS.md")
     commands.add_parser("daemon", help="run the daemon in the foreground")
     commands.add_parser("mcp", help="stdio MCP proxy to the daemon")
     commands.add_parser("stop", help="stop the daemon")
@@ -152,9 +153,9 @@ def main(argv: list[str] | None = None) -> int:
         print(run_bench(Path.cwd(), set(args.suites.split(",")), args.profile, args.out, args.fit, blocked))
         return 0
     if args.command == "tools":
-        from omni.schemas import tool_schemas
+        from omni.schemas import tool_schemas, tools_markdown
 
-        print(json.dumps({"tools": tool_schemas()}, indent=1))
+        print(tools_markdown() if args.markdown else json.dumps({"tools": tool_schemas()}, indent=1))
         return 0
     if args.command in {"daemon", "mcp", "stop"}:
         return processes(args.command)

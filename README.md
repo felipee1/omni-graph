@@ -10,10 +10,11 @@ Design: `docs/RFC.md`. Definition of done: `docs/PLAN.md`. Measurements and open
 ## Install
 
 ```powershell
-uv tool install .
-omni init --profile en          # downloads pinned models to ~/.omni-graph/models
-omni add path\to\repo-a path\to\repo-b --env work
+uvx omni-graph init              # downloads pinned models to ~/.omni-graph/models, checksums verified
+uvx --from omni-graph omni add path\to\repo-a path\to\repo-b --env work
 ```
+
+Or install the commands once with `uv tool install omni-graph`, then use `omni` directly.
 
 ## Connect an IDE
 
@@ -21,22 +22,30 @@ omni add path\to\repo-a path\to\repo-b --env work
 {"mcpServers": {"omni": {"command": "omni", "args": ["mcp"]}}}
 ```
 
-The proxy starts the daemon on first use. Agents call `omni_brief` first, with the workspace path.
+The proxy starts the daemon on first use. Agents call `omni_brief` first, with the workspace path. The 11 tools and
+their parameters are listed in `TOOLS.md`, generated from the same models the daemon validates against.
 
-## The five commands
+## Commands
 
 | Command | What it does |
 | --- | --- |
 | `omni sync --env work` | reconcile changed, renamed and deleted files |
 | `omni doctor --env work` | check the environment database |
+| `omni sql "SELECT ..." --env work` | read-only SQL for debugging (writes, `ATTACH` and `PRAGMA` writes are refused) |
+| `omni sleep --env work` | snapshot the database, propose merges and skill consolidations, apply only safe ones |
+| `omni rollback <batch> --env work` | restore the files and rows a batch changed |
+| `omni promote <id> --env work` | copy a claim, rule, skill or mode to `global/sources/` for every environment |
 | `omni tool omni_impact '{"target": "...", "workspace_path": "..."}'` | call any tool from the shell |
 | `omni bench --suites retrieval,brief` | run the benchmark |
-| `omni goals --milestone M4` | evaluate `goals.toml` |
+| `omni goals --milestone M7` | evaluate `goals.toml` |
+
+Each environment is one SQLite file under `~/.omni-graph/envs/`; nothing crosses between environments except files
+in `~/.omni-graph/global/sources/`.
 
 ## Develop
 
 ```powershell
 uv sync
 uv run pytest
-uv run omni goals --milestone M4
+uv run omni goals --milestone M7
 ```

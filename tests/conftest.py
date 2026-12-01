@@ -61,6 +61,12 @@ class Env:
             assert done.returncode == 0, done.stderr
         return json.loads(done.stdout) if done.stdout.strip().startswith("{") else {}
 
+    def cli_text(self, *args: str) -> str:
+        environment = dict(os.environ, OMNI_HOME=str(self.home))
+        done = subprocess.run([sys.executable, "-m", "omni.cli", *args], capture_output=True, text=True, env=environment, encoding="utf-8")
+        assert done.returncode == 0, done.stderr
+        return done.stdout
+
     def edit(self, rel: str, old: str, new: str) -> None:
         path = self.base / "repos" / rel
         text = path.read_text(encoding="utf-8")

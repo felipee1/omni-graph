@@ -2,14 +2,18 @@ import asyncio
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import time
+from pathlib import Path
 from typing import Any
 
 import jsonschema
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from tests.conftest import KEYS, ROOT, Env
+from tests.conftest import FIXTURE, KEYS, MODELS, REPOS, ROOT, Env
 
 CALL = re.compile(r"^(omni_\w+) (\{.*\})$")
 
@@ -34,6 +38,29 @@ async def through_mcp(env: Env) -> tuple[list[Any], str]:
         return tools, text
 
 
+def uvx(wheel: Path, home: Path, *args: str) -> dict[str, Any]:
+    environment = dict(os.environ, OMNI_HOME=str(home))
+    done = subprocess.run(["uvx", "--from", str(wheel), *args], capture_output=True, text=True, env=environment, encoding="utf-8")
+    assert done.returncode == 0, done.stderr[-2000:]
+    return dict(json.loads(done.stdout))
+
+
+def test_UC01_uvx_install_indexes_acme_within_budget_and_doctor_is_clean(tmp_path: Path) -> None:
+    built = subprocess.run(["uv", "build", "--wheel", "--out-dir", str(tmp_path / "dist"), str(ROOT)], capture_output=True, text=True)
+    assert built.returncode == 0, built.stderr[-2000:]
+    wheel = next((tmp_path / "dist").glob("omni_graph-*.whl"))
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / "config.toml").write_text(f'models_dir = "{MODELS.as_posix()}"\n', encoding="utf-8")
+    assert uvx(wheel, home, "omni-graph", "init")["profile"] == "en"
+    for name in REPOS:
+        shutil.copytree(FIXTURE / name, tmp_path / "repos" / name)
+    started = time.perf_counter()
+    uvx(wheel, home, "omni", "add", *[str(tmp_path / "repos" / name) for name in REPOS], "--env", "acme")
+    assert time.perf_counter() - started <= 60
+    assert uvx(wheel, home, "omni", "doctor", "--env", "acme")["findings"] == []
+
+
 def test_UC02_mcp_lists_eleven_tools_and_skill_calls_validate(acme_copy: Env) -> None:
     try:
         tools, answer = asyncio.run(through_mcp(acme_copy))
@@ -47,4 +74,6 @@ def test_UC02_mcp_lists_eleven_tools_and_skill_calls_validate(acme_copy: Env) ->
     assert {name for name, _ in calls} >= {"omni_brief", "omni_get", "omni_feedback", "omni_review_queue"}
     for name, arguments in calls:
         jsonschema.validate(arguments, schemas[name])
+    tools_md = acme_copy.cli_text("tools", "--markdown")
+    assert tools_md.strip() == (ROOT / "TOOLS.md").read_text(encoding="utf-8").strip()
     assert "acme_common/money.py#round_cents" in answer

@@ -20,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 omni = "omni.cli:main"
+omni-graph = "omni.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.8,<0.20"]
