@@ -37,7 +37,7 @@ def recorded() -> dict[str, str]:
 
 def write(header: str) -> None:
     rows = [f"`{h}`  `{p}`" for p, h in current().items()]
-    FREEZE.write_text(header + "\n\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    FREEZE.write_text(header + "\n\n" + "\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {len(rows)} hashes to {FREEZE.relative_to(ROOT)}")
 
 

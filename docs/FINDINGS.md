@@ -23,15 +23,32 @@ Newest entries first.
 
 ## Log
 
-### 2026-11-30 — M1 in progress (paused at usage limit)
+### 2026-12-01 — M1 closed except human gates (tags `m1-freeze`, `m1`)
 
-- Done and committed: Acme fixture (P1–P10), `bench/keys/` (retrieval 154 queries, impact, use cases),
-  `bench/sets/` (linking 58, contracts 43, paraphrase 50 + clusters, compaction 15, staleness 20, learned seeds).
-- Done, uncommitted at pause: `models.py` (en: bge-small + ms-marco-MiniLM; multilingual: e5-small +
-  mmarco-mMiniLMv2; pinned revisions and SHA-256), `bench/metrics.py`, `bench/baselines.py` (N0–N2),
-  `bench/runner.py`, `bench/v08.py`, `omni bench` CLI, `blocked` status in `omni goals`.
-- Next: run `omni bench` and record N0–N2, scale generator, arena tasks/harness/pre-registration,
-  self-freeze (`docs/FREEZE.md`, tag `m1-freeze`), then M2.
+- Fixture Acme (P1–P10), `bench/keys/` (retrieval 154 queries in 8 slices with a seeded 70/30 split
+  stratified by slice; impact 10 targets; use-case keys), `bench/sets/` (linking 58, contracts 43,
+  paraphrase 50 + clusters, compaction 15, staleness 20, learned seeds for acme and team).
+- Model profiles: `en` = bge-small-en-v1.5 + ms-marco-MiniLM-L-6-v2; `multilingual` =
+  multilingual-e5-small + mmarco-mMiniLMv2-L12-H384-v1; INT8 ONNX, pinned revision and SHA-256, MIT/Apache-2.0.
+  Measured: 25-pair rerank 12 ms (en) and 59 ms (multilingual) on the Ryzen 5 7600X.
+- Key matching: an item matches a key entry by canonical key (route parameters normalised to `{}`), or by
+  path and line overlap; a file-level item gets credit for one entry in its file (PLAN 5.1).
+  Recall@20, MRR and hit@1 count entries of grade ≥ 2; nDCG uses all grades.
+- Baselines, golden test split: N0 grep nDCG@10 0.622, Recall@20 0.717, MRR 0.745, exact hit@1 0.571,
+  OOD silence 0.333; N1 BM25 files 0.521 / 0.725 / 0.628 / 0.429 / 0.500; N2 naive RAG (en) 0.533 / 0.669 /
+  0.558 / 0.429 / 0.000. N3 blocked (Needs human 3).
+- Scale generator `fixtures/scale/generate.py`: defaults give 30 repos, ~201k symbols, ~945k call edges, 51k
+  doc sections. Arena: 24 tasks, hidden checks verified to fail on the unmodified fixture (except
+  regression guards), harness `arena/run.py` (not run), draft `arena/PREREGISTRATION.md`.
+- Self-freeze: `docs/FREEZE.md` (102 files).
+
+```
+| C1 | pass | all pass | Engineering rules E1-E10 pass |
+| C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
+| M1.baselines | blocked | missing retrieval/N3; BLOCKED N3: v0.8 imports fcntl and does not run on Windows |
+| M1.frozen | pass | frozen set: 102 files recorded, 0 findings |
+| M1.review | pending | needs human |
+```
 
 ### 2026-11-30 22:50 — M0 foundations
 
