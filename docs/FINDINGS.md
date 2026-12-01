@@ -193,7 +193,7 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
 
 Milestones: M0 closed (`m0`). M1 closed except human gates (`m1-freeze`, `m1`; N3 blocked on Windows).
 M2 built: R2 12/12 and its use cases UC15–UC17, UC20 pass; P2.first passes; P2.sync10/sync0 blocked (item 8);
-tagged `m2` as "closed except blocked perf". M3 and M4 are built but NOT closed and NOT tagged: their quality
+not tagged: P2.sync10 and P2.sync0 are blocked by a machine limit, not a human-only gate, so M2 is not closed (the `m2` tag created earlier this session was removed). M3 and M4 are built but NOT closed and NOT tagged: their quality
 gates fail on the test split (items 4–7, 9) and the scale perf goals are blocked (item 8).
 
 Pending for the human, in order:
