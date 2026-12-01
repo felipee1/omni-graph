@@ -89,6 +89,31 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — M7 gaps and M8 preparation written; not yet run (human perf run in progress)
+
+Written while the human runs the scale perf suite; no tests or benchmarks were run, and no module in the scale-cache
+digest was touched (the cached scale build stays valid). To verify after the perf run: the full test suite and
+`omni goals --milestone M7`.
+
+- Test-suite time (293 s of 300 s): the per-test timings show INV18 (1,000 briefs, 126 s) as 43% of the suite; it
+  stays as RFC 16.4 specifies, and the daemon serialises calls, so concurrency would not be faithful. Removed instead:
+  a regression from the idle-unload change (each `Service` reloaded the 739 MB FP32 NLI model; about 20 tests learn
+  claims), now one shared model per process that the idle release clears; and pair-by-pair NLI scoring for FP32
+  models (needed only for INT8 batch variance), now batched by 16 in length order.
+- New tests: UC30 now approves a consolidation that contradicts the money rule, expects `conflict_flagged` with no
+  change, approves it again with `override: true`, then rolls back exactly (G3 override path, no extra sleep run);
+  INV13 checks that an idle daemon (`nli_idle_seconds = 1`) releases more than 300 MB after loading the NLI model;
+  UC01 checks that `scripts/mutation_score.py` turns mutmut CI stats into the C2 score and keeps other suites.
+- M8 preparation (`docs/M8.md`): `arena/run.py` now builds a fresh OmniGraph environment per C3 run from the fixture
+  with P5 learned through the write path, passes it with `--strict-mcp-config --mcp-config` (no user MCP servers in
+  any condition), records tokens, turns and tool calls from `stream-json`, the final message, the final diff, other
+  Python repositories whose suites break, and category D answer F1; `--dry-run` and `--model`; `ARENA_ROOT` for Zeta.
+  `arena/analyze.py` computes H1–H8 with the bootstrap over tasks and a Wilcoxon signed-rank test (numpy only) into
+  `arena/report.md`. `omni bench --root` runs the bench on a Zeta directory laid out like this repository;
+  `scripts/holdout_report.py` applies the X1 rule. Assumptions to confirm in the pilot: the `claude` flags
+  `--strict-mcp-config` and `--output-format stream-json --verbose`, and the stream event format.
+- Not built: blind judging of category D explanations and code quality (PLAN 7.3); H1–H8 do not depend on it.
+
 ### 2026-12-01 — Ready for the scale perf run: per-phase memory sampler, stable cache digest
 
 - The scale build now records peak memory per indexing phase: the indexer writes phase markers (`extract`,
