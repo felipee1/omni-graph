@@ -11,6 +11,7 @@ class BriefInput(BaseModel):
     workspace_path: str
     intent: Intent | None = None
     token_budget: int = Field(default=2500, ge=200, le=20000)
+    session_id: str = Field(default="local", description="set by the MCP connection")
 
 
 class SearchInput(BaseModel):
@@ -75,6 +76,7 @@ class ProposeInput(BaseModel):
     draft: ClaimDraft | str
     workspace_path: str
     trigger_context: str = ""
+    session_id: str = Field(default="local", description="set by the MCP connection")
 
 
 class Operation(BaseModel):
@@ -82,12 +84,14 @@ class Operation(BaseModel):
     target: str | None = None
     sources: list[str] = Field(default_factory=list)
     draft: ClaimDraft | None = None
+    confirmed: bool = False
 
 
 class CommitInput(BaseModel):
     ops: list[Operation]
     workspace_path: str
     proposal_id: str
+    session_id: str = Field(default="local", description="set by the MCP connection")
 
 
 class VerdictItem(BaseModel):
@@ -101,6 +105,7 @@ class FeedbackInput(BaseModel):
     workspace_path: str
     verdicts: list[VerdictItem] = Field(default_factory=list)
     outcome: dict[str, Any] | None = None
+    session_id: str = Field(default="local", description="set by the MCP connection")
 
 
 class ReviewInput(BaseModel):

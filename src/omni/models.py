@@ -21,6 +21,7 @@ class ModelSpec:
     onnx_sha256: str
     tokenizer_sha256: str
     pooling: str = "cls"
+    labels: tuple[str, ...] = ()
     query_prefix: str = ""
     passage_prefix: str = ""
 
@@ -30,6 +31,7 @@ class Profile:
     name: str
     embedder: ModelSpec
     reranker: ModelSpec
+    nli: ModelSpec
 
 
 BGE_SMALL = ModelSpec(
@@ -54,9 +56,19 @@ MMARCO_RERANK = ModelSpec(
     "onnx/model_quint8_avx2.onnx", "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b",
     "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
 )
+NLI_SMALL = ModelSpec(
+    "nli-deberta-v3-small", "cross-encoder/nli-deberta-v3-small", "fa2804872c3b4bd748f38c0185cc85775361e735",
+    "onnx/model_quint8_avx2.onnx", "03c2221313dc0c3eac9cec1f746d1319d33f2c2901fcce1c0f08f4daac9b6dae",
+    "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964", labels=("contradiction", "entailment", "neutral"),
+)
+NLI_MULTILINGUAL = ModelSpec(
+    "mdeberta-v3-base-xnli", "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7", "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
+    "onnx/model_quantized.onnx", "18307c3bcb5d896a624c077af061b259d341829f3d13c8b3d49a044e28d4fe6a",
+    "e23095eb61ba944c7be3a5d3e8ec19e37ce7ced0daa03550bde03e83c21b3f8a", labels=("entailment", "neutral", "contradiction"),
+)
 PROFILES = {
-    "en": Profile("en", BGE_SMALL, MINILM_RERANK),
-    "multilingual": Profile("multilingual", E5_SMALL, MMARCO_RERANK),
+    "en": Profile("en", BGE_SMALL, MINILM_RERANK, NLI_SMALL),
+    "multilingual": Profile("multilingual", E5_SMALL, MMARCO_RERANK, NLI_MULTILINGUAL),
 }
 MAX_TOKENS = 512
 
@@ -152,6 +164,22 @@ class Reranker(OnnxModel):
 @cache
 def embedder(profile: str, models_dir: Path) -> Embedder:
     return Embedder(PROFILES[profile].embedder, models_dir)
+
+
+class Nli(OnnxModel):
+    def probabilities(self, pairs: list[tuple[str, str]]) -> NDArray[np.float32]:
+        if not pairs:
+            return np.zeros((0, 3), dtype=np.float32)
+        logits = np.vstack([self.run([self.tokenizer.encode(*pair)])[0] for pair in pairs])
+        shifted = np.exp(logits - logits.max(axis=1, keepdims=True))
+        probabilities = shifted / shifted.sum(axis=1, keepdims=True)
+        order = [self.spec.labels.index(name) for name in ("entailment", "neutral", "contradiction")]
+        return np.asarray(probabilities[:, order], dtype=np.float32)
+
+
+@cache
+def nli(profile: str, models_dir: Path) -> Nli:
+    return Nli(PROFILES[profile].nli, models_dir)
 
 
 @cache

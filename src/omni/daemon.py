@@ -19,7 +19,8 @@ def state_path(home: Path) -> Path:
 
 def answer(service: Service, request: dict[str, Any]) -> dict[str, Any]:
     try:
-        return {"result": dispatch(service, str(request["tool"]), dict(request.get("arguments", {})))}
+        arguments = dict(request.get("arguments", {})) | {"session_id": str(request.get("session", "local"))}
+        return {"result": dispatch(service, str(request["tool"]), arguments)}
     except ToolError as error:
         return {"error": error.code, "message": error.message, "candidates": error.candidates}
     except ValidationError as error:

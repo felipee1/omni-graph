@@ -11,12 +11,17 @@ from omni.extract.common import sha
 from omni.schemas import (
     DESCRIPTIONS,
     BriefInput,
+    CommitInput,
+    FeedbackInput,
     GetInput,
     ImpactInput,
+    ProposeInput,
     ReadSymbolInput,
+    ReviewInput,
     SearchInput,
     TraceInput,
 )
+from omni.trust import lower_bound, node_trust
 
 
 def like(text: str) -> str:
@@ -66,13 +71,23 @@ def edges_of(db: sqlite3.Connection, node_id: str) -> dict[str, list[dict[str, A
     return found
 
 
+def trust_of_node(service: Service, db: sqlite3.Connection, node: sqlite3.Row) -> dict[str, Any]:
+    if node["kind"] == "claim" and node["subtype"] != "rule":
+        a, b, verified = node_trust(db, node["id"], service.clock.now())
+    else:
+        a, b, verified = node["trust_a"], node["trust_b"], node["kind"] == "claim"
+    return {"lower_bound": round(lower_bound(a, b), 4), "mean": round(a / (a + b), 4), "alpha": round(a, 4), "beta": round(b, 4),
+            "verified": verified}
+
+
 def omni_get(service: Service, args: GetInput) -> dict[str, Any]:
     db = service.db(service.env_for(args.workspace_path))
     node = resolve_node(db, args.id)
     rev = revision(db, node)
     result = {"id": node["id"], "key": node["canonical_key"], "kind": node["kind"], "subtype": node["subtype"], "title": node["title"],
               "state": node["state"], "location": location(db, node), "body": rev["body"], "fields": json.loads(rev["fields"]),
-              "revision": {"id": rev["id"], "version": rev["version"]}, "edges": edges_of(db, node["id"])}
+              "revision": {"id": rev["id"], "version": rev["version"]}, "edges": edges_of(db, node["id"]),
+              "trust": trust_of_node(service, db, node)}
     if node["kind"] == "skill":
         rows = db.execute("SELECT n.title, r.body FROM nodes n JOIN node_revisions r ON r.id = n.current_rev WHERE n.canonical_key LIKE ?"
                           " AND n.state = 'active' ORDER BY r.span", (node["canonical_key"] + "#%",)).fetchall()
@@ -119,9 +134,14 @@ TOOLS |= {name: (model, not_built) for name, (_, model) in DESCRIPTIONS.items() 
 
 
 def dispatch(service: Service, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    from omni.commit import omni_commit_knowledge
+    from omni.feedback import omni_feedback, omni_review_queue
     from omni.impact import omni_impact, omni_trace
+    from omni.knowledge import omni_propose_knowledge
 
-    tools = TOOLS | {"omni_impact": (ImpactInput, omni_impact), "omni_trace": (TraceInput, omni_trace)}
+    tools = TOOLS | {"omni_impact": (ImpactInput, omni_impact), "omni_trace": (TraceInput, omni_trace),
+                     "omni_propose_knowledge": (ProposeInput, omni_propose_knowledge), "omni_commit_knowledge": (CommitInput, omni_commit_knowledge),
+                     "omni_feedback": (FeedbackInput, omni_feedback), "omni_review_queue": (ReviewInput, omni_review_queue)}
     if name not in tools:
         raise ToolError("not_found", f"unknown tool {name}")
     model, handler = tools[name]

@@ -2,13 +2,14 @@ import json
 import math
 import re
 import sqlite3
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from omni.graph import Arc, expand
 from omni.models import Embedder, Reranker
-from omni.trust import trust_factor
+from omni.trust import freshness, node_trust, trust_factor
 from omni.vectors import VectorIndex
 
 CALIBRATION = Path(__file__).parent / "calibration.json"
@@ -80,7 +81,7 @@ def intent_of(query: str, given: str | None) -> str:
 
 def live_filter(alias: str = "n", fields: bool = False) -> str:
     reachable = "{a}.searchable = 1 OR {a}.subtype = 'field'" if fields else "{a}.searchable = 1 AND {a}.subtype != 'field'"
-    return f"{alias}.state IN ('active', 'stale') AND ({reachable.format(a=alias)})"
+    return f"{alias}.state IN ('active', 'stale', 'proposed') AND ({reachable.format(a=alias)})"
 
 
 def lexical(db: sqlite3.Connection, query: str) -> list[tuple[int, str]]:
@@ -138,7 +139,7 @@ def describe(db: sqlite3.Connection, candidates: list[Candidate]) -> None:
         return
     marks = ",".join("?" * len(candidates))
     rows = db.execute(
-        "SELECT n.id, n.canonical_key, n.kind, n.subtype, n.title, n.state, n.trust_a, n.trust_b, n.unit_id, n.project_id,"
+        "SELECT n.id, n.canonical_key, n.kind, n.subtype, n.title, n.state, n.trust_a, n.trust_b, n.unit_id, n.project_id, n.created_at,"
         f" r.fields, r.body FROM nodes n JOIN node_revisions r ON r.id = n.current_rev WHERE n.id IN ({marks})",
         [c.node_id for c in candidates]).fetchall()
     by_id = {r["id"]: dict(r) for r in rows}
@@ -161,9 +162,17 @@ def rerank(reranker: Reranker | None, query: str, candidates: list[Candidate], p
         candidate.p = sigmoid(params["a"] * float(logit) + params["b"])
 
 
-def apply_trust(candidates: list[Candidate], enabled: bool) -> None:
+def trust_of(db: sqlite3.Connection, candidate: Candidate, now: int) -> float:
+    row = candidate.row
+    if row.get("kind") == "claim" and row.get("subtype") != "rule":
+        a, b, verified = node_trust(db, candidate.node_id, now)
+        return trust_factor(a, b, row["state"]) * freshness(int(row.get("created_at") or now), now, verified)
+    return trust_factor(row["trust_a"], row["trust_b"], row["state"])
+
+
+def apply_trust(db: sqlite3.Connection, candidates: list[Candidate], enabled: bool, now: int) -> None:
     for candidate in candidates:
-        candidate.trust = trust_factor(candidate.row["trust_a"], candidate.row["trust_b"], candidate.row["state"]) if enabled else 1.0
+        candidate.trust = trust_of(db, candidate, now) if enabled else 1.0
         candidate.score = candidate.p * candidate.trust
 
 
@@ -175,15 +184,16 @@ def recall(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query
 
 
 def ranked(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, reranker: Reranker | None, query: str,
-           options: Options, intent: str | None = None) -> tuple[list[Candidate], int]:
+           options: Options, intent: str | None = None, now: int | None = None) -> tuple[list[Candidate], int]:
     params = calibration(reranker.spec.name if reranker is not None else "none")
     candidates = recall(db, index, embedder, query, options)[:RERANK_LIMIT]
     describe(db, candidates)
     rerank(reranker if options.reranker else None, query, candidates, params)
-    apply_trust(candidates, options.trust_factor)
+    moment = now if now is not None else int(time.time() * 1000)
+    apply_trust(db, candidates, options.trust_factor, moment)
     kept = sorted((c for c in candidates if c.p >= params["tau_rel"]), key=lambda c: -c.score)
     if options.graph and kept:
-        kept += expanded(db, kept, intent_of(query, intent), options.trust_factor)
+        kept += expanded(db, kept, intent_of(query, intent), options.trust_factor, moment)
     return sorted(kept, key=lambda c: -c.score), len(candidates) - len([c for c in kept if c.reason == "seed"])
 
 
@@ -202,7 +212,7 @@ def render_path(path: list[tuple[str, Arc]], names: dict[str, str]) -> str:
     return " ".join(parts)
 
 
-def expanded(db: sqlite3.Connection, seeds: list[Candidate], intent: str, use_trust: bool) -> list[Candidate]:
+def expanded(db: sqlite3.Connection, seeds: list[Candidate], intent: str, use_trust: bool, now: int) -> list[Candidate]:
     found, support = expand(db, {c.node_id: c.score for c in seeds[:SEED_LIMIT]}, intent)
     for seed in seeds[:SEED_LIMIT]:
         seed.score = max(seed.score, support.get(seed.node_id, 0.0) * seed.trust)
@@ -216,7 +226,7 @@ def expanded(db: sqlite3.Connection, seeds: list[Candidate], intent: str, use_tr
     names = titles(db, {n for _, _, path in found for n, _ in path} | {a.target for _, _, path in found for _, a in path})
     paths = {node: path for node, _, path in found}
     for candidate in extra:
-        candidate.trust = trust_factor(candidate.row["trust_a"], candidate.row["trust_b"], candidate.row["state"]) if use_trust else 1.0
+        candidate.trust = trust_of(db, candidate, now) if use_trust else 1.0
         candidate.score = candidate.p * candidate.trust
         candidate.reason = render_path(paths.get(candidate.node_id, []), names) or "graph"
     return extra

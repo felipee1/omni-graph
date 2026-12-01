@@ -50,3 +50,21 @@ def test_UC20_second_sync_writes_nothing(acme_copy: Env) -> None:
     report = acme_copy.cli("sync", "--env", "acme")
     assert report["envs"]["acme"]["changed"] == 0
     assert acme_copy.checkpoint_hash() == first
+
+
+def test_UC18_reformatting_the_anchor_keeps_the_claim_active(acme_copy: Env) -> None:
+    key = KEYS["UC18"]
+    claim = acme_copy.learn(key["claim"], key["anchor"])
+    acme_copy.edit(key["path"], key["old"], key["new"])
+    acme_copy.cli("sync", "--env", "acme")
+    assert acme_copy.tool("omni_get", id=claim)["state"] in {"proposed", "active"}
+
+
+def test_UC19_logic_change_marks_anchored_claim_stale(acme_copy: Env) -> None:
+    key = KEYS["UC19"]
+    claim = acme_copy.learn(key["claim"], key["anchor"])
+    acme_copy.edit(key["path"], key["old"], key["new"])
+    acme_copy.cli("sync", "--env", "acme")
+    assert acme_copy.tool("omni_get", id=claim)["state"] == "stale"
+    queue = acme_copy.tool("omni_review_queue", kind="stale")["items"]
+    assert any(item["claim"] == claim and item["reason"] for item in queue)

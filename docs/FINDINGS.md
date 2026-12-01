@@ -80,7 +80,36 @@ Newest entries first.
    slices now (they then FAIL, see items 6 and 9). Growing these slices to 50 test queries needs new labels.
    **Blocks:** Q7, Q8.trust, Q8.lexical (reported, not gated).
 
+11. **Deduplication with the small NLI model (K2, UC22, UC24).** `nli-deberta-v3-small` (INT8) misses paraphrases
+   and negations: "ignores unknown fields" vs "rejects events with unknown fields" scores 0.98 mutual entailment; the
+   UC22 paraphrase of P5 scores 0.71 contradiction. The equivalence cut fitted on the training split to reach
+   precision ≥ 0.95 is 0.983, and at that cut no test paraphrase passes (K2 precision 0, recall 0 on 15 test pairs).
+   The base-size multilingual NLI was more conservative still (recall 0.14). A deterministic guard (differing numbers,
+   disjoint identifier names) blocks number and identifier swaps. Note: dynamic INT8 quantisation made scores depend
+   on batch composition; pairs are now scored one at a time.
+   Options: a stronger English NLI model (`cross-encoder/nli-deberta-v3-base`, ~2× latency), more labelled paraphrase
+   pairs (50 seed pairs, 15 in test), or combining NLI with the agent's own adjudication for the uncertain band.
+   **Blocks:** K2.precision, K2.recall, R1 (UC22, UC24).
+
 ## Log
+
+### 2026-12-01 — M5 built (knowledge and trust), measured
+
+- Built: structured claims (statement, when/do/avoid/why, subtype, anchors), `omni_propose_knowledge` (blocking by dense
+  neighbours and shared anchors, bidirectional NLI on the 5 closest, proposals persisted for 30 minutes with candidate
+  revisions for `stale_proposal`), `omni_commit_knowledge` (CREATE, ENHANCE, NOOP, SUPERSEDE, MERGE, REJECT as one
+  batch; a contradiction requires an explicit choice), Beta trust from evidence events with decay by source (rule files
+  none, anchored 365 d, unanchored facts 180 d, gotchas 90 d), verified badge rules (RFC 12.6), `omni_feedback`
+  through the writer queue, `omni_review_queue` (stale, conflicts, links, jobs), staleness through anchors (AST hash
+  drift or removal marks claims stale and queues re-verification), `specifies` edges from OpenAPI operations,
+  claims anchored to the code behind brief items are attached to the brief, NLI models pinned per profile.
+- The bench learns the seed claims (P5, L2–L5, including L5's `incorrect` feedback) through the write path before
+  measuring, so keys that point at learned knowledge are now reachable.
+- `omni goals --milestone M5` (bench `bench/results/raw/goals-m5.json`): passed 17, failed 10, pending 7, blocked 5
+  before the INV01 fix below. Q1 0.727 (beats N2 by +0.173, lower bound +0.075, need > 0.10), Q2 0.851, Q3 0.853,
+  Q6 0.674 / 0.521, Q7 pass (+0.088, lower bound +0.021), Q8.reranker lower bound +0.008 (need > 0.02),
+  K1 logic 1.00 / reformat 0.00 (pass), K2 0 / 0 (item 11). R1 fails on UC06, UC22, UC24. INV01 regression
+  (contract rows lacked the new `rev_ast` column) fixed; all 16 invariants pass.
 
 ### 2026-12-01 — Items 7 and 8 done as decided
 

@@ -224,6 +224,18 @@ def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[E
     return drafts, edges, candidates
 
 
+def spec_edges(db: sqlite3.Connection, keys: set[str]) -> dict[str, list[EdgeDraft]]:
+    edges: dict[str, list[EdgeDraft]] = {}
+    rows = db.execute("SELECT id, refs FROM extraction_units WHERE state = 'active' AND role = 'config' AND refs LIKE '%operations%'")
+    for unit, refs in rows:
+        for operation in json.loads(refs).get("operations", []):
+            key = f"http:{operation['method']}:{operation['route']}"
+            if key in keys:
+                edges.setdefault(unit, []).append(EdgeDraft(src=operation["section"], dst=key, predicate="specifies", method="contracts:spec",
+                                                            producer="contracts", p=0.95))
+    return edges
+
+
 def gc_contracts(db: sqlite3.Connection, keep: set[str], now: int) -> None:
     for node_id, key in db.execute("SELECT id, canonical_key FROM nodes WHERE kind = 'contract' AND state = 'active'").fetchall():
         if key not in keep:

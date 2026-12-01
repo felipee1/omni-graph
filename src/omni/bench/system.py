@@ -23,12 +23,18 @@ def build(root: Path, base: Path, profile: str, models: Path) -> Service:
     (base / "home" / "config.toml").write_text(f'profile = "{profile}"\nmodels_dir = "{models.as_posix()}"\n', encoding="utf-8")
     service = Service(base / "home")
     service.add([base / "repos" / name for name in repos(root)], "acme")
+    from omni.bench.knowledge_suites import learn_seeds
+
+    LEARNED.update(learn_seeds(service, str(base / "repos" / repos(root)[0]), root / "bench" / "sets" / "learned-acme.json"))
     return service
+
+
+LEARNED: dict[str, str] = {}
 
 
 def to_item(found: dict[str, Any]) -> Item:
     lines = found.get("lines")
-    return Item(id=found.get("key"), path=found.get("path"), lines=tuple(lines) if lines else None)
+    return Item(id=LEARNED.get(str(found.get("id")), found.get("key")), path=found.get("path"), lines=tuple(lines) if lines else None)
 
 
 def searcher(service: Service, base: Path, options: Options) -> Callable[[dict[str, Any]], list[Item]]:

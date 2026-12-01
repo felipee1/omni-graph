@@ -16,7 +16,8 @@ IMPACT_LIMIT = 6
 
 def search(service: Service, env: str, query: str, intent: str | None = None) -> tuple[list[Candidate], int]:
     reranker = service.reranker if service.options.reranker else None
-    return ranked(service.db(env), service.vector_index(env), service.embedder, reranker, query, service.options, intent)
+    return ranked(service.db(env), service.vector_index(env), service.embedder, reranker, query, service.options, intent,
+                  service.clock.now())
 
 
 def item(candidate: Candidate) -> dict[str, Any]:
@@ -84,6 +85,26 @@ def impact_map(db: sqlite3.Connection, found: list[Candidate], project: str | No
     return extra[:IMPACT_LIMIT]
 
 
+def anchored_knowledge(db: sqlite3.Connection, found: list[Candidate]) -> list[Candidate]:
+    focus = {c.node_id for c in found}
+    marks = ",".join("?" * len(focus))
+    if not focus:
+        return []
+    for _ in range(2):
+        rows = db.execute(f"SELECT src, dst FROM edges WHERE state = 'active' AND predicate IN ('exposes', 'specifies', 'produces', 'consumes')"
+                          f" AND (src IN ({marks}) OR dst IN ({marks}))", [*focus, *focus]).fetchall()
+        focus |= {r[0] for r in rows} | {r[1] for r in rows}
+        marks = ",".join("?" * len(focus))
+    claims = db.execute(f"SELECT DISTINCT e.src, MIN(c.rid), d.title FROM edges e JOIN nodes n ON n.id = e.src JOIN nodes d ON d.id = e.dst"
+                        f" JOIN chunks c ON c.revision_id = n.current_rev WHERE e.predicate = 'about' AND e.state = 'active'"
+                        f" AND e.dst IN ({marks}) AND n.state IN ('proposed', 'active', 'stale') GROUP BY e.src", list(focus)).fetchall()
+    present = {c.node_id for c in found}
+    best = max((c.score for c in found), default=0.0)
+    extra = [Candidate(r[0], int(r[1]), p=best, score=best * 0.5, reason=f"about {r[2]}") for r in claims if r[0] not in present]
+    describe(db, extra)
+    return extra
+
+
 def brief_ratio(service: Service) -> float:
     if service.brief_ratio is not None:
         return service.brief_ratio
@@ -108,6 +129,7 @@ def omni_brief(service: Service, args: BriefInput, session: str = "local") -> di
     extra = rule_candidates(db, rules, {c.node_id for c in found})
     found = concise(found, brief_ratio(service), rules)
     found += impact_map(db, found, workspace_project(service, args.workspace_path), intent)
+    found += anchored_knowledge(db, found)
     index = service.vector_index(env)
     vectors = {int(r): index.matrix[i] for i, r in enumerate(index.rids)} if len(index.rids) else {}
     ordered = extra + [c for c in found if c.node_id in rules] + mmr([c for c in found if c.node_id not in rules], vectors)
@@ -116,7 +138,7 @@ def omni_brief(service: Service, args: BriefInput, session: str = "local") -> di
               f" | pending review: {pending_reviews(db)} (run /omni-review)")
     routes = known_routes(db)
     text, kept = pack(ordered, args.token_budget, service.embedder.count_tokens, routes, footer)
-    log_retrieval(service, env, retrieval_id, args, intent, kept, session)
+    log_retrieval(service, env, retrieval_id, args, intent, kept, args.session_id)
     items = [item(c) | {"stale_routes": stale_routes(c, routes)} for c in kept]
     return {"retrieval_id": retrieval_id, "brief": text, "items": items, "tokens": service.embedder.count_tokens(text),
             "filtered": {"below_relevance": filtered}, "index": {"epoch": index.epoch, "builds": index.builds},

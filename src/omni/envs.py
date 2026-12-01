@@ -11,7 +11,7 @@ import numpy as np
 
 from omni.clock import Clock, ulid
 from omni.logs import Writer
-from omni.models import PROFILES, Embedder, Reranker, embedder, reranker
+from omni.models import PROFILES, Embedder, Nli, Reranker, embedder, nli, reranker
 from omni.reconcile import Indexer, Report, Source
 from omni.records import NodeDraft
 from omni.retrieve import Options
@@ -63,6 +63,10 @@ class Service:
     @cached_property
     def reranker(self) -> Reranker:
         return reranker(self.profile, self.models_dir)
+
+    @cached_property
+    def nli(self) -> Nli:
+        return nli(self.profile, self.models_dir)
 
     @cached_property
     def writer(self) -> Writer:

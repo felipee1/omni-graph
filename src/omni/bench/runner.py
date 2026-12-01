@@ -13,6 +13,7 @@ import numpy as np
 
 from omni.bench.baselines import FileIndex, NaiveRag, corpus, grep
 from omni.bench.calibrate import calibrate, fit_brief_ratio, write_calibration
+from omni.bench.knowledge_suites import dedup_suite, fit_entailment, staleness_suite
 from omni.bench.linking import contracts_suite, fit_doclinks, fit_fs, impact_suite, linking_suite
 from omni.bench.metrics import Item, brief_metrics, query_metrics
 from omni.bench.system import briefer, build, components, repos
@@ -87,7 +88,8 @@ def fit_profile(root: Path, profile: str, queries: list[dict[str, Any]], results
         try:
             db = service.db("acme")
             if links:
-                results["fits"] = {"contracts": fit_fs(db, load_jsonl(root / "bench" / "sets" / "contracts.jsonl")),
+                results.setdefault("fits", {})["entail"] = fit_entailment(service, load_jsonl(root / "bench" / "sets" / "paraphrase.jsonl"))
+                results["fits"] |= {"contracts": fit_fs(db, load_jsonl(root / "bench" / "sets" / "contracts.jsonl")),
                                    "doclinks": fit_doclinks(service, db, load_jsonl(root / "bench" / "sets" / "linking.jsonl"))}
             params = calibrate(service, "acme", queries)
             write_calibration(service.reranker.spec.name, params)
@@ -123,6 +125,14 @@ def link_suites(root: Path, service: Any, workspace: str, suites: set[str], resu
         results["suites"]["impact"] = impact_suite(service, workspace, keys)
 
 
+def knowledge_suites(root: Path, service: Any, base: Path, suites: set[str], results: dict[str, Any]) -> None:
+    if "dedup" in suites:
+        results["suites"]["dedup"] = dedup_suite(service, load_jsonl(root / "bench" / "sets" / "paraphrase.jsonl"))
+    if "staleness" in suites:
+        rows = load_jsonl(root / "bench" / "sets" / "staleness.jsonl")
+        results["suites"]["staleness"] = staleness_suite(service, base, rows, str(base / "repos" / repos(root)[0]))
+
+
 def v2_suites(root: Path, suites: set[str], profile: str, fit: bool, queries: list[dict[str, Any]], results: dict[str, Any]) -> None:
     if fit:
         fit_all(root, profile, queries, results)
@@ -141,6 +151,7 @@ def v2_suites(root: Path, suites: set[str], profile: str, fit: bool, queries: li
                 brief = routed(briefer(service, Path(temp)), {lang: briefer(s, Path(other)) for lang, s in languages.items()})
                 results["suites"]["brief"] = brief_suite(queries, brief)
             link_suites(root, service, str(Path(temp) / "repos" / repos(root)[0]), suites, results)
+            knowledge_suites(root, service, Path(temp), suites, results)
         finally:
             service.close()
             for other_service in languages.values():
@@ -157,7 +168,7 @@ def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit:
     results["suites"] = {}
     results["blocked_suites"] = blocked or {}
     suites = suites - set(results["blocked_suites"])
-    if suites & {"retrieval", "brief", "linking", "contracts", "impact"} or fit:
+    if suites & {"retrieval", "brief", "linking", "contracts", "impact", "dedup", "staleness"} or fit:
         v2_suites(root, suites, profile, fit, queries, results)
     setup = 0.0
     if "perf" in results["blocked_suites"]:

@@ -11,7 +11,7 @@ import numpy as np
 from omni.clock import ulid
 from omni.extract.common import Counter
 from omni.extract.dispatch import EXTRACTOR_VERSION, extract_unit, role
-from omni.link.contracts import contract_key, gc_contracts
+from omni.link.contracts import contract_key, gc_contracts, spec_edges
 from omni.link.contracts import plan as plan_contracts
 from omni.link.docs import Scorer, plan_links
 from omni.records import EdgeDraft, Extraction, NodeDraft
@@ -45,6 +45,17 @@ class Report:
     deleted: int = 0
     renamed: int = 0
     projects: set[str] = field(default_factory=set)
+
+
+def stale_dependents(db: sqlite3.Connection, node_id: str, reason: str, now: int) -> None:
+    anchor = db.execute("SELECT canonical_key FROM nodes WHERE id = ?", (node_id,)).fetchone()
+    rows = db.execute("SELECT c.id, c.title FROM edges e JOIN nodes c ON c.id = e.src WHERE e.dst = ? AND e.predicate = 'about'"
+                      " AND e.state = 'active' AND c.state IN ('active', 'proposed')", (node_id,)).fetchall()
+    for claim, statement in rows:
+        db.execute("UPDATE nodes SET state = 'stale', updated_at = ? WHERE id = ?", (now, claim))
+        payload = {"claim": claim, "statement": statement, "anchor": anchor[0] if anchor else node_id, "reason": reason}
+        db.execute("INSERT INTO jobs (id, kind, payload, state, created_at) VALUES (?, 'reverify', ?, 'open', ?)",
+                   (ulid(now), json.dumps(payload), now))
 
 
 class Indexer:
@@ -139,7 +150,7 @@ class Indexer:
 
     def existing(self, unit_id: str | None) -> dict[str, sqlite3.Row]:
         rows = self.db.execute(
-            "SELECT n.*, r.content_hash AS rev_hash, r.span AS rev_span, r.body AS rev_body FROM nodes n"
+            "SELECT n.*, r.content_hash AS rev_hash, r.span AS rev_span, r.body AS rev_body, r.ast_hash AS rev_ast FROM nodes n"
             " LEFT JOIN node_revisions r ON r.id = n.current_rev WHERE n.unit_id = ? AND n.state != 'tombstoned'", (unit_id,))
         return {row["canonical_key"]: row for row in rows}
 
@@ -204,8 +215,12 @@ class Indexer:
                 node_id = insert_node(self.db, draft, owner[0], unit_id, parent, now)
             ids[draft.key] = node_id
             write_revision(self.db, node_id, draft, planned[draft.key], self.model_id, self.ensure_batch(), now)
+            previous = old.get(draft.key)
+            if previous is not None and previous["rev_ast"] and draft.ast_hash and previous["rev_ast"] != draft.ast_hash:
+                stale_dependents(self.db, node_id, "anchor logic changed", now)
         for key, row in old.items():
             if key not in {d.key for d in drafts}:
+                stale_dependents(self.db, row["id"], "anchor removed", now)
                 tombstone(self.db, row["id"], now)
                 self.key_projects.add(owner[1])
 
@@ -242,6 +257,7 @@ class Indexer:
         with transaction(self.db):
             self.ensure_batch()
             for (node_id,) in self.db.execute("SELECT id FROM nodes WHERE unit_id = ? AND state != 'tombstoned'", (row["id"],)).fetchall():
+                stale_dependents(self.db, node_id, "anchor removed", now)
                 tombstone(self.db, node_id, now)
             for (evidence_id,) in self.db.execute("SELECT id FROM edge_evidence WHERE unit_id = ?", (row["id"],)).fetchall():
                 remove_evidence(self.db, evidence_id, now)
@@ -300,10 +316,12 @@ class Indexer:
 
     def link_contracts(self) -> None:
         drafts, edges, candidates = plan_contracts(self.db)
-        rows = self.db.execute("SELECT n.*, r.content_hash AS rev_hash, r.span AS rev_span, r.body AS rev_body FROM nodes n LEFT JOIN"
+        rows = self.db.execute("SELECT n.*, r.content_hash AS rev_hash, r.span AS rev_span, r.body AS rev_body, r.ast_hash AS rev_ast FROM nodes n LEFT JOIN"
                                " node_revisions r ON r.id = n.current_rev WHERE n.kind = 'contract' AND n.state != 'tombstoned'").fetchall()
         old = {row["canonical_key"]: row for row in rows}
         planned = self.plan(list(drafts.values()), old)
+        for unit_id, extra in spec_edges(self.db, set(drafts)).items():
+            edges.setdefault(unit_id, []).extend(extra)
         units = {r[0] for r in self.db.execute("SELECT DISTINCT unit_id FROM edge_evidence WHERE producer = 'contracts'")} | set(edges)
         with transaction(self.db):
             self.write_nodes((None, "contracts"), None, list(drafts.values()), planned, {k: v for k, v in old.items() if k in drafts})

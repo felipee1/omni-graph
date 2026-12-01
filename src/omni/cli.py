@@ -78,14 +78,18 @@ def processes(command: str) -> int:
         from omni.daemon import serve
 
         return serve(home)
-    from omni.mcp import call_daemon, daemon_state, run_proxy
+    from omni.mcp import alive, call_daemon, daemon_state, run_proxy
 
     if command == "mcp":
         run_proxy(home)
         return 0
-    if (home / "daemon.json").exists():
-        daemon_state(home, start=False)
+    if (home / "daemon.json").exists() and alive(home / "daemon.json"):
+        pid = int(daemon_state(home, start=False)["pid"])
         print(json.dumps(call_daemon(home, "/shutdown", {})))
+        import psutil
+
+        if psutil.pid_exists(pid):
+            psutil.Process(pid).wait(timeout=30)
     return 0
 
 

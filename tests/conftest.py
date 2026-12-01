@@ -38,6 +38,21 @@ class Env:
     def call(self, name: str, workspace: str = "orders-api", **arguments: Any) -> dict[str, Any]:
         return dispatch(self.service, name, {"workspace_path": str(self.repo(workspace)), **arguments})
 
+    def learn(self, statement: str, about: str | None = None, session: str = "s-learn", confirmed: bool = False, **slots: str) -> str:
+        draft = {"statement": statement, "anchors": [about] if about else [], **slots}
+        proposal = self.call("omni_propose_knowledge", draft=draft, session_id=session)
+        result = self.call("omni_commit_knowledge", proposal_id=proposal["proposal_id"], session_id=session,
+                           ops=[{"op": "CREATE", "confirmed": confirmed, "sources": [c["id"] for c in proposal["candidates"]
+                                                                                     if c["classification"] == "contradiction"]}])
+        return str(result["results"][0]["id"])
+
+    def advance(self, days: int) -> None:
+        self.service.close()
+        config = self.home / "config.toml"
+        lines = [line for line in config.read_text(encoding="utf-8").splitlines() if not line.startswith("clock_offset_ms")]
+        config.write_text("\n".join([*lines, f"clock_offset_ms = {days * 86_400_000}"]) + "\n", encoding="utf-8")
+        self.service = Service(self.home)
+
     def cli(self, *args: str, check: bool = True) -> dict[str, Any]:
         environment = dict(os.environ, OMNI_HOME=str(self.home))
         done = subprocess.run([sys.executable, "-m", "omni.cli", *args], capture_output=True, text=True, env=environment, encoding="utf-8")

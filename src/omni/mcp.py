@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import mcp.types as types
+import psutil
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
@@ -17,12 +18,30 @@ from omni.schemas import tool_schemas
 SESSION = uuid.uuid4().hex
 
 
+def alive(path: Path) -> bool:
+    try:
+        pid = int(json.loads(path.read_text(encoding="utf-8"))["pid"])
+    except (OSError, ValueError, KeyError):
+        return False
+    return bool(psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE)
+
+
+def spawn_daemon() -> None:
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    command = [sys.executable, "-m", "omni.cli", "daemon"]
+    options: dict[str, Any] = {"start_new_session": sys.platform != "win32", "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    try:
+        subprocess.Popen(command, creationflags=flags | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0), **options)
+    except OSError:
+        subprocess.Popen(command, creationflags=flags, **options)
+
+
 def daemon_state(home: Path, start: bool = True) -> dict[str, Any]:
     path = home / "daemon.json"
+    if path.exists() and not alive(path):
+        path.unlink(missing_ok=True)
     if not path.exists() and start:
-        flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-        subprocess.Popen([sys.executable, "-m", "omni.cli", "daemon"], creationflags=flags, start_new_session=sys.platform != "win32",
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        spawn_daemon()
         deadline = time.time() + 60
         while not path.exists() and time.time() < deadline:
             time.sleep(0.1)
