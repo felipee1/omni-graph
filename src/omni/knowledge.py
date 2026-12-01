@@ -13,7 +13,7 @@ from omni.schemas import ClaimDraft, Operation, ProposeInput
 from omni.store import Chunk, add_evidence, insert_node, write_revision
 from omni.tools import resolve_node
 
-ENTAIL, CONTRADICT, NEAR = 0.80, 0.70, 0.55
+ENTAIL, CONTRADICT, NEAR, UNCERTAIN, RELATED = 0.80, 0.70, 0.55, 0.50, 0.70
 NLI_PAIRS, BLOCK = 5, 15
 PROPOSAL_MS = 30 * 60 * 1000
 PRIORS = {"agent": (0.60, 3.0), "user": (0.85, 6.0)}
@@ -52,7 +52,7 @@ def leaves(text: str) -> set[str]:
 
 def thresholds(service: Service) -> dict[str, float]:
     stored = json.loads(CALIBRATION.read_text(encoding="utf-8")) if CALIBRATION.exists() else {}
-    found: dict[str, float] = {"entail": ENTAIL, "contradict": CONTRADICT} | stored.get(f"nli:{service.nli.spec.name}", {})
+    found: dict[str, float] = {"entail": ENTAIL, "contradict": CONTRADICT, "related": RELATED} | stored.get(f"nli:{service.nli.spec.name}", {})
     return found
 
 
@@ -62,18 +62,20 @@ def write_thresholds(service: Service, values: dict[str, float]) -> None:
     CALIBRATION.write_text(json.dumps(stored, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
-def classify(probabilities: np.ndarray[Any, np.dtype[np.float32]], pair: tuple[int, int], texts: tuple[str, str], cuts: dict[str, float]) -> str:
-    forward, backward = pair
-    entail_ab, entail_ba = float(probabilities[forward][0]), float(probabilities[backward][0])
-    if max(float(probabilities[forward][2]), float(probabilities[backward][2])) >= cuts["contradict"] and compatible(*texts):
+def classify(forward: np.ndarray[Any, np.dtype[np.float32]], backward: np.ndarray[Any, np.dtype[np.float32]],
+             texts: tuple[str, str], cuts: dict[str, float], similarity: float) -> str:
+    entail_ab, entail_ba = float(forward[0]), float(backward[0])
+    if not compatible(*texts):
+        return "neutral"
+    if similarity >= cuts["related"] and max(float(forward[2]), float(backward[2])) >= cuts["contradict"]:
         return "contradiction"
-    if min(entail_ab, entail_ba) >= cuts["entail"] and compatible(*texts):
+    if min(entail_ab, entail_ba) >= cuts["entail"]:
         return "equivalent"
-    if entail_ab >= ENTAIL and compatible(*texts):
+    if entail_ab >= cuts["entail"]:
         return "draft_refines"
-    if entail_ba >= ENTAIL and compatible(*texts):
+    if entail_ba >= cuts["entail"]:
         return "existing_refines"
-    return "neutral"
+    return "uncertain" if max(entail_ab, entail_ba) >= UNCERTAIN else "neutral"
 
 
 def claim_row(db: sqlite3.Connection, node_id: str) -> sqlite3.Row | None:
@@ -115,6 +117,9 @@ def statement_of(db: sqlite3.Connection, node_id: str) -> str:
 
 def recommend(classes: dict[str, str]) -> list[dict[str, Any]]:
     labels = set(classes.values())
+    known = next((k for k, v in classes.items() if v in {"equivalent", "existing_refines"}), None)
+    if known:
+        return [{"op": "NOOP", "target": known}]
     if "contradiction" in labels:
         conflicts = [k for k, v in classes.items() if v == "contradiction"]
         return [{"op": "CONFLICT", "with": conflicts, "choices": ["SUPERSEDE", "CREATE (keep both, sources=[...])", "REJECT"]}]
@@ -122,6 +127,8 @@ def recommend(classes: dict[str, str]) -> list[dict[str, Any]]:
         target = next((k for k, v in classes.items() if v == label), None)
         if target:
             return [{"op": op, "target": target}]
+    if "uncertain" in labels:
+        return [{"op": "ADJUDICATE", "with": [k for k, v in classes.items() if v == "uncertain"], "choices": ["NOOP", "CREATE"]}]
     return [{"op": "CREATE"}]
 
 
@@ -136,7 +143,8 @@ def omni_propose_knowledge(service: Service, args: ProposeInput) -> dict[str, An
     probabilities = service.nli.probabilities(pairs)
     count = len(candidates)
     cuts = thresholds(service)
-    classes = {node_id: classify(probabilities, (i, count + i), (draft.statement, texts[node_id]), cuts) for i, (node_id, _) in enumerate(candidates)}
+    classes = {node_id: classify(probabilities[i], probabilities[count + i], (draft.statement, texts[node_id]), cuts, similarity)
+               for i, (node_id, similarity) in enumerate(candidates)}
     proposal = ulid(service.clock.now())
     revisions = {n: str(row["current_rev"]) for n in classes if (row := claim_row(db, n)) is not None}
     payload = {"draft": draft.model_dump(), "candidates": revisions, "classes": classes, "session": args.session_id}
@@ -145,7 +153,7 @@ def omni_propose_knowledge(service: Service, args: ProposeInput) -> dict[str, An
                                                  " (?, 'proposal', ?, 'open', ?, ?)", (proposal, json.dumps(payload), now + PROPOSAL_MS, now)))
     return {"proposal_id": proposal, "draft": draft.model_dump(), "anchors": anchors, "recommended": recommend(classes),
             "candidates": [{"id": n, "statement": texts[n], "classification": classes[n], "similarity": round(s, 3)} for n, s in candidates],
-            "classification": next((c for c in ("contradiction", "equivalent", "existing_refines", "draft_refines") if c in classes.values()), "neutral")}
+            "classification": next((c for c in ("contradiction", "equivalent", "existing_refines", "draft_refines", "uncertain") if c in classes.values()), "neutral")}
 
 
 def load_proposal(service: Service, env: str, proposal_id: str) -> dict[str, Any]:

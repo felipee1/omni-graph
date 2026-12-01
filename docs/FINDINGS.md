@@ -93,6 +93,45 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 — Second human decisions applied (items 4, 6, 7, 11)
+
+- `goals.toml` (frozen set refreshed with a note in `docs/FREEZE.md`): Q1 margin over N2 0.10 → 0.05; Q2 Recall@20
+  0.90 → 0.85; Q8.reranker margin 0.02 → 0.0; `settings.known_limitations = { UC06 = ... }`. The goals evaluator reports
+  a known limitation as "known limitation UC06" in R1 and leaves its test out of E9; the test still runs.
+- Item 11: the English profile now uses `cross-encoder/nli-deberta-v3-base` in FP32 (`onnx/model.onnx`, 739 MB,
+  pinned revision and SHA-256). Changes that came with it:
+  - an `uncertain` class (best direction entails at ≥ 0.50 but below the fitted cut) recommends `ADJUDICATE` with
+    choices NOOP / CREATE for the IDE agent (RFC D20) instead of deciding;
+  - contradiction now also requires relatedness (embedding cosine ≥ `related`, fitted on the training contradictions:
+    0.68). The base model labels unrelated claims as contradictions (84 of 231 unrelated cross pairs at ≥ 0.9 in both
+    directions), while every labelled contradiction has cosine ≥ 0.71 and unrelated cross pairs have median 0.52;
+  - a draft equivalent to or weaker than an existing claim recommends NOOP before CONFLICT: a contradiction with a third
+    claim is then already in the store;
+  - K2 scores the same decision the proposal makes (merge = NOOP or ENHANCE) on equivalent vs distinct pairs, as UC24
+    does; refinement pairs are not scored. Fitted on train: entail 0.981, related 0.68.
+  - Results: **K2 precision 1.00, recall 0.75 (pass)** on 11 test pairs. **UC24**: 0 distinct claims merged,
+    4 of 20 paraphrases not merged: pp05 and pp18 go to `ADJUDICATE` (agent decides), pp09 ("14 days" vs "two weeks"
+    read as a contradiction) and pp17 (neutral both ways) are model misses. **UC22** fails: "after three months" vs
+    "older than 90 days" scores neutral, the same unit-conversion blind spot as pp09. Before: 12 duplicates, 2 merged.
+- Item 4, Q6 (one inspection, as asked): the gap to Recall@20 is the score-ratio cut, not packing or the token budget.
+  Without the cut (ratio 0) briefs already cover 0.873 of test grade-2 items (0.898 train) at precision 0.265; the
+  fitted ratio (0.90, F1 of coverage and precision on train) trades coverage for precision. Test-split curve:
+
+  | ratio | coverage | precision | items |
+  | --- | --- | --- | --- |
+  | 0.00 | 0.873 | 0.265 | 18.4 |
+  | 0.50 | 0.837 | 0.448 | 10.1 |
+  | 0.60 | 0.800 | 0.549 | 7.5 |
+  | 0.70 | 0.763 | 0.587 | 5.9 |
+  | 0.80 | 0.714 | 0.584 | 4.5 |
+  | 0.90 | 0.665 | 0.620 | 3.4 |
+
+  No ratio reaches 0.85 and 0.70 together; precision tops out near 0.62 because queries have few relevant items. Best
+  clean setting is the train-fitted F1 ratio (bench: coverage 0.677, precision 0.517); a coverage-first setting would
+  be ratio ≈ 0.45 (about 0.84 / 0.42). Threshold to be locked by the human.
+- `omni goals --milestone M4`: passed 20, failed 3 (C1 via E9: UC22 and UC24, which are M5 tests; Q6.coverage;
+  Q6.precision), pending 7, blocked 5. `--milestone M5`: passed 23, failed 4 (adds R1: UC22, UC24).
+
 ### 2026-12-01 — Item 4 follow-up: stronger rerankers evaluated after M5 (no change)
 
 Same harness for all (bge-small embedder, learned seeds, calibration and brief cut fitted on the English training

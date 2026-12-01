@@ -7,11 +7,16 @@
   "tau_rel": 0.16438874675366336
  },
  "ms-marco-MiniLM-L-6-v2": {
-  "a": 0.17451543105661182,
-  "b": -1.0386940293502198,
+  "a": 0.17451543105633568,
+  "b": -1.038694029349582,
   "brief_ratio": 0.8,
   "pairs": 2375.0,
-  "tau_rel": 0.06216264126838842
+  "tau_rel": 0.06216264126858
+ },
+ "nli:nli-deberta-v3-base": {
+  "contradict": 0.7,
+  "entail": 0.981,
+  "related": 0.68
  },
  "nli:nli-deberta-v3-small": {
   "contradict": 0.7,

@@ -5,11 +5,13 @@ from typing import Any
 import numpy as np
 
 from omni.envs import Service
-from omni.knowledge import compatible, thresholds, write_thresholds
+from omni.knowledge import classify, thresholds, write_thresholds
 from omni.tools import dispatch
 
 SLOTS = ("statement", "subtype", "when", "do", "avoid", "why")
 TARGET_PRECISION = 0.95
+MERGES = {"equivalent", "draft_refines", "existing_refines"}
+SCORED = {"equivalent", "contradicts", "unrelated"}
 
 
 def learn(service: Service, workspace: str, draft: dict[str, Any], session: str) -> str:
@@ -33,31 +35,37 @@ def learn_seeds(service: Service, workspace: str, path: Path) -> dict[str, str]:
     return mapping
 
 
-def pair_scores(service: Service, rows: list[dict[str, Any]]) -> list[tuple[dict[str, Any], float, float]]:
-    forward = service.nli.probabilities([(r["a"], r["b"]) for r in rows])
-    backward = service.nli.probabilities([(r["b"], r["a"]) for r in rows])
-    return [(r, float(min(f[0], b[0])), float(max(f[2], b[2]))) for r, f, b in zip(rows, forward, backward, strict=True)]
+Scored = list[tuple[dict[str, Any], Any, Any, float]]
 
 
-def equivalence(scored: list[tuple[dict[str, Any], float, float]], cut: float) -> tuple[float, float]:
-    predicted = [(r["label"] == "equivalent") for r, entail, _ in scored if entail >= cut and compatible(r["a"], r["b"])]
-    gold = sum(1 for r, _, _ in scored if r["label"] == "equivalent")
-    hits = sum(predicted)
-    return (hits / len(predicted) if predicted else 1.0), (hits / gold if gold else 1.0)
+def pair_scores(service: Service, rows: list[dict[str, Any]]) -> Scored:
+    chosen = [r for r in rows if r["label"] in SCORED]
+    forward = service.nli.probabilities([(r["a"], r["b"]) for r in chosen])
+    backward = service.nli.probabilities([(r["b"], r["a"]) for r in chosen])
+    similarity = (service.embedder.embed([r["b"] for r in chosen], query=True) * service.embedder.embed([r["a"] for r in chosen])).sum(axis=1)
+    return list(zip(chosen, forward, backward, (float(s) for s in similarity), strict=True))
 
 
-def fit_entailment(service: Service, rows: list[dict[str, Any]]) -> float:
+def merges(scored: Scored, cuts: dict[str, float]) -> tuple[float, float]:
+    predicted = [r["label"] == "equivalent" for r, f, b, s in scored if classify(f, b, (r["b"], r["a"]), cuts, s) in MERGES]
+    gold = sum(1 for r, _, _, _ in scored if r["label"] == "equivalent")
+    return (sum(predicted) / len(predicted) if predicted else 1.0), (sum(predicted) / gold if gold else 1.0)
+
+
+def fit_entailment(service: Service, rows: list[dict[str, Any]]) -> dict[str, float]:
     scored = pair_scores(service, [r for r in rows if r["split"] == "train"])
-    cuts = sorted({round(e, 3) for _, e, _ in scored} | {thresholds(service)["entail"]})
-    feasible = [(equivalence(scored, cut)[1], -cut) for cut in cuts if equivalence(scored, cut)[0] >= TARGET_PRECISION]
-    chosen = -max(feasible)[1] if feasible else max(cuts)
-    write_thresholds(service, {"entail": chosen})
+    related = [s for r, _, _, s in scored if r["label"] == "contradicts"]
+    base = thresholds(service) | ({"related": round(min(related) - 0.01, 2)} if related else {})
+    options = sorted({round(float(max(f[0], b[0])), 3) for _, f, b, _ in scored} | {base["entail"]})
+    feasible = [(merges(scored, base | {"entail": c})[1], -c) for c in options if merges(scored, base | {"entail": c})[0] >= TARGET_PRECISION]
+    chosen = base | {"entail": -max(feasible)[1] if feasible else max(options)}
+    write_thresholds(service, chosen)
     return chosen
 
 
 def dedup_suite(service: Service, rows: list[dict[str, Any]]) -> dict[str, Any]:
     scored = pair_scores(service, [r for r in rows if r["split"] == "test"])
-    precision, recall = equivalence(scored, thresholds(service)["entail"])
+    precision, recall = merges(scored, thresholds(service))
     return {"metrics": {"precision": precision, "recall": recall, "pairs": len(scored)}}
 
 

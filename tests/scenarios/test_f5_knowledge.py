@@ -59,12 +59,12 @@ def test_UC24_paraphrases_merge_and_distinct_claims_stay_apart(acme_copy: Env) -
     duplicates, merged = [], []
     for index, row in enumerate(paraphrases + distinct):
         session = f"s-{index}"
-        acme_copy.learn(row["a"], session=session + "a")
+        partner = acme_copy.learn(row["a"], session=session + "a")
         proposal = acme_copy.call("omni_propose_knowledge", draft={"statement": row["b"]}, session_id=session + "b")
         op = proposal["recommended"][0]["op"]
         if row["label"] == "equivalent" and op not in {"NOOP", "ENHANCE"}:
-            duplicates.append(row["id"])
-        if row["label"] != "equivalent" and op in {"NOOP", "ENHANCE"}:
+            duplicates.append(f"{row['id']}:{op}")
+        if row["label"] != "equivalent" and op in {"NOOP", "ENHANCE"} and proposal["recommended"][0]["target"] == partner:
             merged.append(row["id"])
     print({"duplicates": duplicates, "merged": merged})
     assert not merged

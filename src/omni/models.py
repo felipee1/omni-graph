@@ -61,13 +61,18 @@ NLI_SMALL = ModelSpec(
     "onnx/model_quint8_avx2.onnx", "03c2221313dc0c3eac9cec1f746d1319d33f2c2901fcce1c0f08f4daac9b6dae",
     "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964", labels=("contradiction", "entailment", "neutral"),
 )
+NLI_BASE = ModelSpec(
+    "nli-deberta-v3-base", "cross-encoder/nli-deberta-v3-base", "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+    "onnx/model.onnx", "369ebf04fce8206c83b8fd62e9dc860144f10351a7f885ed3076beb17b7c6dda",
+    "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964", labels=("contradiction", "entailment", "neutral"),
+)
 NLI_MULTILINGUAL = ModelSpec(
     "mdeberta-v3-base-xnli", "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7", "b5113eb38ab63efdd7f280f8c144ea8b13f978ce",
     "onnx/model_quantized.onnx", "18307c3bcb5d896a624c077af061b259d341829f3d13c8b3d49a044e28d4fe6a",
     "e23095eb61ba944c7be3a5d3e8ec19e37ce7ced0daa03550bde03e83c21b3f8a", labels=("entailment", "neutral", "contradiction"),
 )
 PROFILES = {
-    "en": Profile("en", BGE_SMALL, MINILM_RERANK, NLI_SMALL),
+    "en": Profile("en", BGE_SMALL, MINILM_RERANK, NLI_BASE),
     "multilingual": Profile("multilingual", E5_SMALL, MMARCO_RERANK, NLI_MULTILINGUAL),
 }
 MAX_TOKENS = 512
