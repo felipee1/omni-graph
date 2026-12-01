@@ -139,9 +139,10 @@ def metric_value(run: Run, goal: dict[str, Any]) -> float | None:
     suite = run.results.get("suites", {}).get(goal["suite"])
     if suite is None:
         return None
-    if "metrics" in suite:
-        found = suite["metrics"].get(goal["metric"])
-        return None if found is None else float(found)
+    if goal["metric"] in suite.get("metrics", {}):
+        return float(suite["metrics"][goal["metric"]])
+    if "systems" not in suite:
+        return None
     values = query_values(run, goal, "v2")
     return float(np.mean(list(values.values()))) if values else None
 
@@ -150,6 +151,9 @@ def beats_check(run: Run, goal: dict[str, Any], beat: dict[str, Any]) -> tuple[b
     removable = beat.get("removable")
     if removable and removable not in run.results.get("components", []):
         return True, f"{removable} removed"
+    reason = run.results.get("unavailable", {}).get(beat["baseline"])
+    if reason:
+        return False, f"BLOCKED {beat['baseline']}: {reason}"
     ours = query_values(run, goal, "v2")
     theirs = query_values(run, goal, beat["baseline"])
     shared = sorted(set(ours) & set(theirs))
@@ -174,11 +178,16 @@ def evaluate_metric(run: Run, goal: dict[str, Any]) -> Outcome:
         else:
             ok = goal.get("min", -np.inf) <= value <= goal.get("max", np.inf)
             notes.append(f"{value:.3f}")
+    blocked = False
     for beat in goal.get("beats", []):
         beat_ok, note = beats_check(run, goal, beat)
-        ok = ok and beat_ok
+        if note.startswith("BLOCKED"):
+            blocked = True
+        else:
+            ok = ok and beat_ok
         notes.append(note)
-    return Outcome(goal=goal["id"], title=goal["title"], status="pass" if ok else "FAIL", value="; ".join(notes))
+    status = "FAIL" if not ok else "blocked" if blocked else "pass"
+    return Outcome(goal=goal["id"], title=goal["title"], status=status, value="; ".join(notes))
 
 
 def evaluate_baselines(run: Run, goal: dict[str, Any]) -> Outcome:
@@ -186,8 +195,11 @@ def evaluate_baselines(run: Run, goal: dict[str, Any]) -> Outcome:
     for suite in goal["suites"]:
         systems = run.results.get("suites", {}).get(suite, {}).get("systems", {})
         missing += [f"{suite}/{b}" for b in goal["baselines"] if not systems.get(b, {}).get("per_query")]
-    status = "pass" if not missing else "FAIL"
+    unavailable = run.results.get("unavailable", {})
+    blocked = [m for m in missing if m.split("/")[1] in unavailable]
+    status = "pass" if not missing else "blocked" if blocked == missing else "FAIL"
     value = "recorded: " + ", ".join(goal["baselines"]) if not missing else "missing " + ", ".join(missing)
+    value += "".join(f"; BLOCKED {b}: {r}" for b, r in unavailable.items())
     return Outcome(goal=goal["id"], title=goal["title"], status=status, value=value)
 
 
@@ -233,8 +245,9 @@ def bench_suites(goals: list[dict[str, Any]]) -> set[str]:
 def render(outcomes: list[Outcome], milestone: str) -> str:
     lines = [f"# omni goals --milestone {milestone}", "", "| Goal | Status | Value | Title |", "| --- | --- | --- | --- |"]
     lines += [f"| {o.goal} | {o.status} | {o.value} | {o.title} |" for o in outcomes]
-    counts = {s: sum(1 for o in outcomes if o.status == s) for s in ("pass", "FAIL", "pending")}
-    lines += ["", f"passed {counts['pass']}, failed {counts['FAIL']}, pending {counts['pending']}"]
+    counts = {s: sum(1 for o in outcomes if o.status == s) for s in ("pass", "FAIL", "pending", "blocked")}
+    summary = f"passed {counts['pass']}, failed {counts['FAIL']}, pending {counts['pending']}, blocked {counts['blocked']}"
+    lines += ["", summary]
     return "\n".join(lines)
 
 
@@ -247,6 +260,6 @@ def goals_main(root: Path, milestone: str, results_file: Path | None, skip_tests
     run_bench(run, bench_suites(goals), results_file)
     outcomes = [evaluate(run, goal) for goal in goals]
     report = render(outcomes, milestone)
-    (root / "goals-report.md").write_text(report + "\n", encoding="utf-8")
+    (root / "goals-report.md").write_text(report + "\n", encoding="utf-8", newline="\n")
     print(report)
     return 1 if any(o.status == "FAIL" for o in outcomes) else 0

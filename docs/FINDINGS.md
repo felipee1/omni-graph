@@ -14,7 +14,24 @@ Newest entries first.
 2. **docs/FREEZE.md vs E10.** E10 allows only RFC, PLAN, TOOLS and FINDINGS in `docs/`; PLAN 14.2 requires
    `docs/FREEZE.md`. Taken: section 14 wins for unattended runs; `size_report.py` allows FREEZE.md.
 
+3. **N3 (v0.8) cannot run on this machine.** v0.8 is installed in `.baselines/v08` but every command fails
+   with `ModuleNotFoundError: No module named 'fcntl'` (POSIX-only import); no WSL or Docker here.
+   Taken: `src/omni/bench/v08.py` drives v0.8 through its CLI (`ingest-external` per fixture file,
+   `search-knowledge` per query, cached) and reports N3 as unavailable on Windows; goals that compare
+   against N3 (Q1, M1.baselines) show `blocked`, not pass. Options: run the bench on Linux/macOS CI, or
+   install WSL. The driver's output parsing is unverified because v0.8 could not be run.
+
 ## Log
+
+### 2026-11-30 — M1 in progress (paused at usage limit)
+
+- Done and committed: Acme fixture (P1–P10), `bench/keys/` (retrieval 154 queries, impact, use cases),
+  `bench/sets/` (linking 58, contracts 43, paraphrase 50 + clusters, compaction 15, staleness 20, learned seeds).
+- Done, uncommitted at pause: `models.py` (en: bge-small + ms-marco-MiniLM; multilingual: e5-small +
+  mmarco-mMiniLMv2; pinned revisions and SHA-256), `bench/metrics.py`, `bench/baselines.py` (N0–N2),
+  `bench/runner.py`, `bench/v08.py`, `omni bench` CLI, `blocked` status in `omni goals`.
+- Next: run `omni bench` and record N0–N2, scale generator, arena tasks/harness/pre-registration,
+  self-freeze (`docs/FREEZE.md`, tag `m1-freeze`), then M2.
 
 ### 2026-11-30 22:50 — M0 foundations
 

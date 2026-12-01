@@ -6,7 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.0",
+    "onnxruntime>=1.32.0",
     "pydantic>=2.8",
+    "tokenizers>=0.23.3",
 ]
 
 [project.scripts]
