@@ -51,8 +51,57 @@ Newest entries first.
    expansion from the `kafka:acme.orders.created` seed, which is 1st). The mmarco reranker scores undocumented
    symbol cards low for Portuguese text. Options: natural-language text in cards (identifier words, caller names),
    a stronger multilingual reranker, or accept for M3 and revisit with option 3 of item 4.
+   This single failure also fails R1 (16/17 use cases) and E9 inside C1 (28/29 tests on win32).
+8. **Scale performance goals not measured (P1, P2.sync10, P2.sync0, P3).** The scale fixture index (201k symbols,
+   ~945k calls, 51k sections) takes 1–2 hours to build on this machine; the build was stopped by Claude Code
+   because the system was critically low on memory, and the run instructions say not to restart it unattended.
+   An earlier partial build (M2 code) reached 3,209 of 4,560 files before it was stopped for being stale.
+   `omni bench --blocked perf=<reason>` records the suite as blocked; Acme first index (P2.first) is still measured
+   (2.4 s, pass). Action: run `uv run omni bench --suites perf` on a machine with ≥16 GB free (or with
+   `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`), then `uv run omni goals --milestone M4 --results <file>`.
+9. **Q7 and Q8 measured on small test slices.** Q7 multi-hop (9 test queries): +0.013, lower bound −0.037.
+   Q8: reranker +0.034 (lower bound −0.019, needs > 0.02); trust +0.006 (lower bound 0.000); lexical +0.000.
+   PLAN 6.2 gates slices only at ≥ 50 queries but Q7/Q8 name slices explicitly; with 9 and 7 test queries the
+   bootstrap cannot show a positive lower bound. See item 6 for the removal question; nothing was removed.
 
 ## Log
+
+### 2026-12-01 — `omni goals --milestone M4` (bench file `bench/results/raw/goals-m4.json`)
+
+```
+| C1 | FAIL | E9: win32: 28/29 tests pass |
+| C1.platforms | pending | needs ci |
+| M1.baselines | blocked | BLOCKED N3: v0.8 imports fcntl and does not run on Windows |
+| M1.frozen | pass | frozen set: 102 files recorded, 0 findings |
+| M1.review | pending | needs human |
+| R1 | FAIL | 16/17 pass; failing UC06 |
+| R2 | pass | 12/12 pass |
+| P2.sync10 | blocked | scale index stopped under low memory |
+| P2.sync0 | blocked | scale index stopped under low memory |
+| P2.first | pass | 2.390 s |
+| Q1 | FAIL | 0.682; vs N2 diff +0.128, lower bound +0.032 (need > 0.1); N3 blocked |
+| Q2 | FAIL | 0.779 |
+| Q3 | pass | 0.814 |
+| Q4 | pass | 1.000 |
+| Q5 | pass | 1.000 |
+| Q6.coverage | FAIL | 0.677 |
+| Q6.precision | FAIL | 0.570 |
+| P4 | pass | 1364.7 tokens |
+| Q7 | FAIL | vs A1 diff +0.013, lower bound -0.037 |
+| Q8.reranker | FAIL | vs A2 diff +0.034, lower bound -0.019 (need > 0.02) |
+| Q8.trust | FAIL | vs A3 diff +0.006, lower bound +0.000 |
+| Q8.lexical | FAIL | vs A4 diff +0.000, lower bound +0.000 |
+| L1.precision | pass | 1.000 |
+| L1.recall | FAIL | 0.667 |
+| L1.ece | FAIL | 0.137 |
+| L2.precision / L2.recall / L2.decoys | pass | 1.000 / 1.000 / 0 |
+| L3.recall / L3.precision / L3.dynamic | pass | 1.000 / 1.000 / 1.000 |
+| P1.p50 / P1.p95 / P3 | blocked | scale index stopped under low memory |
+| M4.holdout | pending | needs human |
+passed 14, failed 12, pending 3, blocked 6
+```
+
+Scenario suite 180 s; benchmark 108 s (E8 within limits).
 
 ### 2026-12-01 — M2 to M4 built (engine), measurements and deviations
 
@@ -130,3 +179,18 @@ Newest entries first.
 | C1 | pass | all pass | Engineering rules E1-E10 pass |
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 ```
+
+## Morning review summary (2026-12-01)
+
+Milestones: M0 closed (`m0`). M1 closed except human gates (`m1-freeze`, `m1`; N3 blocked on Windows).
+M2 built: R2 12/12 and its use cases UC15–UC17, UC20 pass; P2.first passes; P2.sync10/sync0 blocked (item 8);
+tagged `m2` as "closed except blocked perf". M3 and M4 are built but NOT closed and NOT tagged: their quality
+gates fail on the test split (items 4–7, 9) and the scale perf goals are blocked (item 8).
+
+Pending for the human, in order:
+1. Review the frozen fixture, keys and labelled sets (`docs/FREEZE.md`, M1.review).
+2. Run the holdout (Zeta) for M4 (M4.holdout).
+3. Decide items 4–9 under "Needs human": quality thresholds vs. model and card choices, doc-link ECE,
+   simplicity-gate removals (nothing deleted), UC06 multilingual, scale perf rerun, small-slice gates.
+4. Run N3 (v0.8) on Linux or macOS; run CI (`.github/workflows/ci.yml`) for macOS and Linux (C1.platforms).
+5. Draft `arena/PREREGISTRATION.md` must be committed as final by a human before any C3 arena run (M8).

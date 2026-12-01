@@ -19,6 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--profile", default="en")
     bench.add_argument("--out", type=Path)
     bench.add_argument("--fit", action="store_true", help="refit calibration on the training split")
+    bench.add_argument("--blocked", action="append", default=[], help="SUITE=REASON for a suite that cannot run here")
     init = commands.add_parser("init", help="write config.toml and download models")
     init.add_argument("--profile", default="en")
     add = commands.add_parser("add", help="register projects and index them")
@@ -97,7 +98,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "bench":
         from omni.bench.runner import run_bench
 
-        print(run_bench(Path.cwd(), set(args.suites.split(",")), args.profile, args.out, args.fit))
+        blocked = dict(item.split("=", 1) for item in args.blocked)
+        print(run_bench(Path.cwd(), set(args.suites.split(",")), args.profile, args.out, args.fit, blocked))
         return 0
     if args.command == "tools":
         from omni.schemas import tool_schemas

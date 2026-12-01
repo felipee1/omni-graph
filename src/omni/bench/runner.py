@@ -121,7 +121,7 @@ def v2_suites(root: Path, suites: set[str], profile: str, fit: bool, queries: li
         finally:
             service.close()
 
-def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit: bool = False) -> Path:
+def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit: bool = False, blocked: dict[str, str] | None = None) -> Path:
     started = time.perf_counter()
     queries = load_jsonl(root / "bench" / "keys" / "retrieval.jsonl")
     results: dict[str, Any] = {"commit": commit(root), "date": datetime.now(UTC).isoformat(), "machine": machine()}
@@ -130,9 +130,15 @@ def run_bench(root: Path, suites: set[str], profile: str, out: Path | None, fit:
     reason = unavailable_reason(root)
     results["unavailable"] = {"N3": reason} if reason else {}
     results["suites"] = {}
+    results["blocked_suites"] = blocked or {}
+    suites = suites - set(results["blocked_suites"])
     if suites & {"retrieval", "brief", "linking", "contracts", "impact"} or fit:
         v2_suites(root, suites, profile, fit, queries, results)
     setup = 0.0
+    if "perf" in results["blocked_suites"]:
+        from omni.bench.perf import acme_first_index
+
+        results["suites"]["perf"] = {"metrics": {"acme_first_index_s": acme_first_index(root, profile, models_dir())}}
     if "perf" in suites:
         from omni.bench.perf import perf_suite
 

@@ -173,6 +173,8 @@ def evaluate_metric(run: Run, goal: dict[str, Any]) -> Outcome:
     notes = []
     ok = True
     if "min" in goal or "max" in goal:
+        if value is None and goal["suite"] in run.results.get("blocked_suites", {}):
+            return Outcome(goal=goal["id"], title=goal["title"], status="blocked", value="BLOCKED: " + run.results["blocked_suites"][goal["suite"]])
         if value is None:
             ok, notes = False, ["not measured"]
         else:
