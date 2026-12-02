@@ -1,0 +1,1 @@
+Add a keyword argument `dry_run` (default `False`) to `archive_old_orders` in orders-api. With `dry_run=True` it returns how many orders would be archived but leaves the live table and the archive unchanged.

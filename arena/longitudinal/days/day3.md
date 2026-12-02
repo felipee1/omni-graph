@@ -1,0 +1,1 @@
+Add a function `archive_due(order, now, within_days)` to `app/archive.py` in orders-api. It returns True when the nightly archive job will have moved the order out of the live orders table within the next `within_days` days, and False otherwise.

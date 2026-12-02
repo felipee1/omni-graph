@@ -1,0 +1,1 @@
+Support reports that `GET /v1/orders/{order_id}` in orders-api answers 404 for some orders that definitely exist; all of them were placed a few months ago. Fix it so the endpoint returns every existing order and still answers 404 for orders that do not exist.

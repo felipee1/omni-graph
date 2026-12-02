@@ -2,7 +2,9 @@ import argparse
 import json
 import math
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -10,13 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 RESAMPLES, SEED = 10_000, 20261130
 
 
-def success(run: dict) -> float:
+def success(run: dict[str, Any]) -> float:
     if run["category"] == "B" and run.get("rule_violations"):
         return 0.0
     return 1.0 if run.get("hidden_passed") else 0.0
 
 
-METRICS = {
+METRICS: dict[str, Callable[[dict[str, Any]], float]] = {
     "success": success,
     "broke": lambda run: 1.0 if run.get("broke_repos") else 0.0,
     "violations": lambda run: float(len(run.get("rule_violations") or [])),
@@ -25,7 +27,7 @@ METRICS = {
 }
 
 
-def per_task(runs: list[dict], categories: str, metric: str, condition: str) -> dict[str, float]:
+def per_task(runs: list[dict[str, Any]], categories: str, metric: str, condition: str) -> dict[str, float]:
     grouped: dict[str, list[float]] = defaultdict(list)
     for run in runs:
         if run["category"] in categories and run["condition"] == condition:
@@ -33,7 +35,7 @@ def per_task(runs: list[dict], categories: str, metric: str, condition: str) -> 
     return {task: float(np.mean(values)) for task, values in grouped.items()}
 
 
-def paired(runs: list[dict], categories: str, metric: str, first: str, second: str) -> tuple[np.ndarray, np.ndarray]:
+def paired(runs: list[dict[str, Any]], categories: str, metric: str, first: str, second: str) -> tuple[np.ndarray, np.ndarray]:
     a, b = per_task(runs, categories, metric, first), per_task(runs, categories, metric, second)
     tasks = sorted(set(a) & set(b))
     return np.array([a[t] for t in tasks]), np.array([b[t] for t in tasks])
@@ -61,14 +63,14 @@ def wilcoxon_p(differences: np.ndarray) -> float:
     return float(math.erfc(abs(statistic - mean) / spread / math.sqrt(2))) if spread else 1.0
 
 
-def difference(runs: list[dict], categories: str, metric: str, first: str, second: str) -> dict[str, float]:
+def difference(runs: list[dict[str, Any]], categories: str, metric: str, first: str, second: str) -> dict[str, float]:
     a, b = paired(runs, categories, metric, first, second)
     delta = a - b
     return {"first": float(a.mean()) if len(a) else float("nan"), "second": float(b.mean()) if len(b) else float("nan"),
             "diff": float(delta.mean()) if len(delta) else float("nan"), "lower": bootstrap_lower(delta), "p": wilcoxon_p(delta), "tasks": len(delta)}
 
 
-def hypotheses(runs: list[dict]) -> list[dict[str, object]]:
+def hypotheses(runs: list[dict[str, Any]]) -> list[dict[str, object]]:
     h1 = difference(runs, "A", "success", "C3", "C0")
     h2 = difference(runs, "A", "success", "C3", "C1")
     h3 = difference(runs, "AB", "broke", "C3", "C0")
@@ -88,7 +90,7 @@ def hypotheses(runs: list[dict]) -> list[dict[str, object]]:
     ]
 
 
-def report(results: list[dict[str, object]], runs: list[dict], source: Path) -> str:
+def report(results: list[dict[str, object]], runs: list[dict[str, Any]], source: Path) -> str:
     lines = ["# Arena results", "", f"Runs: {len(runs)} from `{source.name}`; dry runs and infrastructure failures excluded.", "",
              "| Hypothesis | Pass | C3 | Baseline | Difference | 95% lower bound | Wilcoxon p | Tasks |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for row in results:

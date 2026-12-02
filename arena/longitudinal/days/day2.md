@@ -1,0 +1,1 @@
+Customers cannot cancel orders they placed a few months ago: `POST /v1/orders/{order_id}/cancel` in orders-api answers 404 even though the order exists and was never paid. Make cancellation work for every existing unpaid order.
