@@ -41,7 +41,10 @@ def omni_search(service: Service, args: SearchInput) -> dict[str, Any]:
 def workspace_project(service: Service, workspace: str) -> str | None:
     registry, path = service.registry(), Path(workspace).resolve()
     entry = next((registry[key] for key in map(normal_root, [path, *path.parents]) if key in registry), None)
-    return str(entry["name"]) if entry else None
+    if entry is None:
+        inside = {e["name"] for e in service.entries_under(path)}
+        return inside.pop() if len(inside) == 1 else None
+    return str(entry["name"])
 
 
 def rule_candidates(db: sqlite3.Connection, ids: list[str], present: set[str]) -> list[Candidate]:

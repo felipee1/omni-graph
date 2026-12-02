@@ -137,7 +137,12 @@ class Service:
             entry = registry.get(normal_root(folder))
             if entry is not None:
                 return entry["env"]
-        return "default"
+        inside = {e["env"] for e in self.entries_under(path)}
+        return inside.pop() if len(inside) == 1 else "default"
+
+    def entries_under(self, folder: Path) -> list[dict[str, str]]:
+        root = folder.resolve()
+        return [e for e in self.registry().values() if Path(e["path"]).resolve().is_relative_to(root)]
 
     def add(self, roots: list[Path], env: str) -> Report:
         registry = self.registry()

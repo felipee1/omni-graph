@@ -238,10 +238,11 @@ def receipts_section(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def main() -> None:
     results = real(load_jsonl(ROOT / "arena" / "results.jsonl"))
     pilot = real(load_jsonl(ROOT / "arena" / "pilot.jsonl"))
-    longitudinal = real(load_jsonl(ROOT / "arena" / "longitudinal.jsonl"))
+    longitudinal = real(load_jsonl(ROOT / "arena" / "longitudinal.jsonl") + load_jsonl(ROOT / "arena" / "longitudinal-l3.jsonl"))
     dry = load_jsonl(ROOT / "arena" / "dry-run.jsonl")
     arena_runs, source = (results, "arena/results.jsonl") if results else (pilot, "arena/pilot.jsonl (pilot only)")
-    spent = sum(float(r.get("cost_usd") or 0) + float(r.get("extraction_cost_usd") or 0) for r in results + pilot + longitudinal)
+    probes = real(load_jsonl(ROOT / "arena" / "probes.jsonl"))
+    spent = sum(float(r.get("cost_usd") or 0) + float(r.get("extraction_cost_usd") or 0) for r in results + pilot + longitudinal + probes)
     stamps = sorted(str(r["started_at"]) for r in results + pilot + longitudinal if r.get("started_at"))
     evidence = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": git_commit(), "spent_usd": spent,
                 "window": [stamps[0], stamps[-1]] if stamps else None,

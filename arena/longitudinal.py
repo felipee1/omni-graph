@@ -51,6 +51,14 @@ DRY_LESSON = {"statement": "Orders older than the archive window are only in the
               "anchors": ["orders-api:app/archive.py#archive_old_orders"]}
 
 
+def fit(statement: str, limit: int = 600) -> str:
+    if len(statement) <= limit:
+        return statement
+    cut = statement[:limit]
+    end = max(cut.rfind(". "), cut.rfind("; "), cut.rfind(".\n"))
+    return cut[: end + 1] if end > 100 else cut[: limit - 3] + "..."
+
+
 def baseline(day: int, root: Path) -> Path:
     base = root / f"baseline-day{day}"
     with LOCK:
@@ -132,11 +140,13 @@ class Week:
                 handle.write(("# Team notes\n\n" if handle.tell() == 0 else "") + f"- {statement}\n")
             return {"op": "APPEND", "statement": statement}
         anchors = [a for a in lesson.get("anchors", []) if isinstance(a, str)]
-        draft = {"statement": statement, "subtype": str(lesson.get("subtype", "gotcha")), "anchors": anchors}
+        short = fit(statement)
+        draft = {"statement": short, "subtype": str(lesson.get("subtype", "gotcha")), "anchors": anchors}
+        extra = {"truncated_from": len(statement)} if short != statement else {}
         try:
-            return learn(self.home, self.ws / self.ws_home(), draft, session)
+            return learn(self.home, self.ws / self.ws_home(), draft, session) | extra
         except RuntimeError as error:
-            return learn(self.home, self.ws / self.ws_home(), draft | {"anchors": []}, session) | {"anchor_error": str(error)[:300]}
+            return learn(self.home, self.ws / self.ws_home(), draft | {"anchors": []}, session) | extra | {"anchor_error": str(error)[:300]}
 
     def ws_home(self) -> str:
         return next(p.name for p in self.ws.iterdir() if p.is_dir())

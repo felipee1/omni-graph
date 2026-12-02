@@ -1,5 +1,6 @@
 from tokenizers import Tokenizer
 
+from omni.tools import dispatch
 from tests.conftest import KEYS, MODELS, Env
 
 
@@ -17,6 +18,13 @@ def test_UC03_edit_brief_carries_rule_symbol_and_cross_repo_dependents(acme: Env
         assert any(i["path"] and i["path"].startswith(project + "/") and i["reason"] != "seed" for i in brief["items"]), project
     assert brief["tokens"] <= key["token_budget"]
     assert brief["retrieval_id"] in brief["brief"]
+
+
+def test_UC03_a_folder_holding_the_repositories_gets_their_environment(acme: Env) -> None:
+    key = KEYS["UC03"]
+    arguments = {"workspace_path": str(acme.repo().parent), "query": key["query"], "intent": key["intent"]}
+    brief = dispatch(acme.service, "omni_brief", arguments)
+    assert any(i["key"] == key["symbol"] for i in brief["items"]), brief["brief"][:400]
 
 
 def test_UC04_exact_identifier_is_first(acme: Env) -> None:
