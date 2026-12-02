@@ -192,6 +192,9 @@ def limitations(evidence: dict[str, Any]) -> list[str]:
              "says event fields are never renamed in place; the C3 agent followed the rule and kept both fields (see the A1 C3 record's final message).",
              "Cross-repo reach: the brief names dependents with repository-relative paths (e.g. billing-worker/worker/handlers.py), not the "
              "on-disk location of the other repositories, so a C3 agent with one repository open could see but not edit the consumers.",
+             "Workweek reviewer policy: when OmniGraph flagged a new lesson as conflicting, the harness chose REJECT; on days 3-5 that kept "
+             "the corrected 30-day lesson out even though the old 90-day claim was already stale (SUPERSEDE would have been right).",
+             "233 runs returned the account usage-limit message without running; they are marked infrastructure_failure and excluded.",
              "C3/L3 runs made before the environment-resolution fix (caf2bb2) returned empty briefs; they are marked infrastructure_failure "
              "with the reason and rerun, and are excluded from every number here."]
     if perf.get("sync_10_files_s", 0) > 5:

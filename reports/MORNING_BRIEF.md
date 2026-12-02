@@ -1,6 +1,6 @@
 # Morning brief
 
-- Commit: `8c6a577`; models: claude-sonnet-5-5; run window: ['2026-12-01T22:54:53', '2026-12-02T03:18:05'].
+- Commit: `55c20e5`; models: claude-sonnet-5-5; run window: ['2026-12-01T22:54:53', '2026-12-02T03:18:05'].
 - API spend: $20.92 of the $25.00 cap.
 - Runs completed: pilot 5/10, workweek 15/15, arena 188 (C0+C3 one attempt: 48; full design: 288).
 
