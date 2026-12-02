@@ -88,6 +88,12 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 — Workweek L3 rerun after 422d239: day 5 green again
+
+L3 passes all five days (L0 and L2 rows unchanged; both still fail day 5); spend $0.56. In the day-5 brief the planted
+rule is no longer under Mandatory rules (shown with `[proposed, unverified]`), the archive endpoint is present (budget
+2500 for debug), and `omni_read_symbol` returned the archive route's code from the moved repository. Reports rebuilt.
+
 ### 2026-12-02 — Fixes for the day-5 failure: moved repositories, brief budgets, unverified rules
 
 - `omni_read_symbol` resolved a repository through the first registry entry while sync used the last; re-adding a

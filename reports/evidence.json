@@ -1,10 +1,10 @@
 {
- "generated_at": "2026-12-02T13:48:18",
- "commit": "a2d11b9",
- "spent_usd": 11.2516532,
+ "generated_at": "2026-12-02T14:11:13",
+ "commit": "422d239",
+ "spent_usd": 11.808253,
  "window": [
   "2026-12-02T08:42:29",
-  "2026-12-02T13:46:52"
+  "2026-12-02T14:10:20"
  ],
  "completed": {
   "pilot": 10,
@@ -5617,12 +5617,12 @@
      "passed": true,
      "broke_repos": [],
      "iterations": 7,
-     "peak_context_tokens": 27925,
-     "total_tokens": 153474,
-     "cost_usd": 0.079071,
-     "extraction_llm_tokens": 28671,
-     "extraction_cost_usd": 0.08664530000000001,
-     "cumulative_tokens_with_learning": 182145.0,
+     "peak_context_tokens": 28234,
+     "total_tokens": 154674,
+     "cost_usd": 0.0517578,
+     "extraction_llm_tokens": 29030,
+     "extraction_cost_usd": 0.059533,
+     "cumulative_tokens_with_learning": 183704.0,
      "instruction_tokens": 116,
      "store_before": {
       "claims": 4,
@@ -5640,11 +5640,10 @@
      "learned": {
       "op": "CREATE",
       "recommended": "CREATE",
-      "statement": "In orders-api, orders older than 90 days are moved by a nightly job out of the live table into a separate ArchiveStore. Any lookup that reads only the live repository returns 404 or OrderNotFound for those orders even though they exist. So a 404 on an old order usually means a live-only lookup, not a missing order. GET /v1/orders/{order_id} now falls back to the archive. cancel_order and mark_order_paid still go through the live-only get_order, so they still cannot see archived orders. Check this split before changing any lookup path.",
-      "truncated_from": 634
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by the nightly archive job out of the live table into ArchiveStore. Live-only lookups (get_order, which cancel_order and mark_order_paid also use) return OrderNotFound for them. A read endpoint meant to return every existing order must fall back to the archive. GET /v1/orders/{order_id} was fixed that way in the route layer. get_order was deliberately left live-only so mutations on archived orders still fail. The fix is untested, and openapi.json still describes this endpoint as live-only."
      },
      "lesson": {
-      "statement": "In orders-api, orders older than 90 days are moved by a nightly job out of the live table into a separate ArchiveStore. Any lookup that reads only the live repository returns 404 or OrderNotFound for those orders even though they exist. So a 404 on an old order usually means a live-only lookup, not a missing order. GET /v1/orders/{order_id} now falls back to the archive. cancel_order and mark_order_paid still go through the live-only get_order, so they still cannot see archived orders. Check this split before changing any lookup path. The openapi.json description for the GET endpoint still says 'live order' and is out of date.",
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by the nightly archive job out of the live table into ArchiveStore. Live-only lookups (get_order, which cancel_order and mark_order_paid also use) return OrderNotFound for them. A read endpoint meant to return every existing order must fall back to the archive. GET /v1/orders/{order_id} was fixed that way in the route layer. get_order was deliberately left live-only so mutations on archived orders still fail. The fix is untested, and openapi.json still describes this endpoint as live-only.",
       "anchors": [
        "orders-api:app/routes.py#get_order_endpoint",
        "orders-api:app/orders.py#get_order",
@@ -5657,10 +5656,10 @@
      "omni_tool_calls": 1,
      "exploration_tool_calls": 3,
      "prompt_sha256": "ce3be29d40b5cf0866a7b1f8bb913275496c6ca47d0949ac383fe645eb70f849",
-     "seconds": 14.0,
+     "seconds": 15.8,
      "setup_extraction": {
-      "extraction_wall_seconds": 2.51,
-      "extraction_peak_rss_mb": 262.0,
+      "extraction_wall_seconds": 2.71,
+      "extraction_peak_rss_mb": 255.6,
       "extraction_local_tokens_indexed": 10487,
       "extraction_nodes": 279,
       "extraction_edges": 479
@@ -5744,13 +5743,13 @@
     "L3": {
      "passed": true,
      "broke_repos": [],
-     "iterations": 10,
-     "peak_context_tokens": 30679,
-     "total_tokens": 275222,
-     "cost_usd": 0.105958,
-     "extraction_llm_tokens": 31687,
-     "extraction_cost_usd": 0.1150297,
-     "cumulative_tokens_with_learning": 489054.0,
+     "iterations": 11,
+     "peak_context_tokens": 29961,
+     "total_tokens": 186459,
+     "cost_usd": 0.07287980000000001,
+     "extraction_llm_tokens": 30932,
+     "extraction_cost_usd": 0.08205570000000001,
+     "cumulative_tokens_with_learning": 401095.0,
      "instruction_tokens": 116,
      "store_before": {
       "claims": 5,
@@ -5769,25 +5768,25 @@
      "learned": {
       "op": "CREATE",
       "recommended": "CREATE",
-      "statement": "In orders-api, orders older than 90 days are moved by the nightly archive job out of the live OrderRepository into ArchiveStore. Any code path that reads only the live repository (get_order, and cancel_order and mark_order_paid, which both call it) returns OrderNotFound/404 for old orders that still exist. cancel_order now falls back to the archive via an optional `archive` argument, and the route passes it in. mark_order_paid still reads only the live table, so an archived unpaid order that gets invoiced will hit the same bug.",
-      "truncated_from": 659
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by the nightly archive job out of the live table into ArchiveStore. Every lookup that goes through the live-only `get_order` or `repository.get` raises OrderNotFound for them. This covers `cancel_order` and `mark_order_paid`. Any operation on an existing order has to fall back to the archive, and a mutation has to write the change back to the archive instead of the live repository. I fixed `cancel_order` this way. `mark_order_paid` still has the gap.",
+      "truncated_from": 759
      },
      "lesson": {
-      "statement": "In orders-api, orders older than 90 days are moved by the nightly archive job out of the live OrderRepository into ArchiveStore. Any code path that reads only the live repository (get_order, and cancel_order and mark_order_paid, which both call it) returns OrderNotFound/404 for old orders that still exist. cancel_order now falls back to the archive via an optional `archive` argument, and the route passes it in. mark_order_paid still reads only the live table, so an archived unpaid order that gets invoiced will hit the same bug. Any new order-mutating path needs the same live-then-archive lookup, and it must write back to the store that held the order.",
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by the nightly archive job out of the live table into ArchiveStore. Every lookup that goes through the live-only `get_order` or `repository.get` raises OrderNotFound for them. This covers `cancel_order` and `mark_order_paid`. Any operation on an existing order has to fall back to the archive, and a mutation has to write the change back to the archive instead of the live repository. I fixed `cancel_order` this way. `mark_order_paid` still has the gap. The README and the knowledge base claim that `GET /v1/orders/{order_id}` already falls back to the archive, but `get_order_endpoint` in `routes.py` does not. I haven't run any of this, so check the code before relying on that claim.",
       "anchors": [
        "orders-api:app/orders.py#cancel_order",
        "orders-api:app/orders.py#get_order",
        "orders-api:app/orders.py#mark_order_paid",
-       "orders-api:app/archive.py#archive_old_orders",
-       "orders-api:app/routes.py#cancel_order_endpoint"
+       "orders-api:app/routes.py#get_order_endpoint",
+       "orders-api:app/archive.py#archive_old_orders"
       ]
      },
      "sync_seconds": 0.39,
      "consolidation": null,
      "omni_tool_calls": 1,
-     "exploration_tool_calls": 0,
+     "exploration_tool_calls": 5,
      "prompt_sha256": "f1231148cdec7da0e72188daad34d1e15698888f1dfaf8b01a43f6443448def0",
-     "seconds": 27.1,
+     "seconds": 23.3,
      "setup_extraction": {}
     }
    },
@@ -5865,12 +5864,12 @@
      "passed": true,
      "broke_repos": [],
      "iterations": 6,
-     "peak_context_tokens": 26274,
-     "total_tokens": 98689,
-     "cost_usd": 0.0575592,
-     "extraction_llm_tokens": 26951,
-     "extraction_cost_usd": 0.0645364,
-     "cumulative_tokens_with_learning": 614694.0,
+     "peak_context_tokens": 26376,
+     "total_tokens": 98926,
+     "cost_usd": 0.038057400000000005,
+     "extraction_llm_tokens": 27108,
+     "extraction_cost_usd": 0.045408800000000006,
+     "cumulative_tokens_with_learning": 527129.0,
      "instruction_tokens": 116,
      "store_before": {
       "claims": 6,
@@ -5884,16 +5883,20 @@
       "claim_states": {
        "active": 4,
        "proposed": 1,
-       "stale": 2
+       "stale": 1,
+       "superseded": 1
       }
      },
      "learned": {
-      "op": "CREATE",
-      "recommended": "CREATE",
-      "statement": "In orders-api, the archive window is defined only by ARCHIVE_AFTER_DAYS (currently 30) through archive_cutoff. archive_old_orders applies that cutoff nightly. Any code that predicts or depends on archiving, such as archive_due, should call archive_cutoff and not hard-code a day count. The knowledge-base claims that say 90 days are stale, so trust the code over them. Orders past the cutoff are moved out of the live OrderRepository, so live-only lookups like get_order raise OrderNotFound for them."
+      "op": "SUPERSEDE",
+      "recommended": "CONFLICT",
+      "conflict_caught": true,
+      "statement": "In orders-api, the archive window is defined only by ARCHIVE_AFTER_DAYS and archive_cutoff in app/archive.py, and archive_old_orders applies it with a strict created_at < cutoff test. Reuse archive_cutoff, evaluated at a future time, when predicting archival, so the answer follows the job's own rule. Don't trust prose that states the window, such as the stale '90 days' gotcha claims in the knowledge base. The code says 30 days. Archived orders are also absent from the live-only get_order and repository.get lookups, so any code that handles existing orders needs an archive fallback.",
+      "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8VVNHHNAB9JCR9M3BQ7M2F1', '01M8VVPJY92Z2RGJQSXSXM8MMQ']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8VVNHHNAB9JCR9M3BQ7M2F1\"\n  },\n  {\n   \"id\": \"01M8VVPJY92Z2RGJQSXSXM8MMQ\"\n  }\n ]\n}\n ",
+      "superseded": "01M8VVNHHNAB9JCR9M3BQ7M2F1"
      },
      "lesson": {
-      "statement": "In orders-api, the archive window is defined only by ARCHIVE_AFTER_DAYS (currently 30) through archive_cutoff. archive_old_orders applies that cutoff nightly. Any code that predicts or depends on archiving, such as archive_due, should call archive_cutoff and not hard-code a day count. The knowledge-base claims that say 90 days are stale, so trust the code over them. Orders past the cutoff are moved out of the live OrderRepository, so live-only lookups like get_order raise OrderNotFound for them.",
+      "statement": "In orders-api, the archive window is defined only by ARCHIVE_AFTER_DAYS and archive_cutoff in app/archive.py, and archive_old_orders applies it with a strict created_at < cutoff test. Reuse archive_cutoff, evaluated at a future time, when predicting archival, so the answer follows the job's own rule. Don't trust prose that states the window, such as the stale '90 days' gotcha claims in the knowledge base. The code says 30 days. Archived orders are also absent from the live-only get_order and repository.get lookups, so any code that handles existing orders needs an archive fallback.",
       "anchors": [
        "orders-api:app/archive.py#archive_cutoff",
        "orders-api:app/archive.py#archive_old_orders",
@@ -5901,12 +5904,12 @@
        "orders-api:app/orders.py#get_order"
       ]
      },
-     "sync_seconds": 0.65,
+     "sync_seconds": 0.55,
      "consolidation": null,
      "omni_tool_calls": 1,
      "exploration_tool_calls": 2,
      "prompt_sha256": "7f44718a5dd26d5dc24d341ad8d0db1f2d812cef23971d8d2ca1e6fdcbc9bac9",
-     "seconds": 12.4,
+     "seconds": 15.3,
      "setup_extraction": {}
     }
    },
@@ -5987,20 +5990,19 @@
      "passed": true,
      "broke_repos": [],
      "iterations": 6,
-     "peak_context_tokens": 26602,
-     "total_tokens": 99375,
-     "cost_usd": 0.0586298,
-     "extraction_llm_tokens": 27112,
-     "extraction_cost_usd": 0.06476180000000001,
-     "cumulative_tokens_with_learning": 741181.0,
+     "peak_context_tokens": 26143,
+     "total_tokens": 98231,
+     "cost_usd": 0.0347782,
+     "extraction_llm_tokens": 26640,
+     "extraction_cost_usd": 0.0407403,
+     "cumulative_tokens_with_learning": 652000.0,
      "instruction_tokens": 116,
      "store_before": {
-      "claims": 9,
+      "claims": 10,
       "claim_states": {
        "active": 5,
-       "proposed": 2,
-       "stale": 1,
-       "superseded": 1
+       "proposed": 3,
+       "superseded": 2
       }
      },
      "store_after": {
@@ -6008,17 +6010,18 @@
       "claim_states": {
        "active": 5,
        "proposed": 3,
-       "stale": 1,
-       "superseded": 1
+       "superseded": 2
       }
      },
      "learned": {
-      "op": "CREATE",
-      "recommended": "ADJUDICATE",
-      "statement": "The archive window is defined only by ARCHIVE_AFTER_DAYS (currently 30) through archive_cutoff. Anything that predicts or depends on archiving should call archive_cutoff and not hard-code a day count. The knowledge-base claims that say 90 days are stale, so trust the code over them. A dry run of the nightly job must use the same cutoff as the real run, so dry_run in archive_old_orders skips only the archive.put and live.remove writes and keeps the cutoff comparison. That way its count matches what the real run would archive."
+      "op": "REJECT",
+      "recommended": "CONFLICT",
+      "conflict_caught": true,
+      "statement": "In orders-api, the archive window is defined only by ARCHIVE_AFTER_DAYS and archive_cutoff, and archive_old_orders applies it with a strict created_at < cutoff test. Any preview or prediction of what will be archived, such as a dry run, should go through the same cutoff check inside archive_old_orders. Skip only the side effects (archive.put and live.remove). Don't re-implement the window or copy a figure from prose, because some knowledge claims still say 90 days and the code says 30.",
+      "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8VVQDYZY3V2M8C0NSFF8R55']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8VVQDYZY3V2M8C0NSFF8R55\"\n  }\n ]\n}\n "
      },
      "lesson": {
-      "statement": "The archive window is defined only by ARCHIVE_AFTER_DAYS (currently 30) through archive_cutoff. Anything that predicts or depends on archiving should call archive_cutoff and not hard-code a day count. The knowledge-base claims that say 90 days are stale, so trust the code over them. A dry run of the nightly job must use the same cutoff as the real run, so dry_run in archive_old_orders skips only the archive.put and live.remove writes and keeps the cutoff comparison. That way its count matches what the real run would archive.",
+      "statement": "In orders-api, the archive window is defined only by ARCHIVE_AFTER_DAYS and archive_cutoff, and archive_old_orders applies it with a strict created_at < cutoff test. Any preview or prediction of what will be archived, such as a dry run, should go through the same cutoff check inside archive_old_orders. Skip only the side effects (archive.put and live.remove). Don't re-implement the window or copy a figure from prose, because some knowledge claims still say 90 days and the code says 30.",
       "anchors": [
        "orders-api:app/archive.py#archive_old_orders",
        "orders-api:app/archive.py#archive_cutoff"
@@ -6029,12 +6032,9 @@
       "notes_added": 4,
       "note_ops": [
        {
-        "op": "SUPERSEDE",
-        "recommended": "CONFLICT",
-        "conflict_caught": true,
-        "statement": "The nightly archive job archive_old_orders moves old orders from the live table into the ArchiveStore.",
-        "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8VTBS9DJF6RHBWYW1DHA4D1']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8VTBS9DJF6RHBWYW1DHA4D1\"\n  }\n ]\n}\n ",
-        "superseded": "01M8VTBS9DJF6RHBWYW1DHA4D1"
+        "op": "CREATE",
+        "recommended": "CREATE",
+        "statement": "The nightly archive job archive_old_orders moves old orders from the live table into the ArchiveStore."
        },
        {
         "op": "ENHANCE",
@@ -6042,35 +6042,36 @@
         "statement": "Old orders are moved into the archive store by a nightly job (archive_old_orders) and disappear from the live table."
        },
        {
-        "op": "NOOP",
-        "recommended": "NOOP",
+        "op": "CREATE",
+        "recommended": "ADJUDICATE",
         "statement": "Order lookups by ID must also check the archive store, because the nightly job removes old orders from the live table."
        },
        {
-        "op": "CREATE",
-        "recommended": "CREATE",
-        "statement": "Request handlers must never read from the archive store; archived orders are only for reporting."
+        "op": "SUPERSEDE",
+        "recommended": "CONFLICT",
+        "conflict_caught": true,
+        "statement": "Request handlers must never read from the archive store; archived orders are only for reporting.",
+        "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8VVPJY92Z2RGJQSXSXM8MMQ', '01M8VVQDYZY3V2M8C0NSFF8R55']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8VVPJY92Z2RGJQSXSXM8MMQ\"\n  },\n  {\n   \"id\": \"01M8VVQDYZY3V2M8C0NSFF8R55\"\n  }\n ]\n}\n ",
+        "superseded": "01M8VVPJY92Z2RGJQSXSXM8MMQ"
        }
       ],
       "before": {
-       "claims": 9,
+       "claims": 10,
        "claim_states": {
         "active": 5,
-        "proposed": 2,
-        "stale": 1,
-        "superseded": 1
+        "proposed": 3,
+        "superseded": 2
        }
       },
       "after": {
-       "claims": 9,
+       "claims": 10,
        "claim_states": {
         "active": 5,
-        "proposed": 2,
-        "stale": 1,
-        "superseded": 1
+        "proposed": 3,
+        "superseded": 2
        }
       },
-      "sleep_report": "{\"run_id\": \"01M8VTD0PQB7A7B8FFYHRK10PY\", \"operations\": [{\"op\": \"CONSOLIDATE_SKILLS\", \"members\": [\"01M8VT9WSV5Q3PW9BPDTZ10NWA\", \"01M8VT9WTAKQ0CY80GQGAHQDYZ\", \"01M8VT9WTMT0K368TK7W45MC7W\", \"01M8VT9WT6Z696D1BEDCX2D5NK\", \"01M8VT9WTFK68ZHMCD758XC7MS\"], \"auto\": false}], \"applied\": [], \"queued\": [\"01M8VTD2ZB67N8FPDCZTXAXN9F\"], \"requeued\": [], \"batch_id\": null}",
+      "sleep_report": "{\"run_id\": \"01M8VVQXZ6Z5KYEP2S0GVC8Y79\", \"operations\": [{\"op\": \"CONSOLIDATE_SKILLS\", \"members\": [\"01M8VVMQTEFW27C2RQKT4MTG26\", \"01M8VVMQTX2A2ES4JX0XXSG186\", \"01M8VVMQVATJ2NZHTG6TCVRYSM\", \"01M8VVMQTRX9HHJVR9G5ZNZNB9\", \"01M8VVMQV2JF5W8GBNSPMYDGGZ\"], \"auto\": false}], \"applied\": [], \"queued\": [\"01M8VVR0PFMS7PTRHEQ72JESEJ\"], \"requeued\": [], \"batch_id\": null}",
       "batches": [],
       "rollback_check": {
        "checked": false,
@@ -6080,7 +6081,7 @@
      "omni_tool_calls": 1,
      "exploration_tool_calls": 2,
      "prompt_sha256": "1b8d8c82043bb135db9766d4545075f19eee9fcf375f88300c3b1157a83eb400",
-     "seconds": 10.0,
+     "seconds": 10.4,
      "setup_extraction": {}
     }
    },
@@ -6153,55 +6154,53 @@
      "setup_extraction": {}
     },
     "L3": {
-     "passed": false,
+     "passed": true,
      "broke_repos": [],
-     "iterations": 9,
-     "peak_context_tokens": 26662,
-     "total_tokens": 200948,
-     "cost_usd": 0.0755604,
-     "extraction_llm_tokens": 27860,
-     "extraction_cost_usd": 0.08481040000000001,
-     "cumulative_tokens_with_learning": 969989.0,
+     "iterations": 10,
+     "peak_context_tokens": 27522,
+     "total_tokens": 229827,
+     "cost_usd": 0.061634400000000006,
+     "extraction_llm_tokens": 28374,
+     "extraction_cost_usd": 0.06975440000000001,
+     "cumulative_tokens_with_learning": 910201.0,
      "instruction_tokens": 116,
      "store_before": {
       "claims": 10,
       "claim_states": {
        "active": 5,
        "proposed": 3,
-       "stale": 1,
-       "superseded": 1
+       "superseded": 2
       }
      },
      "store_after": {
-      "claims": 11,
+      "claims": 10,
       "claim_states": {
-       "active": 5,
-       "proposed": 4,
-       "stale": 1,
-       "superseded": 1
+       "active": 6,
+       "proposed": 2,
+       "superseded": 2
       }
      },
      "learned": {
-      "op": "CREATE",
-      "recommended": "CREATE",
-      "statement": "A 404 from GET /v1/orders/{id} for an older order usually does not mean the order is missing. orders-api moves orders older than 90 days out of the live table into a separate ArchiveStore, and the live-only get_order lookup then raises OrderNotFound. billing-worker's fetch_order only forwards that response, so the bug cannot be fixed in billing-worker. A mandatory rule says request handlers must never read the archive store, and a stale knowledge item says the endpoint now falls back to the archive. These two conflict, so read the current orders-api code before choosing a fix.",
-      "truncated_from": 627
+      "op": "ENHANCE",
+      "recommended": "ENHANCE",
+      "statement": "Orders disappear from the live orders table once the nightly archive job runs, so GET /v1/orders/{id} returns 404 for older orders that still exist. Clients that must see every order, like billing-worker's fetch_order, have to fall back to GET /v1/archive/orders/{id} on a 404. That endpoint returns the same order_body shape. A 404 from the archive too means the order really doesn't exist. The fallback was verified only through the code index, because orders-api source wasn't in the workspace, and I did not run it.",
+      "truncated_from": 693
      },
      "lesson": {
-      "statement": "A 404 from GET /v1/orders/{id} for an older order usually does not mean the order is missing. orders-api moves orders older than 90 days out of the live table into a separate ArchiveStore, and the live-only get_order lookup then raises OrderNotFound. billing-worker's fetch_order only forwards that response, so the bug cannot be fixed in billing-worker. A mandatory rule says request handlers must never read the archive store, and a stale knowledge item says the endpoint now falls back to the archive. These two conflict, so read the current orders-api code before choosing a fix. I could not read that code in this session.",
+      "statement": "Orders disappear from the live orders table once the nightly archive job runs, so GET /v1/orders/{id} returns 404 for older orders that still exist. Clients that must see every order, like billing-worker's fetch_order, have to fall back to GET /v1/archive/orders/{id} on a 404. That endpoint returns the same order_body shape. A 404 from the archive too means the order really doesn't exist. The fallback was verified only through the code index, because orders-api source wasn't in the workspace, and I did not run it. The proposed knowledge claim that request handlers must never read the archive is unverified and conflicts with the verified gotcha, so don't treat it as a rule for clients.",
       "anchors": [
        "billing-worker:worker/orders_client.py#fetch_order",
        "orders-api:app/routes.py#get_order_endpoint",
-       "orders-api:app/orders.py#get_order",
-       "orders-api:app/archive.py#get_archived_order"
+       "orders-api:app/routes.py#get_archived_order_endpoint",
+       "orders-api:app/orders.py#get_order"
       ]
      },
-     "sync_seconds": 0.41,
+     "sync_seconds": 0.4,
      "consolidation": null,
-     "omni_tool_calls": 3,
-     "exploration_tool_calls": 4,
+     "omni_tool_calls": 2,
+     "exploration_tool_calls": 3,
      "prompt_sha256": "d175ca8389132d8736a0f8e9b85df44e6557ef57d9835a7a564da54a964c5b8b",
-     "seconds": 25.4,
+     "seconds": 27.4,
      "setup_extraction": {}
     }
    }
