@@ -23,6 +23,16 @@ def add_operations(commands: Any) -> None:
     promote = commands.add_parser("promote", help="promote a claim, rule, skill or mode to global sources")
     promote.add_argument("id")
     promote.add_argument("--env", default="default")
+    export = commands.add_parser("export", help="write an environment snapshot (personal logs removed) or a knowledge pack")
+    export.add_argument("--env", default="default")
+    export.add_argument("--out", type=Path, required=True)
+    export.add_argument("--knowledge-only", action="store_true", help="write active claims as JSONL instead of a database snapshot")
+    load = commands.add_parser("import", help="load a snapshot or knowledge pack into an environment")
+    load.add_argument("path", type=Path)
+    load.add_argument("--env", default="default")
+    load.add_argument("--repos-root", type=Path, help="folder holding the cloned repositories, one per project name")
+    load.add_argument("--map", action="append", default=[], metavar="PROJECT=PATH", help="where one project is cloned")
+    load.add_argument("--force", action="store_true", help="replace an existing environment")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -93,7 +103,21 @@ def doctor_command(service: Any, args: argparse.Namespace) -> Any:
     return {"env": args.env, "findings": run_doctor(service, args.env)}
 
 
-OPERATIONS = {"sleep": sleep_command, "rollback": rollback_command, "sql": sql_command, "promote": promote_command, "doctor": doctor_command}
+def export_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.sharing import export_env
+
+    return export_env(service, args.env, args.out, args.knowledge_only)
+
+
+def import_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.sharing import import_env
+
+    mapping = {name: Path(path) for name, path in (item.split("=", 1) for item in args.map)}
+    return import_env(service, args.path, args.env, args.repos_root, mapping, args.force)
+
+
+OPERATIONS = {"sleep": sleep_command, "rollback": rollback_command, "sql": sql_command, "promote": promote_command, "doctor": doctor_command,
+              "export": export_command, "import": import_command}
 
 
 def run_service(args: argparse.Namespace) -> Any:

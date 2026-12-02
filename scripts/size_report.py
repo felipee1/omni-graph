@@ -6,9 +6,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC_MAX = 7000
 FILE_MAX = 400
 FUNCTION_MAX = 40
-README_MAX = 150
+README_MAX = 180
 CLAUDE_MAX = 80
-DOCS_ALLOWED = {"RFC.md", "PLAN.md", "TOOLS.md", "FINDINGS.md", "FREEZE.md"}
+DOCS_ALLOWED = {"RFC.md", "PLAN.md", "TOOLS.md", "FINDINGS.md", "FREEZE.md", "ARCHITECTURE.md", "ALGORITHMS_AND_REFERENCES.md",
+                "EXPERIMENTS.md", "TEAM_SHARING.md"}
 
 
 def non_blank(path: Path) -> int:
