@@ -103,8 +103,13 @@ limit; the second stop ended Stage 3 past the 8-hour wall budget). Open `reports
   open cannot find the consumers on disk; and A1's hidden check requires the in-place rename that Acme's global rule
   (shown by the brief) forbids, which the C3 agent followed. Both are recorded as findings, not fixed during the runs.
 - Workweek (5 days, same prompts): L0, L2 and L3 pass days 1–4; on day 5 (cross-repo fix in billing-worker) only L3
-  passes. L3 spends the most tokens (1.01M cumulative vs 0.77M L0, 0.72M L2, learning tokens included). Day 2 lesson
-  recommended CREATE (not NOOP) in the live run; day 4 conflicting rule caught at write; day 3 claim went stale.
+  passes. L3 spends the most tokens (1.01M cumulative vs 0.77M L0, 0.72M L2, learning tokens included). Knowledge
+  writes in the live run: day 1 CREATE; day 2 the paraphrased lesson was stored as a new claim (CREATE, no dedup);
+  day 3 sync marked 2 claims stale; days 3–5 the agent's lessons were flagged CONFLICT with existing claims and the
+  harness (acting as reviewer) chose REJECT, so the corrected 30-day lesson never replaced the stale 90-day one (a
+  reviewer should SUPERSEDE a stale claim; harness policy limitation). Day 4: 3 of 4 harness notes flagged CONFLICT
+  (the conflicting rule among them) and rejected, 1 created; sleep queued work for review and applied no batch, so
+  the rollback check did not run. Lessons over the 600-character limit were cut to whole sentences (days 2, 4, 5).
 - Infrastructure exclusions (PLAN 7.4, all rerun or listed): 11 C3/L3 runs before the environment-resolution fix
   (caf2bb2), 233 runs that returned the usage-limit message (the harness now stops on it).
 - Pending for the human: freeze the preregistration and rerun as the confirmatory M8 arena (these runs are
