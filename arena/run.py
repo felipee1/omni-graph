@@ -313,7 +313,7 @@ def completed(out: Path) -> set[tuple[str, str, int]]:
                 record = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            if not record.get("infrastructure_failure"):
+            if not record.get("infrastructure_failure") and not record.get("superseded"):
                 done.add((record["task"], record["condition"], int(record["attempt"])))
     return done
 

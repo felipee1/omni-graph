@@ -33,7 +33,7 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def real(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [r for r in runs if not r.get("dry_run") and not r.get("infrastructure_failure")]
+    return [r for r in runs if not r.get("dry_run") and not r.get("infrastructure_failure") and not r.get("superseded")]
 
 
 def git_commit() -> str:

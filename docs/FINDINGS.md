@@ -88,6 +88,20 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 — Leaner MCP brief, budgets by intent, A3 fix; C3 rerun
+
+Commit 38531ba (human decision for A3, FREEZE.md refreshed): `omni_brief` over MCP returns only the Markdown brief
+(other tools compact JSON), brief budgets by intent (recall/debug 1200, understand 1800, edit 2100 to keep UC03's
+cross-repo dependents, explore 2500), the C3 instruction asks for targeted reads, and A3's check follows the additive
+rule. Q6 0.730/0.483 and P4 1651 unchanged. Old C3 runs and A3 under C0 are marked `superseded` and rerun (C3 on all 24
+tasks, A3 under C0 and C2); spend $2.39.
+- Brief tokens per C3 run fell about half (C1 7,709 -> 2,874; C2 4,630 -> 2,194; D5 4,440 -> 1,881; mean 1,414).
+  B3 could not confirm its own drop: the agent skipped the brief there (passed, no violations).
+- Solved: C0 79%, C2 79%, C3 83%. Tokens per run 139k / 154k / 147k; turns 11.2 / 10.9 / 10.2; cost per solved task
+  $0.107 / $0.128 / $0.105. Learned-knowledge tasks use 23% fewer tokens With OmniGraph; rule tasks 21% more.
+  H2, H3, H4, H7 pass; H1, H5, H6, H8 fail (H8: cross-repo tokens 190k vs 156k for C0).
+- The 5-day workweek was not rerun; its OmniGraph numbers predate the leaner brief (noted in the report).
+
 ### 2026-12-02 — Fair-design rerun (exploratory) and rebuilt report
 
 Same five repositories and prompt in every condition. Reran C0 and C3 on all 24 tasks and C2 on A1, A2, B2 (51 runs);

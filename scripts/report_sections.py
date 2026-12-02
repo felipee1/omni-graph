@@ -246,7 +246,9 @@ def limitations(evidence: dict[str, Any]) -> list[str]:
              "Architecture Q&A counts as solved only with answer F1 = 1.0; the F1 itself is in the tables.",
              "User-level Claude Code settings, plugins and hooks are excluded from every condition.",
              "Workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted for the CLAUDE.md and OmniGraph variants.",
-             "Workweek reviewer policy: a lesson that conflicts with a stale claim supersedes it; one that conflicts with a live claim is rejected."]
+             "Workweek reviewer policy: a lesson that conflicts with a stale claim supersedes it; one that conflicts with a live claim is rejected.",
+             "The 5-day workweek ran before commit 38531ba, so its OmniGraph numbers still include the old brief format (JSON with a duplicated "
+             "item list); the arena's With-OmniGraph runs use the new Markdown-only brief."]
     if done.get("arena_reused"):
         found.append(f"{done['arena_reused']} static-rules-file runs are reused from the 2026-12-01 exploratory run (that condition's workspace and "
                      "instruction did not change); A1, A2 and B2 were rerun because their prompt or judging changed.")
