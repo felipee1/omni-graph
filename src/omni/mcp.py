@@ -58,6 +58,13 @@ def call_daemon(home: Path, route: str, payload: dict[str, Any], timeout: float 
         return body
 
 
+def tool_text(name: str, body: dict[str, Any]) -> str:
+    result = body.get("result")
+    if name == "omni_brief" and isinstance(result, dict) and isinstance(result.get("brief"), str):
+        return str(result["brief"])
+    return json.dumps(body, separators=(",", ":"), default=str)
+
+
 def build_server(home: Path) -> Server[Any]:
     async def list_tools(_context: Any, params: types.PaginatedRequestParams | None) -> types.ListToolsResult:
         tools = [types.Tool(name=s["name"], description=s["description"], input_schema=s["inputSchema"]) for s in tool_schemas()]
@@ -66,7 +73,7 @@ def build_server(home: Path) -> Server[Any]:
     async def call_tool(_context: Any, params: types.CallToolRequestParams) -> types.CallToolResult:
         payload = {"tool": params.name, "arguments": params.arguments or {}, "session": SESSION}
         body = await asyncio.to_thread(call_daemon, home, "/call", payload)
-        return types.CallToolResult(content=[types.TextContent(type="text", text=json.dumps(body, indent=1))], is_error="error" in body)
+        return types.CallToolResult(content=[types.TextContent(type="text", text=tool_text(params.name, body))], is_error="error" in body)
 
     return Server("omni-graph", on_list_tools=list_tools, on_call_tool=call_tool)
 

@@ -10,7 +10,7 @@ class BriefInput(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
     workspace_path: str
     intent: Intent | None = None
-    token_budget: int = Field(default=2500, ge=200, le=20000)
+    token_budget: int | None = Field(default=None, ge=200, le=20000, description="defaults by intent: recall/debug 1200, understand 1800, edit 2100, explore 2500")
     session_id: str = Field(default="local", description="set by the MCP connection")
 
 

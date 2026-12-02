@@ -37,7 +37,8 @@ LIMITED = threading.Event()
 OMNI_INSTRUCTION = (
     "For cross-repo, multi-file, or unfamiliar tasks, call omni_brief once at the start (with workspace_path and intent) to get relevant "
     "rules, contracts, and code locations. Follow returned rules. Fetch skills with omni_get only when needed. Call omni_feedback only when "
-    "a brief item was wrong, outdated, or missing.\n"
+    "a brief item was wrong, outdated, or missing. When you only need to inspect a function or span listed in the brief, use Read with "
+    "offset/limit or omni_read_symbol instead of reading whole files.\n"
 )
 
 

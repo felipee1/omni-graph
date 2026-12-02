@@ -13,6 +13,7 @@ from omni.schemas import BriefInput, SearchInput
 from omni.store import epoch
 
 IMPACT_LIMIT = 6
+BUDGETS = {"recall": 1200, "debug": 1200, "understand": 1800, "edit": 2100, "explore": 2500}
 ROUTES: dict[tuple[str, str], tuple[int, set[str]]] = {}
 
 
@@ -149,7 +150,7 @@ def omni_brief(service: Service, args: BriefInput, session: str = "local") -> di
     footer = (f"---\nretrieval_id: {retrieval_id} | intent: {intent} | below relevance floor: {filtered}"
               f" | pending review: {pending_reviews(db)} (run /omni-review)")
     routes = cached_routes(service, env, db)
-    text, kept = pack(ordered, args.token_budget, service.embedder.count_tokens, routes, footer)
+    text, kept = pack(ordered, args.token_budget or BUDGETS[intent], service.embedder.count_tokens, routes, footer)
     log_retrieval(service, env, retrieval_id, args, intent, kept, args.session_id)
     items = [item(c) | {"stale_routes": stale_routes(c, routes)} for c in kept]
     return {"retrieval_id": retrieval_id, "brief": text, "items": items, "tokens": service.embedder.count_tokens(text),

@@ -12,9 +12,11 @@ Refreshed 2026-12-01 after a fourth human decision (FINDINGS items 4 and 11): go
 
 Refreshed 2026-12-02 after a fifth human decision (pre-registration fix before freezing, after the exploratory overnight arena): arena/tasks/A1/hidden/test_a1.py now matches Acme's additive-change rule (the event keeps `total` and adds `total_cents`; billing reads `total_cents`), where it previously required the in-place rename the rule forbids. Outside the frozen set in the same decision: A1's prompt, every task's workspace.toml (C0, C2 and C3 all open the five repositories; C1 removed) and arena/PREREGISTRATION.md (H2 and H8 against C0 and C2). No other frozen file changed.
 
+Refreshed 2026-12-02 after a sixth human decision: arena/tasks/A3/hidden/test_a3.py now matches Acme's additive-change rule (the HTTP order response keeps `total` and adds `total_cents`; the storefront reads `total_cents`), as A1 does; A3's prompt changed to match. No other frozen file changed.
+
 `261d85a706bc2ff741810b152af74a37817e1560a03782304c5fff48b4c25667`  `arena/tasks/A1/hidden/test_a1.py`
 `9dc5628ec54ea0d76316f806a1c51d9d2470acdb0fbe74e283969e36a658d651`  `arena/tasks/A2/hidden/test_a2.py`
-`f3064b792e036b2c56d7764e5d28bbcc4f11f8d1b1c893ae9e6c59b24f4e54bd`  `arena/tasks/A3/hidden/test_a3.py`
+`8f5b38303c99cbe87bb6ce89aa446daf1bc0775fcf7b020daf6b1a4f4d966979`  `arena/tasks/A3/hidden/test_a3.py`
 `4b82ff5fcaa5345e64e557ec1754f33a63d38209d66b7f6d9db4f28962d5d380`  `arena/tasks/A4/hidden/test_a4.py`
 `8c855f3bd4ddbebe4971011f63ad588a692b0232fd0c408db9d7e186226e9e03`  `arena/tasks/A5/hidden/test_a5.py`
 `3bb204669bab4d086facc35cf28f98ce183ae8ff9612920351871a9f056a4c9b`  `arena/tasks/A6/hidden/test_a6.py`

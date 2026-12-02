@@ -26,9 +26,9 @@ def importable(name):
         if str(path) not in sys.path:
             sys.path.insert(0, str(path))
 
-def test_A3_response_uses_total_cents():
+def test_A3_response_adds_total_cents_and_keeps_total():
     assert '"total_cents"' in text("orders-api/app/routes.py")
-    assert '"total":' not in text("orders-api/app/routes.py")
+    assert '"total":' in text("orders-api/app/routes.py")
 
 
 def test_A3_storefront_reads_total_cents():

@@ -11,7 +11,7 @@ Call first for every task: rules, skills, knowledge, code locations and cross-re
 | `query` | string | yes |  |
 | `workspace_path` | string | yes |  |
 | `intent` | string or null | no |  |
-| `token_budget` | integer | no |  |
+| `token_budget` | integer or null | no | defaults by intent: recall/debug 1200, understand 1800, edit 2100, explore 2500 |
 | `session_id` | string | no | set by the MCP connection |
 
 ## `omni_search`

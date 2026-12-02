@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import re
 import sys
 
 import psutil
@@ -39,12 +40,16 @@ def test_INV12_exact_text_of_a_stored_claim_is_rank_one(acme_copy: Env) -> None:
     assert acme_copy.tool("omni_search", query=text)["items"][0]["id"] == claim
 
 
-async def mcp_call(env: Env, name: str, arguments: dict) -> dict:
+async def mcp_text(env: Env, name: str, arguments: dict) -> str:
     parameters = StdioServerParameters(command=sys.executable, args=["-m", "omni.cli", "mcp"], env={**os.environ, "OMNI_HOME": str(env.home)})
     async with stdio_client(parameters) as (reader, writer), ClientSession(reader, writer) as session:
         await session.initialize()
         result = await session.call_tool(name, arguments)
-        return dict(json.loads(result.content[0].text))
+        return str(result.content[0].text)
+
+
+async def mcp_call(env: Env, name: str, arguments: dict) -> dict:
+    return dict(json.loads(await mcp_text(env, name, arguments)))
 
 
 async def idle_release(env: Env, arguments: dict) -> tuple[int, int]:
@@ -75,10 +80,12 @@ def test_INV13_feedback_after_brief_applies_through_a_restarted_daemon(acme_copy
     acme_copy.service.close()
     workspace = str(acme_copy.repo())
     try:
-        brief = asyncio.run(mcp_call(acme_copy, "omni_brief", {"query": "can a paid order be cancelled", "workspace_path": workspace}))["result"]
+        brief = asyncio.run(mcp_text(acme_copy, "omni_brief", {"query": "can a paid order be cancelled", "workspace_path": workspace}))
+        retrieval_id = re.search(r"retrieval_id: (\S+)", brief)
+        assert retrieval_id and not brief.lstrip().startswith("{"), brief[:300]
         acme_copy.cli("stop")
         verdicts = [{"item_id": claim, "verdict": "incorrect"}]
-        answer = asyncio.run(mcp_call(acme_copy, "omni_feedback", {"retrieval_id": brief["retrieval_id"], "workspace_path": workspace,
+        answer = asyncio.run(mcp_call(acme_copy, "omni_feedback", {"retrieval_id": retrieval_id.group(1), "workspace_path": workspace,
                                                                     "verdicts": verdicts}))
     finally:
         acme_copy.cli("stop", check=False)
