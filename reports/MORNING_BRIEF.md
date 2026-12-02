@@ -1,8 +1,8 @@
 # Morning brief
 
-- Commit: `caf2bb2`; models: claude-sonnet-5-5; run window: ['2026-12-01T22:54:53', '2026-12-01T23:05:54'].
-- API spend: $6.73 of the $25.00 cap.
-- Runs completed: pilot 5/10, workweek 15/15, arena 48 (C0+C3 one attempt: 48; full design: 288).
+- Commit: `a7095bd`; models: claude-sonnet-5-5; run window: ['2026-12-01T22:54:53', '2026-12-02T03:06:14'].
+- API spend: $12.26 of the $25.00 cap.
+- Runs completed: pilot 5/10, workweek 15/15, arena 96 (C0+C3 one attempt: 48; full design: 288).
 
 ## Scorecard (C3 with OmniGraph vs C0 without)
 

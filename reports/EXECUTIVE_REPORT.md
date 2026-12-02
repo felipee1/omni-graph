@@ -1,6 +1,6 @@
 # OmniGraph v2: empirical proof (executive report)
 
-Commit `caf2bb2` · generated 2026-12-01T23:06:44 · API spend $6.73 · arena source `arena/results.jsonl` (48 runs). Every number below is computed by `scripts/collect_evidence.py` from JSON/JSONL files produced on this machine.
+Commit `a7095bd` · generated 2026-12-02T03:06:37 · API spend $12.26 · arena source `arena/results.jsonl` (96 runs). Every number below is computed by `scripts/collect_evidence.py` from JSON/JSONL files produced on this machine.
 
 ## Headline
 
@@ -21,6 +21,8 @@ Commit `caf2bb2` · generated 2026-12-01T23:06:44 · API spend $6.73 · arena so
 | Condition | Runs | Solved | Broke repos | Turns mean | Turns median | Turns P95 | Peak context | Mean context | Task tokens | + amortized extraction | + full extraction | Local tokens indexed | Extraction s | Cost | Cost / solved |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | C0 without Omni (home repo only) | 24 | 42% | 0% | 9 | 8 | 23 | 26,299 | 24,141 | 128,410 | 128,410 | 128,410 | 0 | 0.000 | $1.78 | $0.18 |
+| C1 all repos open | 24 | 71% | 0% | 11 | 10 | 22 | 27,783 | 25,068 | 140,191 | 140,191 | 140,191 | 0 | 0.000 | $2.04 | $0.12 |
+| C2 all repos + rules/knowledge file | 24 | 62% | 0% | 10 | 8 | 20 | 30,770 | 28,009 | 142,947 | 142,947 | 142,947 | 0 | 0.000 | $2.34 | $0.16 |
 | C3 with OmniGraph | 24 | 54% | 0% | 11 | 10 | 17 | 33,095 | 28,872 | 199,189 | 199,189 | 199,189 | 10,614 | 3.802 | $2.72 | $0.21 |
 
 ## Arena hypotheses H1–H8
@@ -28,13 +30,13 @@ Commit `caf2bb2` · generated 2026-12-01T23:06:44 · API spend $6.73 · arena so
 | H | Pass | C3 | Baseline | Diff | 95% lower | Wilcoxon p | Tasks |
 |---|---|---|---|---|---|---|---|
 | H1 | no | 0.167 | 0.167 | 0.000 | 0.000 | 1.000 | 6 |
-| H2 | no | nan | nan | nan | nan | 1.000 | 0 |
+| H2 | no | 0.167 | 0.667 | -0.500 | -0.833 | 0.109 | 6 |
 | H3 | yes | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 | 11 |
-| H4 | no | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 | 5 |
+| H4 | yes | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 | 5 |
 | H5 | yes | 0.750 | 0.250 | 0.500 | 0.000 | 0.180 | 4 |
 | H6 | no | 0.818 | 0.758 | 0.060 | -0.106 | 1.000 | 6 |
 | H7 | no | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 | 3 |
-| H8 | no | nan | nan | nan | nan | 1.000 | 0 |
+| H8 | no | 253685.000 | 159477.833 | 94207.167 | 63412.833 | 0.028 | 6 |
 
 ## Iterations, context and tokens
 
@@ -140,7 +142,7 @@ Scale perf: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.7202
 
 ## Limitations and threats to validity
 
-- Arena data source: arena/results.jsonl with 48 completed runs; models reported: claude-sonnet-5-5.
+- Arena data source: arena/results.jsonl with 96 completed runs; models reported: claude-sonnet-5-5.
 - Exploratory, not confirmatory: arena/PREREGISTRATION.md was not frozen before these runs, so they are not the M8 A1 evidence (PLAN 7.4).
 - One attempt per (task, condition) unless stated, on one Windows machine; small task counts make intervals wide.
 - Runs executed in parallel (see `jobs` in each record), so wall-clock seconds include contention; tokens, turns and cost are unaffected.
