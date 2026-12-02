@@ -1,6 +1,6 @@
 # Arena results
 
-Runs: 96 from `results.jsonl`; dry runs and infrastructure failures excluded.
+Runs: 188 from `results.jsonl`; dry runs and infrastructure failures excluded.
 
 | Hypothesis | Pass | C3 | Baseline | Difference | 95% lower bound | Wilcoxon p | Tasks |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -11,4 +11,4 @@ Runs: 96 from `results.jsonl`; dry runs and infrastructure failures excluded.
 | H5 | yes | 0.750 | 0.250 | +0.500 | +0.000 | 0.180 | 4 |
 | H6 | no | 0.818 | 0.758 | +0.060 | -0.106 | 1.000 | 6 |
 | H7 | no | 1.000 | 1.000 | +0.000 | +0.000 | 1.000 | 3 |
-| H8 | no | 253685.000 | 159477.833 | +94207.167 | +63412.833 | 0.028 | 6 |
+| H8 | no | 257483.167 | 169175.500 | +88307.667 | +55226.750 | 0.028 | 6 |

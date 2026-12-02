@@ -307,8 +307,9 @@ def brief(evidence: dict[str, Any]) -> str:
         "## Scorecard (C3 with OmniGraph vs C0 without)", "", table_md(["Measure", "Value", "Note"], [list(k) for k in kpis(evidence)]),
         f"Five-day workweek, day {final_day}: {outcome}.", "",
         "## Open", "", "- `reports/omni-empirical-proof.html` (interactive report)", "- `reports/EXECUTIVE_REPORT.md`", "- `arena/report.md` (H1–H8)", "",
-        "## Resume", "", "```powershell", "uv run python arena/run.py --model claude-sonnet-5-5 --conditions C0,C3 --attempts 1 --jobs 3 --out arena/results.jsonl",
-        "```", "", "Already completed runs are skipped; the global cost cap counts every `arena/*.jsonl` file.", ""])
+        "## Resume", "", "Stage 3 stopped when the account usage limit was reached during attempt 2, past the 8-hour wall budget. One command finishes attempts 2-3:", "",
+        "```powershell", "uv run python arena/run.py --model claude-sonnet-5-5 --conditions C0,C1,C2,C3 --attempts 3 --jobs 3 --max-cost-usd 25 --out arena/results.jsonl",
+        "```", "", "Completed runs are skipped; the cost cap counts every `arena/*.jsonl` file; a usage-limit reply stops the run and is retried next time.", ""])
 
 
 def main() -> None:

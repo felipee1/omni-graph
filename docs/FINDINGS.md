@@ -88,6 +88,30 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 08:10 — Overnight evidence mission: results (exploratory; preregistration not frozen)
+
+Model `claude-sonnet-5-5`; API spend $20.92 of $25; runs 22:54–03:18 (stopped twice by the account's 5-hour usage
+limit; the second stop ended Stage 3 past the 8-hour wall budget). Open `reports/omni-empirical-proof.html`,
+`reports/EXECUTIVE_REPORT.md`, `reports/MORNING_BRIEF.md`, `arena/report.md`.
+- Engine (8c540f7, M7 goals on goals-m7-perf.json): passed 35, failed 1 (P2.sync10 8.97 s, first cold sync; warm
+  1.2 s), pending 7, blocked 1. Scale P1 p50 105 ms / p95 204 ms, P3 574 MB.
+- Arena: 188 valid runs (attempt 1 for C0–C3 on all 24 tasks; attempt 2 for 92 of 96). Solved: C0 42%, C1 68%,
+  C2 62%, C3 52%. C3 wins on learned knowledge (category C 75% vs C0 25%, equal to C1/C2) and makes the fewest
+  exploration calls (4.2 vs 5.6 per run), but ties C0 on cross-repo changes (A 17% vs C1 67%), uses 59% more tokens than
+  C0 and costs $0.22 vs $0.18 per solved task. H3, H4, H5 pass; H1, H2, H6, H7, H8 fail.
+  Why A fails for C3: the brief names dependent files with repository-relative paths, so an agent with one repository
+  open cannot find the consumers on disk; and A1's hidden check requires the in-place rename that Acme's global rule
+  (shown by the brief) forbids, which the C3 agent followed. Both are recorded as findings, not fixed during the runs.
+- Workweek (5 days, same prompts): L0, L2 and L3 pass days 1–4; on day 5 (cross-repo fix in billing-worker) only L3
+  passes. L3 spends the most tokens (1.01M cumulative vs 0.77M L0, 0.72M L2, learning tokens included). Day 2 lesson
+  recommended CREATE (not NOOP) in the live run; day 4 conflicting rule caught at write; day 3 claim went stale.
+- Infrastructure exclusions (PLAN 7.4, all rerun or listed): 11 C3/L3 runs before the environment-resolution fix
+  (caf2bb2), 233 runs that returned the usage-limit message (the harness now stops on it).
+- Pending for the human: freeze the preregistration and rerun as the confirmatory M8 arena (these runs are
+  exploratory); decide whether briefs should give the on-disk location of dependent repositories (H1/H2); decide
+  whether A1's hidden check should accept the additive change that Acme's own rule requires (frozen task, human
+  decision); finish attempts 2–3 with the resume command in the morning brief; tags m2–m7 still waiting.
+
 ### 2026-12-01 23:00 — Product bug found by the arena: a workspace folder holding a repository got no environment
 
 Every C3 brief in the pilot and the first arena/L3 runs said "Nothing relevant was found" (`vectors: 0`). The agent

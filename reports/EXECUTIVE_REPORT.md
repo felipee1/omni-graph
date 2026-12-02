@@ -1,6 +1,6 @@
 # OmniGraph v2: empirical proof (executive report)
 
-Commit `a7095bd` · generated 2026-12-02T03:06:37 · API spend $12.26 · arena source `arena/results.jsonl` (96 runs). Every number below is computed by `scripts/collect_evidence.py` from JSON/JSONL files produced on this machine.
+Commit `8c6a577` · generated 2026-12-02T08:04:50 · API spend $20.92 · arena source `arena/results.jsonl` (188 runs). Every number below is computed by `scripts/collect_evidence.py` from JSON/JSONL files produced on this machine.
 
 ## Headline
 
@@ -8,10 +8,10 @@ Commit `a7095bd` · generated 2026-12-02T03:06:37 · API spend $12.26 · arena s
 |---|---|---|
 | Solved tasks, C3 vs C0 | +12 pp | paired over 24 tasks |
 | Runs breaking other repos | +0 pp | C3 minus C0 |
-| Iterations | +15% | mean turns, C3 vs C0 |
+| Iterations | +18% | mean turns, C3 vs C0 |
 | Peak context | +26% | largest prompt per run |
-| Total tokens | +55% | extraction LLM tokens = 0 (local indexing) |
-| Cost per solved task | $0.21 vs $0.18 | C3 vs C0 |
+| Total tokens | +59% | extraction LLM tokens = 0 (local indexing) |
+| Cost per solved task | $0.22 vs $0.18 | C3 vs C0 |
 | Brief latency at 256k vectors | P95 204 ms | P50 105 ms, daemon RSS 574 MB |
 
 ## With vs. without OmniGraph, by condition
@@ -20,10 +20,10 @@ Commit `a7095bd` · generated 2026-12-02T03:06:37 · API spend $12.26 · arena s
 
 | Condition | Runs | Solved | Broke repos | Turns mean | Turns median | Turns P95 | Peak context | Mean context | Task tokens | + amortized extraction | + full extraction | Local tokens indexed | Extraction s | Cost | Cost / solved |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| C0 without Omni (home repo only) | 24 | 42% | 0% | 9 | 8 | 23 | 26,299 | 24,141 | 128,410 | 128,410 | 128,410 | 0 | 0.000 | $1.78 | $0.18 |
-| C1 all repos open | 24 | 71% | 0% | 11 | 10 | 22 | 27,783 | 25,068 | 140,191 | 140,191 | 140,191 | 0 | 0.000 | $2.04 | $0.12 |
-| C2 all repos + rules/knowledge file | 24 | 62% | 0% | 10 | 8 | 20 | 30,770 | 28,009 | 142,947 | 142,947 | 142,947 | 0 | 0.000 | $2.34 | $0.16 |
-| C3 with OmniGraph | 24 | 54% | 0% | 11 | 10 | 17 | 33,095 | 28,872 | 199,189 | 199,189 | 199,189 | 10,614 | 3.802 | $2.72 | $0.21 |
+| C0 without Omni (home repo only) | 48 | 42% | 0% | 9 | 8 | 26 | 26,313 | 24,132 | 125,400 | 125,400 | 125,400 | 0 | 0.000 | $3.55 | $0.18 |
+| C1 all repos open | 47 | 68% | 0% | 11 | 10 | 23 | 27,792 | 25,061 | 141,971 | 141,971 | 141,971 | 0 | 0.000 | $4.01 | $0.13 |
+| C2 all repos + rules/knowledge file | 47 | 62% | 0% | 10 | 10 | 22 | 30,928 | 28,126 | 147,731 | 147,731 | 147,731 | 0 | 0.000 | $4.66 | $0.16 |
+| C3 with OmniGraph | 46 | 52% | 0% | 11 | 10 | 18 | 33,340 | 28,967 | 202,599 | 202,599 | 202,599 | 10,614 | 3.338 | $5.31 | $0.22 |
 
 ## Arena hypotheses H1–H8
 
@@ -36,7 +36,7 @@ Commit `a7095bd` · generated 2026-12-02T03:06:37 · API spend $12.26 · arena s
 | H5 | yes | 0.750 | 0.250 | 0.500 | 0.000 | 0.180 | 4 |
 | H6 | no | 0.818 | 0.758 | 0.060 | -0.106 | 1.000 | 6 |
 | H7 | no | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 | 3 |
-| H8 | no | 253685.000 | 159477.833 | 94207.167 | 63412.833 | 0.028 | 6 |
+| H8 | no | 257483.167 | 169175.500 | 88307.667 | 55226.750 | 0.028 | 6 |
 
 ## Iterations, context and tokens
 
@@ -93,30 +93,30 @@ Scale perf: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.7202
 
 | Task | Cat | Same prompt | C0 result | C0 broke | C0 turns | C0 peak ctx | C0 tokens | C0 cost | C0 wall | C3 result | C3 broke | C3 turns | C3 peak ctx | C3 tokens | C3 cost | C3 wall |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A1 | A | ✓ | fail | 0% | 13 | 28,407 | 182,669 | $0.09 | 19s | fail | 0% | 16 | 37,185 | 290,825 | $0.15 | 27s |
-| A2 | A | ✓ | fail | 0% | 25 | 32,911 | 225,000 | $0.14 | 28s | fail | 0% | 9 | 38,698 | 301,656 | $0.15 | 30s |
-| A3 | A | ✓ | fail | 0% | 5 | 25,417 | 120,105 | $0.06 | 11s | fail | 0% | 12 | 32,627 | 233,579 | $0.12 | 24s |
-| A4 | A | ✓ | fail | 0% | 4 | 23,181 | 91,349 | $0.05 | 8s | fail | 0% | 10 | 32,442 | 172,274 | $0.10 | 17s |
-| A5 | A | ✓ | fail | 0% | 4 | 23,360 | 91,199 | $0.05 | 10s | fail | 0% | 15 | 30,686 | 191,514 | $0.11 | 25s |
-| A6 | A | ✓ | pass | 0% | 26 | 35,028 | 269,973 | $0.15 | 31s | pass | 0% | 17 | 39,720 | 332,262 | $0.17 | 29s |
-| B1 | B | ✓ | pass | 0% | 9 | 25,941 | 120,628 | $0.07 | 13s | pass | 0% | 16 | 37,634 | 297,529 | $0.15 | 24s |
-| B2 | B | ✓ | fail | 0% | 13 | 27,498 | 125,167 | $0.09 | 17s | fail | 0% | 10 | 33,407 | 205,422 | $0.11 | 20s |
-| B3 | B | ✓ | pass | 0% | 11 | 27,399 | 150,426 | $0.08 | 18s | pass | 0% | 15 | 38,381 | 230,360 | $0.14 | 24s |
-| B4 | B | ✓ | pass | 0% | 10 | 27,430 | 175,480 | $0.09 | 19s | pass | 0% | 11 | 30,952 | 166,572 | $0.10 | 22s |
-| B5 | B | ✓ | pass | 0% | 13 | 28,227 | 177,158 | $0.10 | 21s | pass | 0% | 19 | 36,908 | 352,061 | $0.16 | 31s |
-| C1 | C | ✓ | fail | 0% | 10 | 25,117 | 94,901 | $0.06 | 13s | pass | 0% | 11 | 34,931 | 183,015 | $0.12 | 20s |
-| C2 | C | ✓ | fail | 0% | 11 | 25,421 | 144,802 | $0.07 | 17s | pass | 0% | 9 | 31,228 | 225,776 | $0.10 | 21s |
-| C3 | C | ✓ | pass | 0% | 15 | 31,137 | 247,557 | $0.12 | 31s | pass | 0% | 15 | 38,999 | 267,824 | $0.16 | 30s |
-| C4 | C | ✓ | fail | 0% | 13 | 26,504 | 122,168 | $0.08 | 18s | fail | 0% | 14 | 35,556 | 183,753 | $0.13 | 24s |
-| D1 | D | ✓ | fail (F1 0.67) | 0% | 5 | 25,002 | 94,859 | $0.06 | 9s | fail (F1 0.50) | 0% | 7 | 27,316 | 153,727 | $0.08 | 14s |
-| D2 | D | ✓ | pass (F1 1.00) | 0% | 3 | 23,076 | 45,427 | $0.04 | 5s | pass (F1 1.00) | 0% | 5 | 31,041 | 137,955 | $0.09 | 12s |
-| D3 | D | ✓ | fail (F1 0.33) | 0% | 4 | 23,173 | 67,894 | $0.04 | 6s | pass (F1 1.00) | 0% | 4 | 28,461 | 103,229 | $0.07 | 14s |
-| D4 | D | ✓ | fail (F1 0.80) | 0% | 6 | 27,571 | 97,657 | $0.07 | 13s | fail (F1 0.80) | 0% | 8 | 29,974 | 132,987 | $0.09 | 15s |
-| D5 | D | ✓ | fail (F1 0.89) | 0% | 5 | 25,131 | 94,660 | $0.06 | 11s | fail (F1 0.75) | 0% | 4 | 29,013 | 104,973 | $0.08 | 11s |
-| D6 | D | ✓ | fail (F1 0.86) | 0% | 6 | 24,187 | 69,727 | $0.05 | 11s | fail (F1 0.86) | 0% | 8 | 28,297 | 129,347 | $0.08 | 15s |
-| E1 | E | ✓ | pass | 0% | 4 | 22,743 | 89,637 | $0.04 | 6s | pass | 0% | 7 | 29,097 | 104,236 | $0.08 | 10s |
-| E2 | E | ✓ | pass | 0% | 7 | 24,545 | 93,421 | $0.06 | 10s | pass | 0% | 10 | 33,714 | 177,368 | $0.11 | 20s |
-| E3 | E | ✓ | pass | 0% | 4 | 22,766 | 89,968 | $0.05 | 9s | pass | 0% | 7 | 28,022 | 102,281 | $0.08 | 16s |
+| A1 | A | ✓ | fail | 0% | 11 | 27,827 | 153,416 | $0.08 | 17s | fail | 0% | 16 | 36,664 | 288,954 | $0.14 | 26s |
+| A2 | A | ✓ | fail | 0% | 26 | 33,606 | 210,413 | $0.14 | 29s | fail | 0% | 10 | 39,006 | 320,252 | $0.16 | 29s |
+| A3 | A | ✓ | fail | 0% | 5 | 26,040 | 121,662 | $0.07 | 12s | fail | 0% | 14 | 32,978 | 233,164 | $0.12 | 25s |
+| A4 | A | ✓ | fail | 0% | 4 | 23,054 | 90,890 | $0.05 | 9s | fail | 0% | 10 | 32,192 | 156,755 | $0.10 | 16s |
+| A5 | A | ✓ | fail | 0% | 4 | 23,755 | 92,054 | $0.05 | 11s | fail | 0% | 16 | 31,310 | 207,952 | $0.12 | 27s |
+| A6 | A | ✓ | pass | 0% | 26 | 35,538 | 289,558 | $0.16 | 35s | pass | 0% | 19 | 41,018 | 337,822 | $0.17 | 33s |
+| B1 | B | ✓ | pass | 0% | 9 | 26,520 | 122,488 | $0.07 | 13s | pass | 0% | 16 | 37,228 | 276,280 | $0.14 | 24s |
+| B2 | B | ✓ | fail | 0% | 13 | 27,753 | 139,216 | $0.09 | 21s | fail | 0% | 14 | 34,969 | 212,702 | $0.13 | 23s |
+| B3 | B | ✓ | pass | 0% | 10 | 27,236 | 150,502 | $0.08 | 17s | pass | 0% | 14 | 38,188 | 229,874 | $0.14 | 23s |
+| B4 | B | ✓ | pass | 0% | 8 | 26,088 | 134,842 | $0.07 | 15s | pass | 0% | 12 | 31,234 | 182,008 | $0.11 | 22s |
+| B5 | B | ✓ | pass | 0% | 13 | 28,024 | 190,288 | $0.10 | 25s | pass | 0% | 18 | 35,962 | 342,941 | $0.15 | 30s |
+| C1 | C | ✓ | fail | 0% | 10 | 25,130 | 94,909 | $0.06 | 13s | pass | 0% | 10 | 34,650 | 165,996 | $0.11 | 18s |
+| C2 | C | ✓ | fail | 0% | 12 | 25,936 | 121,104 | $0.07 | 16s | pass | 0% | 9 | 31,108 | 210,274 | $0.10 | 21s |
+| C3 | C | ✓ | pass | 0% | 16 | 31,150 | 233,027 | $0.12 | 31s | pass | 0% | 16 | 39,194 | 305,660 | $0.16 | 31s |
+| C4 | C | ✓ | fail | 0% | 13 | 26,415 | 121,957 | $0.08 | 17s | fail | 0% | 14 | 34,914 | 165,024 | $0.13 | 23s |
+| D1 | D | ✓ | fail (F1 0.67) | 0% | 5 | 25,083 | 94,920 | $0.06 | 9s | fail (F1 0.50) | 0% | 7 | 28,078 | 168,493 | $0.08 | 16s |
+| D2 | D | ✓ | pass (F1 1.00) | 0% | 2 | 23,378 | 45,728 | $0.04 | 6s | pass (F1 1.00) | 0% | 5 | 31,810 | 124,382 | $0.09 | 11s |
+| D3 | D | ✓ | fail (F1 0.33) | 0% | 4 | 23,202 | 67,964 | $0.04 | 7s | pass (F1 1.00) | 0% | 5 | 28,486 | 117,628 | $0.08 | 13s |
+| D4 | D | ✓ | fail (F1 0.80) | 0% | 6 | 26,322 | 84,356 | $0.07 | 14s | fail (F1 0.80) | 0% | 7 | 30,523 | 135,132 | $0.09 | 16s |
+| D5 | D | ✓ | fail (F1 0.89) | 0% | 5 | 24,478 | 93,898 | $0.06 | 10s | fail (F1 0.75) | 0% | 4 | 29,276 | 105,197 | $0.08 | 12s |
+| D6 | D | ✓ | fail (F1 0.86) | 0% | 6 | 24,398 | 81,466 | $0.06 | 11s | fail (F1 0.86) | 0% | 8 | 28,062 | 129,210 | $0.08 | 15s |
+| E1 | E | ✓ | pass | 0% | 4 | 22,775 | 78,680 | $0.04 | 6s | pass | 0% | 6 | 29,111 | 104,254 | $0.08 | 10s |
+| E2 | E | ✓ | pass | 0% | 8 | 24,906 | 106,048 | $0.06 | 12s | pass | 0% | 10 | 33,714 | 177,368 | $0.11 | 20s |
+| E3 | E | ✓ | pass | 0% | 4 | 22,900 | 90,205 | $0.05 | 9s | pass | 0% | 7 | 28,022 | 102,281 | $0.08 | 16s |
 
 ## Receipts
 
@@ -142,7 +142,7 @@ Scale perf: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.7202
 
 ## Limitations and threats to validity
 
-- Arena data source: arena/results.jsonl with 96 completed runs; models reported: claude-sonnet-5-5.
+- Arena data source: arena/results.jsonl with 188 completed runs; models reported: claude-sonnet-5-5.
 - Exploratory, not confirmatory: arena/PREREGISTRATION.md was not frozen before these runs, so they are not the M8 A1 evidence (PLAN 7.4).
 - One attempt per (task, condition) unless stated, on one Windows machine; small task counts make intervals wide.
 - Runs executed in parallel (see `jobs` in each record), so wall-clock seconds include contention; tokens, turns and cost are unaffected.
