@@ -1,6 +1,6 @@
 # OmniGraph: does it help an IDE agent?
 
-Commit `040d59e` · generated 2026-12-02T14:35:20 · API spend $11.81. Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.
+Commit `32c9808` · generated 2026-12-02T14:39:41 · API spend $11.81. Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.
 
 ## In plain terms
 

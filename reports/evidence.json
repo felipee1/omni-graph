@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-02T14:35:20",
- "commit": "040d59e",
+ "generated_at": "2026-12-02T14:39:41",
+ "commit": "32c9808",
  "spent_usd": 11.808253,
  "window": [
   "2026-12-02T08:42:29",
@@ -600,19 +600,19 @@
    {
     "goal": "P2.sync10",
     "status": "FAIL",
-    "value": "8.975",
+    "value": "9.335",
     "title": "Sync after 10 changed files (scale)"
    },
    {
     "goal": "P2.sync0",
     "status": "pass",
-    "value": "0.720",
+    "value": "0.777",
     "title": "Sync with no change (scale)"
    },
    {
     "goal": "P2.first",
     "status": "pass",
-    "value": "2.294",
+    "value": "2.324",
     "title": "Acme first index"
    },
    {
@@ -660,7 +660,7 @@
    {
     "goal": "P4",
     "status": "pass",
-    "value": "1655.800",
+    "value": "1659.450",
     "title": "Brief size P95 within the default token budget"
    },
    {
@@ -744,19 +744,19 @@
    {
     "goal": "P1.p50",
     "status": "pass",
-    "value": "104.829",
+    "value": "105.183",
     "title": "omni_brief latency P50 (scale)"
    },
    {
     "goal": "P1.p95",
     "status": "pass",
-    "value": "204.414",
+    "value": "205.063",
     "title": "omni_brief latency P95 (scale)"
    },
    {
     "goal": "P3",
     "status": "pass",
-    "value": "574.082",
+    "value": "577.141",
     "title": "Daemon memory after 1,000 briefs (scale)"
    },
    {
