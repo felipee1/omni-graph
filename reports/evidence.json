@@ -1,0 +1,829 @@
+{
+ "generated_at": "2026-12-01T22:54:43",
+ "commit": "151d12a",
+ "spent_usd": 0,
+ "dry_run": {
+  "records": 96,
+  "failures": 0,
+  "prompt_hash_mismatches": []
+ },
+ "engine": {
+  "source": "goals-m7-perf.json",
+  "commit": "8c540f7",
+  "date": "2026-12-02T01:36:14.219365+00:00",
+  "machine": {
+   "platform": "Windows-11-10.0.26300-SP0",
+   "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+   "cores": 12
+  },
+  "retrieval": {
+   "N0": {
+    "all": {
+     "ndcg@10": 0.6217852545235915,
+     "recall@20": 0.7166023166023165,
+     "mrr": 0.7445945945945946,
+     "queries": 37,
+     "silence": 0.3333333333333333,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.6107254411208806,
+     "recall@20": 0.5238095238095238,
+     "mrr": 0.8214285714285714,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.5600982619418177,
+     "recall@20": 0.6041666666666666,
+     "mrr": 0.65,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.5247197687308907,
+     "recall@20": 0.7978835978835979,
+     "mrr": 0.5777777777777777,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.8029563683990896,
+     "recall@20": 0.9285714285714286,
+     "mrr": 0.9285714285714286,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.7243608397476492,
+     "recall@20": 0.9166666666666666,
+     "mrr": 0.9166666666666666,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.599448969163523,
+     "recall@20": 0.7238095238095238,
+     "mrr": 0.7814814814814814,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 0.3333333333333333,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.18572185970841049,
+     "recall@20": 0.25,
+     "mrr": 0.16666666666666666,
+     "queries": 3
+    }
+   },
+   "N1": {
+    "all": {
+     "ndcg@10": 0.5209947601769388,
+     "recall@20": 0.724967824967825,
+     "mrr": 0.6277027027027028,
+     "queries": 37,
+     "silence": 0.5,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.4758505768922134,
+     "recall@20": 0.511904761904762,
+     "mrr": 0.6666666666666666,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.2843161314047322,
+     "recall@20": 0.6041666666666666,
+     "mrr": 0.26666666666666666,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.4725514378502553,
+     "recall@20": 0.8415343915343915,
+     "mrr": 0.6009259259259259,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.7334270204747947,
+     "recall@20": 0.9285714285714286,
+     "mrr": 0.75,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.7044285853086639,
+     "recall@20": 0.9583333333333334,
+     "mrr": 1.0,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.4735577922004335,
+     "recall@20": 0.7674603174603174,
+     "mrr": 0.5601851851851851,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 0.5,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.16422050894134133,
+     "recall@20": 0.25,
+     "mrr": 0.3333333333333333,
+     "queries": 3
+    }
+   },
+   "N2": {
+    "all": {
+     "ndcg@10": 0.5540755776812386,
+     "recall@20": 0.691055341055341,
+     "mrr": 0.5877627627627628,
+     "queries": 37,
+     "silence": 0.0,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.5500211216448532,
+     "recall@20": 0.5833333333333333,
+     "mrr": 0.5813492063492064,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.6435576105403553,
+     "recall@20": 0.875,
+     "mrr": 0.6458333333333333,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.4366917429704622,
+     "recall@20": 0.6187830687830688,
+     "mrr": 0.4790123456790123,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.6744232998612169,
+     "recall@20": 0.9285714285714286,
+     "mrr": 0.6119047619047618,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.6790133241307785,
+     "recall@20": 0.8333333333333334,
+     "mrr": 0.6875,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.412557287612511,
+     "recall@20": 0.5447089947089947,
+     "mrr": 0.4975308641975309,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 0.0,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.18456495446775448,
+     "recall@20": 0.16666666666666666,
+     "mrr": 0.3333333333333333,
+     "queries": 3
+    }
+   },
+   "v2": {
+    "all": {
+     "ndcg@10": 0.7441929972751596,
+     "recall@20": 0.8685971685971686,
+     "mrr": 0.8472972972972973,
+     "queries": 37,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.8881324694632224,
+     "recall@20": 0.9166666666666666,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.7946807337258115,
+     "recall@20": 1.0,
+     "mrr": 1.0,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.57039193772292,
+     "recall@20": 0.7468253968253968,
+     "mrr": 0.6388888888888888,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.9603806789785476,
+     "recall@20": 1.0,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.7533080330511105,
+     "recall@20": 0.7916666666666669,
+     "mrr": 0.9166666666666666,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.5701243259555719,
+     "recall@20": 0.7468253968253968,
+     "mrr": 0.6388888888888888,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.2526087678459739,
+     "recall@20": 0.6666666666666666,
+     "mrr": 0.3666666666666667,
+     "queries": 3
+    }
+   },
+   "A1": {
+    "all": {
+     "ndcg@10": 0.6965136140700385,
+     "recall@20": 0.7300514800514801,
+     "mrr": 0.8275418275418275,
+     "queries": 37,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.7827073083939649,
+     "recall@20": 0.6666666666666666,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.7687075895581031,
+     "recall@20": 0.8125,
+     "mrr": 1.0,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.5144414429131003,
+     "recall@20": 0.6309523809523809,
+     "mrr": 0.5529100529100528,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.9665848608572789,
+     "recall@20": 1.0,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.7260349144182617,
+     "recall@20": 0.7083333333333334,
+     "mrr": 0.9166666666666666,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.47336394495954465,
+     "recall@20": 0.566137566137566,
+     "mrr": 0.5529100529100529,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.2661448881316699,
+     "recall@20": 0.4166666666666667,
+     "mrr": 0.38095238095238093,
+     "queries": 3
+    }
+   },
+   "A2": {
+    "all": {
+     "ndcg@10": 0.653193646026524,
+     "recall@20": 0.8782496782496783,
+     "mrr": 0.8096846846846848,
+     "queries": 37,
+     "silence": 0.0,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.5784766491797404,
+     "recall@20": 0.9523809523809523,
+     "mrr": 0.8928571428571429,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.6810058587463333,
+     "recall@20": 0.875,
+     "mrr": 0.8,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.5208686537577961,
+     "recall@20": 0.7587301587301588,
+     "mrr": 0.737037037037037,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.9611003711072666,
+     "recall@20": 1.0,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.649800023363346,
+     "recall@20": 1.0,
+     "mrr": 0.7916666666666666,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.48049691061799116,
+     "recall@20": 0.7587301587301588,
+     "mrr": 0.7370370370370369,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 0.0,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.260681194109558,
+     "recall@20": 0.5,
+     "mrr": 0.375,
+     "queries": 3
+    }
+   },
+   "A3": {
+    "all": {
+     "ndcg@10": 0.7060703498905653,
+     "recall@20": 0.8618404118404118,
+     "mrr": 0.7806306306306307,
+     "queries": 37,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.8250904609446007,
+     "recall@20": 0.9166666666666666,
+     "mrr": 0.9047619047619049,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.6454404219599907,
+     "recall@20": 1.0,
+     "mrr": 0.675,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.5694096097244622,
+     "recall@20": 0.7468253968253968,
+     "mrr": 0.6666666666666666,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.9717968064883229,
+     "recall@20": 1.0,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.7467432782825983,
+     "recall@20": 0.7916666666666669,
+     "mrr": 0.9166666666666666,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.5287046254505436,
+     "recall@20": 0.7468253968253968,
+     "mrr": 0.5833333333333334,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.2526087678459739,
+     "recall@20": 0.5833333333333334,
+     "mrr": 0.3666666666666667,
+     "queries": 3
+    }
+   },
+   "A4": {
+    "all": {
+     "ndcg@10": 0.7294179254911091,
+     "recall@20": 0.8634491634491634,
+     "mrr": 0.8481981981981983,
+     "queries": 37,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "conceptual": {
+     "ndcg@10": 0.8624353587247233,
+     "recall@20": 0.9166666666666666,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "contract": {
+     "ndcg@10": 0.790373742734387,
+     "recall@20": 1.0,
+     "mrr": 1.0,
+     "queries": 4
+    },
+    "crossrepo": {
+     "ndcg@10": 0.5349137157564998,
+     "recall@20": 0.7256613756613757,
+     "mrr": 0.6425925925925926,
+     "queries": 9
+    },
+    "exact": {
+     "ndcg@10": 0.94856916650897,
+     "recall@20": 1.0,
+     "mrr": 1.0,
+     "queries": 7
+    },
+    "knowledge": {
+     "ndcg@10": 0.7526959063583153,
+     "recall@20": 0.7916666666666669,
+     "mrr": 0.9166666666666666,
+     "queries": 6
+    },
+    "multihop": {
+     "ndcg@10": 0.5593468086749533,
+     "recall@20": 0.7626984126984127,
+     "mrr": 0.6425925925925926,
+     "queries": 9
+    },
+    "ood": {
+     "queries": 0,
+     "silence": 1.0,
+     "silent_queries": 6
+    },
+    "pt": {
+     "ndcg@10": 0.2526087678459739,
+     "recall@20": 0.6666666666666666,
+     "mrr": 0.3666666666666667,
+     "queries": 3
+    }
+   }
+  },
+  "brief": {
+   "tokens_p95": 1655.8
+  },
+  "subsystems": {
+   "linking": {
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "ece": 0.13687943653446263,
+    "pairs": 17
+   },
+   "contracts": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "decoys_linked": 0
+   },
+   "impact": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "dynamic_unknown": 1.0,
+    "verdicts": 1.0
+   },
+   "dedup": {
+    "precision": 1.0,
+    "recall": 0.75,
+    "pairs": 11
+   },
+   "staleness": {
+    "logic_stale_rate": 1.0,
+    "reformat_stale_rate": 0.0,
+    "seeds": 20
+   },
+   "compaction": {
+    "invented_rejected": 1.0,
+    "dropped_flagged": 1.0,
+    "references_clean": 1.0,
+    "seeds": 15
+   },
+   "rollback": {
+    "identical": 1.0,
+    "files_identical": 1.0,
+    "rows_identical": 1.0,
+    "batches": 1
+   },
+   "doctor": {
+    "findings": 0
+   }
+  },
+  "perf": {
+   "acme_first_index_s": 2.294260499998927,
+   "sync_no_change_s": 0.7202607999934116,
+   "sync_10_files_s": 8.974554400003399,
+   "brief_p50_ms": 104.82924999814713,
+   "brief_p95_ms": 204.4144099985715,
+   "brief_p99_ms": 233.03324100692404,
+   "daemon_rss_mb": 574.08203125,
+   "index_peak_mb": 1037.5
+  },
+  "index_memory_mb": {
+   "startup": 5.0,
+   "extract": 74.2,
+   "resolve_calls": 163.3,
+   "link_contracts": 793.8,
+   "link_docs": 1037.5
+  },
+  "goals": [
+   {
+    "goal": "C1",
+    "status": "FAIL",
+    "value": "E2: SyntaxError: invalid non-printable character U+FEFF; E3: E3/E10 size: src 5718 non-blank lines; 1 findings; E4: [*] 1 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).; E10: E3/E10 size: src 5718 non-blank lines; 1 findings",
+    "title": "Engineering rules E1-E10 pass"
+   },
+   {
+    "goal": "C1.platforms",
+    "status": "pending",
+    "value": "needs ci",
+    "title": "E9 and R1 on macOS and Linux (CI matrix)"
+   },
+   {
+    "goal": "M1.baselines",
+    "status": "pass",
+    "value": "recorded: N0, N1, N2; BLOCKED N3: v0.8 imports fcntl and does not run on Windows",
+    "title": "Baseline numbers recorded"
+   },
+   {
+    "goal": "M1.frozen",
+    "status": "pass",
+    "value": "frozen set: 102 files recorded, 0 findings",
+    "title": "Frozen set matches docs/FREEZE.md"
+   },
+   {
+    "goal": "M1.review",
+    "status": "pending",
+    "value": "needs human",
+    "title": "Fixture, keys and labelled sets reviewed by a human"
+   },
+   {
+    "goal": "R1",
+    "status": "pass",
+    "value": "34/34 pass; known limitation UC06, UC24",
+    "title": "Scenario suite for the milestone's use cases"
+   },
+   {
+    "goal": "R2",
+    "status": "pass",
+    "value": "22/22 pass",
+    "title": "Invariant suite for the milestone's invariants"
+   },
+   {
+    "goal": "P2.sync10",
+    "status": "FAIL",
+    "value": "8.975",
+    "title": "Sync after 10 changed files (scale)"
+   },
+   {
+    "goal": "P2.sync0",
+    "status": "pass",
+    "value": "0.720",
+    "title": "Sync with no change (scale)"
+   },
+   {
+    "goal": "P2.first",
+    "status": "pass",
+    "value": "2.294",
+    "title": "Acme first index"
+   },
+   {
+    "goal": "Q1",
+    "status": "pass",
+    "value": "0.744; vs N2: diff +0.190, lower bound +0.090 (need > 0.05)",
+    "title": "nDCG@10 on the golden set"
+   },
+   {
+    "goal": "Q2",
+    "status": "pass",
+    "value": "0.869",
+    "title": "Recall@20"
+   },
+   {
+    "goal": "Q3",
+    "status": "pass",
+    "value": "0.847",
+    "title": "MRR"
+   },
+   {
+    "goal": "Q4",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Exact-identifier hit at rank 1"
+   },
+   {
+    "goal": "Q5",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Out-of-domain silence"
+   },
+   {
+    "goal": "Q6.coverage",
+    "status": "pass",
+    "value": "0.730",
+    "title": "Brief coverage at the default budget"
+   },
+   {
+    "goal": "Q6.precision",
+    "status": "pass",
+    "value": "0.483",
+    "title": "Brief precision at the default budget"
+   },
+   {
+    "goal": "P4",
+    "status": "pass",
+    "value": "1655.800",
+    "title": "Brief size P95 within the default token budget"
+   },
+   {
+    "goal": "Q7",
+    "status": "pass",
+    "value": "vs A1: diff +0.097, lower bound +0.017 (need > 0.0)",
+    "title": "Graph expansion gain on the multi-hop subset"
+   },
+   {
+    "goal": "Q8.reranker",
+    "status": "pass",
+    "value": "vs A2: diff +0.091, lower bound +0.030 (need > 0.0)",
+    "title": "Simplicity gate: reranker"
+   },
+   {
+    "goal": "Q8.trust",
+    "status": "pending",
+    "value": "vs A3: diff +0.007, lower bound +0.000 (need > 0.0); not gated: slice has 6 queries < 50 (PLAN 6.2)",
+    "title": "Simplicity gate: trust factor"
+   },
+   {
+    "goal": "Q8.lexical",
+    "status": "pending",
+    "value": "vs A4: diff +0.012, lower bound +0.000 (need > 0.0); not gated: slice has 7 queries < 50 (PLAN 6.2)",
+    "title": "Simplicity gate: lexical channel"
+   },
+   {
+    "goal": "L1.precision",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Doc-code linking precision at tau_hi"
+   },
+   {
+    "goal": "L1.recall",
+    "status": "pending",
+    "value": "0.667; deferred: pairs 17 < 100 (human decision)",
+    "title": "Doc-code linking recall"
+   },
+   {
+    "goal": "L1.ece",
+    "status": "pending",
+    "value": "0.137; deferred: pairs 17 < 100 (human decision)",
+    "title": "Doc-code linking calibration error"
+   },
+   {
+    "goal": "L2.precision",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Contract linking precision"
+   },
+   {
+    "goal": "L2.recall",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Contract linking recall"
+   },
+   {
+    "goal": "L2.decoys",
+    "status": "pass",
+    "value": "0.000",
+    "title": "Zero decoy contracts linked"
+   },
+   {
+    "goal": "L3.recall",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Impact recall on statically resolvable dependents"
+   },
+   {
+    "goal": "L3.precision",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Impact precision"
+   },
+   {
+    "goal": "L3.dynamic",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Dynamic sites listed under unknown coverage"
+   },
+   {
+    "goal": "P1.p50",
+    "status": "pass",
+    "value": "104.829",
+    "title": "omni_brief latency P50 (scale)"
+   },
+   {
+    "goal": "P1.p95",
+    "status": "pass",
+    "value": "204.414",
+    "title": "omni_brief latency P95 (scale)"
+   },
+   {
+    "goal": "P3",
+    "status": "pass",
+    "value": "574.082",
+    "title": "Daemon memory after 1,000 briefs (scale)"
+   },
+   {
+    "goal": "M4.holdout",
+    "status": "pending",
+    "value": "needs human",
+    "title": "Holdout (Zeta) run by a human at M4"
+   },
+   {
+    "goal": "K1.logic",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Seeded logic edits stale their claims"
+   },
+   {
+    "goal": "K1.reformat",
+    "status": "pass",
+    "value": "0.000",
+    "title": "Seeded reformat-only edits do not stale claims"
+   },
+   {
+    "goal": "K2.precision",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Deduplication precision"
+   },
+   {
+    "goal": "K2.recall",
+    "status": "pass",
+    "value": "0.750",
+    "title": "Deduplication recall"
+   },
+   {
+    "goal": "K3.invented",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Seeded invented references rejected"
+   },
+   {
+    "goal": "K3.dropped",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Seeded dropped clauses flagged"
+   },
+   {
+    "goal": "K4",
+    "status": "pass",
+    "value": "1.000",
+    "title": "Rollback restores byte-identical files and identical rows"
+   },
+   {
+    "goal": "R3",
+    "status": "pass",
+    "value": "0.000",
+    "title": "omni doctor after the full scenario suite"
+   },
+   {
+    "goal": "C2",
+    "status": "blocked",
+    "value": "BLOCKED: nightly Linux CI",
+    "title": "Mutation score on deciding modules"
+   }
+  ],
+  "goals_report": "goals-report.md"
+ },
+ "arena": {
+  "source": "arena/pilot.jsonl (pilot only)",
+  "runs": 0,
+  "models": [],
+  "commits": [],
+  "prompt_hash_mismatches": [],
+  "by_condition": {},
+  "by_category": {},
+  "deltas": {},
+  "hypotheses": [],
+  "context_curves": {},
+  "per_task": []
+ },
+ "pilot": null,
+ "longitudinal": {
+  "records": 0,
+  "prompt_hashes_identical_per_day": true,
+  "days": {}
+ },
+ "receipts": []
+}

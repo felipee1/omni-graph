@@ -42,7 +42,7 @@ def git_commit() -> str:
 def solved(run: dict[str, Any]) -> float:
     if run.get("category") == "D":
         return 1.0 if float(run.get("answer_f1") or 0.0) >= 0.999 else 0.0
-    return success(run)
+    return float(success(run))
 
 
 def stats(values: list[float]) -> dict[str, float | int | None]:
