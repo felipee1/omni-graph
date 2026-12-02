@@ -47,8 +47,10 @@ NOTES = [
     ("Order lookups by ID must also check the archive store, because the nightly job removes old orders from the live table.", ["orders-api:app/routes.py#get_order_endpoint"], "gotcha"),
     ("Request handlers must never read from the archive store; archived orders are only for reporting.", ["orders-api:app/routes.py#get_order_endpoint"], "rule"),
 ]
-DRY_LESSON = {"statement": "Orders older than the archive window are only in the ArchiveStore; lookups by ID must fall back to it.",
-              "anchors": ["orders-api:app/archive.py#archive_old_orders"]}
+def dry_lesson(day: int) -> dict[str, Any]:
+    days = 90 if day < 3 else 30
+    return {"statement": f"Orders older than {days} days are moved to the ArchiveStore by the nightly job; lookups by ID must fall back to it.",
+            "anchors": ["orders-api:app/archive.py#archive_old_orders"]}
 
 
 def fit(statement: str, limit: int = 600) -> str:
@@ -234,7 +236,7 @@ def run_day(week: Week, day: int, home_repo: str, theme: str) -> dict[str, Any]:
     record |= judge(day, home_repo, week.ws, week.root, week.base)
     if week.condition != "L0":
         reflection = {} if args.dry_run or not outcome.get("session_id") else agent(week.ws, week.base, REFLECT, args.model, 0.5, resume=str(outcome["session_id"]))
-        lesson = DRY_LESSON if args.dry_run else lesson_of(str(reflection.get("final_message", "")))
+        lesson = dry_lesson(day) if args.dry_run else lesson_of(str(reflection.get("final_message", "")))
         record |= {"lesson": lesson, "learned": week.remember(lesson, f"week-{week.condition}-day{day}"),
                    "extraction_llm_tokens": int(reflection.get("total_tokens", 0) or 0), "extraction_cost_usd": float(reflection.get("cost_usd", 0.0) or 0.0),
                    "reflection_iterations": reflection.get("iterations")}

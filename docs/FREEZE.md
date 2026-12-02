@@ -10,7 +10,9 @@ Refreshed 2026-12-01 after a third human decision (FINDINGS item 11): goals.toml
 
 Refreshed 2026-12-01 after a fourth human decision (FINDINGS items 4 and 11): goals.toml locks Q6.coverage >= 0.72 and Q6.precision >= 0.45 (train-fitted F2 cut, all test queries), and bench/keys/usecases.json accepts ADJUDICATE for UC22. No other frozen file changed.
 
-`04fe0c0a4d606afd4ea41f15faa93de92a23b670f671af0cda54440807724c73`  `arena/tasks/A1/hidden/test_a1.py`
+Refreshed 2026-12-02 after a fifth human decision (pre-registration fix before freezing, after the exploratory overnight arena): arena/tasks/A1/hidden/test_a1.py now matches Acme's additive-change rule (the event keeps `total` and adds `total_cents`; billing reads `total_cents`), where it previously required the in-place rename the rule forbids. Outside the frozen set in the same decision: A1's prompt, every task's workspace.toml (C0, C2 and C3 all open the five repositories; C1 removed) and arena/PREREGISTRATION.md (H2 and H8 against C0 and C2). No other frozen file changed.
+
+`261d85a706bc2ff741810b152af74a37817e1560a03782304c5fff48b4c25667`  `arena/tasks/A1/hidden/test_a1.py`
 `9dc5628ec54ea0d76316f806a1c51d9d2470acdb0fbe74e283969e36a658d651`  `arena/tasks/A2/hidden/test_a2.py`
 `f3064b792e036b2c56d7764e5d28bbcc4f11f8d1b1c893ae9e6c59b24f4e54bd`  `arena/tasks/A3/hidden/test_a3.py`
 `4b82ff5fcaa5345e64e557ec1754f33a63d38209d66b7f6d9db4f28962d5d380`  `arena/tasks/A4/hidden/test_a4.py`

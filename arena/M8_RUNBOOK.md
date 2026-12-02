@@ -39,7 +39,7 @@ Check one record per condition: `tool_calls` shows `mcp__omni__omni_brief` for C
 `turns`, `final_message` and `diff` are filled; `broke_repos` lists only Python repositories (the TypeScript storefront
 suite is not run by the judge). The pilot is not analysed and its results are not reused.
 
-## 4. Full arena (288 runs, up to 15 minutes each)
+## 4. Full arena (216 runs: C0, C2, C3 x 24 tasks x 3 attempts, up to 15 minutes each)
 
 ```powershell
 uv run python arena/run.py --model <model-id> --out arena/results.jsonl
@@ -89,7 +89,7 @@ uv run python arena/analyze.py --results arena/zeta-results.jsonl --out arena/ze
 Remove-Item Env:ARENA_ROOT
 ```
 
-X2 passes when H1, H3 and H5 hold in `arena/zeta-report.md` (the other hypotheses need C1 or C2 and are not run).
+X2 passes when H1, H3 and H5 hold in `arena/zeta-report.md` (the other hypotheses need C2 and are not run).
 
 ## 8. Close M8
 

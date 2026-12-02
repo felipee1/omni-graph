@@ -26,11 +26,15 @@ def importable(name):
         if str(path) not in sys.path:
             sys.path.insert(0, str(path))
 
-def test_A1_event_uses_total_cents():
+def test_A1_event_adds_total_cents_and_keeps_total():
     importable("orders-api")
-    from app.events import OrderCreated
+    from app.events import OrderCreated, build_order_created
+    from app.models import CartLine, Order
     assert "total_cents" in OrderCreated.__dataclass_fields__
-    assert "total" not in OrderCreated.__dataclass_fields__
+    assert "total" in OrderCreated.__dataclass_fields__
+    order = Order(order_id="ord_1", customer_id="c_1", lines=[CartLine("sku", 1, 0)], total=1250, currency="EUR")
+    event = build_order_created(order)
+    assert event.total_cents == 1250 and event.total == 1250
 
 
 def test_A1_billing_reads_total_cents():

@@ -72,12 +72,12 @@ def difference(runs: list[dict[str, Any]], categories: str, metric: str, first: 
 
 def hypotheses(runs: list[dict[str, Any]]) -> list[dict[str, object]]:
     h1 = difference(runs, "A", "success", "C3", "C0")
-    h2 = difference(runs, "A", "success", "C3", "C1")
+    h2 = difference(runs, "A", "success", "C3", "C2")
     h3 = difference(runs, "AB", "broke", "C3", "C0")
     h4, h4b = difference(runs, "B", "violations", "C3", "C0"), difference(runs, "B", "violations", "C3", "C2")
     h5, h6 = difference(runs, "C", "success", "C3", "C0"), difference(runs, "D", "f1", "C3", "C0")
     h7, h7t = difference(runs, "E", "success", "C3", "C0"), difference(runs, "E", "tokens", "C3", "C0")
-    h8 = difference(runs, "A", "tokens", "C3", "C1")
+    h8, h8b = difference(runs, "A", "tokens", "C3", "C0"), difference(runs, "A", "tokens", "C3", "C2")
     return [
         {"id": "H1", "pass": h1["diff"] >= 0.25 and h1["lower"] > 0, "detail": h1},
         {"id": "H2", "pass": h2["lower"] > -0.05, "detail": h2},
@@ -86,7 +86,7 @@ def hypotheses(runs: list[dict[str, Any]]) -> list[dict[str, object]]:
         {"id": "H5", "pass": h5["diff"] >= 0.30, "detail": h5},
         {"id": "H6", "pass": h6["diff"] >= 0.20, "detail": h6},
         {"id": "H7", "pass": h7["first"] >= h7["second"] - 0.05 and h7t["first"] <= 1.15 * h7t["second"], "detail": h7 | {"tokens": h7t}},
-        {"id": "H8", "pass": h8["first"] <= h8["second"], "detail": h8},
+        {"id": "H8", "pass": h8["first"] <= h8["second"] and h8b["first"] <= h8b["second"], "detail": h8 | {"vs_C2": h8b["second"]}},
     ]
 
 

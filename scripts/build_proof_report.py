@@ -11,7 +11,7 @@ from report_svg import grouped_bars, lines, stacked
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "reports"
 ORDER = ["C0", "C1", "C2", "C3"]
-NAMES = {"C0": "C0 without Omni (home repo only)", "C1": "C1 all repos open", "C2": "C2 all repos + rules/knowledge file",
+NAMES = {"C0": "C0 without OmniGraph (all repos open)", "C1": "C1 all repos open", "C2": "C2 without OmniGraph, static rules/knowledge file",
          "C3": "C3 with OmniGraph", "L0": "L0 stateless", "L2": "L2 growing CLAUDE.md", "L3": "L3 OmniGraph"}
 GLOSSARY = [
     ("nDCG@10", "How well the top 10 results are ordered, weighting the first positions most (1.0 = every relevant item at the top). It decides whether the agent sees the right code first."),
@@ -188,9 +188,9 @@ def limitations(evidence: dict[str, Any]) -> list[str]:
              "User-level Claude Code settings, plugins and hooks are excluded from every condition (--setting-sources project,local).",
              "The workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted as learning cost for L2 and L3.",
              "Day 4 notes and the conflicting rule are fixed text supplied by the harness, identical for L2 and L3.",
-             "Task-check conflict: A1's hidden check requires renaming `total` in place, while Acme's global rule (surfaced by the C3 brief) "
+             "Exploratory run 2026-12-01 only (fixed before the confirmatory design): A1's hidden check required renaming `total` in place, while Acme's global rule (surfaced by the C3 brief) "
              "says event fields are never renamed in place; the C3 agent followed the rule and kept both fields (see the A1 C3 record's final message).",
-             "Cross-repo reach: the brief names dependents with repository-relative paths (e.g. billing-worker/worker/handlers.py), not the "
+             "Exploratory run 2026-12-01 only (all conditions now have every repository open): the brief names dependents with repository-relative paths (e.g. billing-worker/worker/handlers.py), not the "
              "on-disk location of the other repositories, so a C3 agent with one repository open could see but not edit the consumers.",
              "Workweek reviewer policy: when OmniGraph flagged a new lesson as conflicting, the harness chose REJECT; on days 3-5 that kept "
              "the corrected 30-day lesson out even though the old 90-day claim was already stale (SUPERSEDE would have been right).",

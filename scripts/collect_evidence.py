@@ -247,7 +247,7 @@ def main() -> None:
     evidence = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": git_commit(), "spent_usd": spent,
                 "window": [stamps[0], stamps[-1]] if stamps else None,
                 "completed": {"pilot": len(pilot), "arena": len(results), "longitudinal": len(longitudinal)},
-                "planned": {"pilot": 10, "arena_c0_c3_one_attempt": 48, "arena_full": 288, "longitudinal": 15},
+                "planned": {"pilot": 10, "arena_c0_c3_one_attempt": 48, "arena_full": 216, "longitudinal": 15},
                 "dry_run": {"records": len(dry), "failures": sum(1 for r in dry if r.get("infrastructure_failure")),
                             "prompt_hash_mismatches": sorted({r["task"] for r in dry for o in dry if o["task"] == r["task"] and o["prompt_sha256"] != r["prompt_sha256"]})},
                 "engine": engine_section(), "arena": arena_section(arena_runs, source),

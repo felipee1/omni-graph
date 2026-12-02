@@ -88,6 +88,26 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 — Arena design fixes before freezing the pre-registration (fifth human decision)
+
+- Equal workspaces: every task's `workspace.toml` opens the same five repositories for C0, C2 and C3; C1 is removed;
+  `arena/PREREGISTRATION.md` (still a draft) and `arena/analyze.py` compare H2 against C2 and H8 against C0 and C2.
+  This deviates from PLAN 7's C0/C1 definitions by human decision. The overnight data moved to
+  `arena/exploratory-2026-12-01/` (the reports in `reports/` remain that run's snapshot).
+- A1: prompt and hidden check now follow Acme's additive rule (keep `total`, add `total_cents`, billing reads
+  `total_cents`). Validated: untouched fixture fails, the additive change passes, the in-place rename fails.
+  FREEZE.md refreshed with the note. Found while validating: the judge never set `BILLING_CONFIG`, so A1's billing
+  check (and any check that loads the billing config in-process) could not pass in any condition overnight; fixed.
+- C3 instruction: call `omni_brief` once for cross-repo, multi-file or unfamiliar tasks; `omni_feedback` only when an
+  item was wrong, outdated or missing (instruction now ~79 tokens).
+- Brief budget: lowering the default to 1500 kept Q6 (coverage 0.730, precision 0.487, P4 1454) but dropped the
+  storefront consumer from the UC03 brief (it needs ~2100) and failed UC03; the human chose to keep 2500.
+- Workweek: a conflict with an already stale claim now SUPERSEDEs it (dry run: day 3 30-day lesson superseded the stale
+  90-day claim); conflicts with live claims are still rejected.
+- Verified: arena dry run 72/72 (C0, C2, C3), 0 failures, identical hashes, resume skips all; workweek dry run 15/15;
+  workweek check self-test passes; test suite 56 passed, failures UC06 and UC24 (known) plus UC03 only while the budget
+  was 1500 (passes again at 2500).
+
 ### 2026-12-02 08:10 — Overnight evidence mission: results (exploratory; preregistration not frozen)
 
 Model `claude-sonnet-5-5`; API spend $20.92 of $25; runs 22:54–03:18 (stopped twice by the account's 5-hour usage

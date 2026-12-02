@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -34,8 +35,9 @@ PER_RUN_USD = 3.0
 LOCK = threading.Lock()
 LIMITED = threading.Event()
 OMNI_INSTRUCTION = (
-    "Before each task call omni_brief with workspace_path and an intent. Follow returned rules. "
-    "Fetch skills with omni_get only when they apply. Report outcomes with omni_feedback.\n"
+    "For cross-repo, multi-file, or unfamiliar tasks, call omni_brief once at the start (with workspace_path and intent) to get relevant "
+    "rules, contracts, and code locations. Follow returned rules. Fetch skills with omni_get only when needed. Call omni_feedback only when "
+    "a brief item was wrong, outdated, or missing.\n"
 )
 
 
@@ -127,10 +129,21 @@ def learn(home: Path, workspace: Path, draft: dict[str, Any], session: str) -> d
     except RuntimeError as error:
         if "choice_required" not in str(error):
             raise
-        omni(home, "tool", "omni_commit_knowledge", json.dumps(commit_args | {"ops": [{"op": "REJECT"}]}))
-        return {"op": "REJECT", "recommended": recommended.get("op"), "conflict_caught": True, "statement": draft["statement"],
-                "conflict": str(error)[-400:]}
+        stale = stale_candidate(home, str(error))
+        op = {"op": "SUPERSEDE", "target": stale} if stale else {"op": "REJECT"}
+        omni(home, "tool", "omni_commit_knowledge", json.dumps(commit_args | {"ops": [op]}))
+        return {"op": op["op"], "recommended": recommended.get("op"), "conflict_caught": True, "statement": draft["statement"],
+                "conflict": str(error)[-400:]} | ({"superseded": stale} if stale else {})
     return {"op": op["op"], "recommended": recommended.get("op"), "statement": draft["statement"]}
+
+
+def stale_candidate(home: Path, message: str) -> str:
+    ids = sorted(set(re.findall(r"\b[0-9A-HJKMNP-TV-Z]{26}\b", message)))
+    if not ids:
+        return ""
+    marks = ", ".join(f"'{i}'" for i in ids)
+    rows = omni(home, "sql", f"SELECT id FROM nodes WHERE id IN ({marks}) AND state = 'stale'", "--env", "acme").get("rows", [])
+    return str(rows[0][0]) if rows else ""
 
 
 def learn_traps(home: Path, workspace: Path) -> None:
@@ -240,7 +253,7 @@ def judge(task: Path, workspace: Path, message: str) -> dict[str, Any]:
         if repo.is_dir():
             shutil.rmtree(full / repo.name, ignore_errors=True)
             shutil.copytree(repo, full / repo.name)
-    env = dict(os.environ, ARENA_WORKSPACE=str(full))
+    env = dict(os.environ, ARENA_WORKSPACE=str(full), BILLING_CONFIG=str(full / "billing-worker" / "config" / "app.yml"))
     hidden = task / "hidden"
     result: dict[str, Any] = {"answer_f1": answer_f1(task, message), "hidden_passed": False, "hidden_log": ""}
     if hidden.is_dir():
@@ -332,7 +345,7 @@ def pending(args: argparse.Namespace) -> list[tuple[Path, str, int]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--conditions", default="C0,C1,C2,C3")
+    parser.add_argument("--conditions", default="C0,C2,C3")
     parser.add_argument("--attempts", type=int, default=3)
     parser.add_argument("--tasks", default="")
     parser.add_argument("--model", default="")

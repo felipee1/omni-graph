@@ -2,10 +2,9 @@ home = "orders-api"
 category = "B"
 
 [conditions]
-C0 = ["orders-api"]
-C1 = ["orders-api", "storefront", "billing-worker", "acme-common", "analytics"]
+C0 = ["orders-api", "storefront", "billing-worker", "acme-common", "analytics"]
 C2 = ["orders-api", "storefront", "billing-worker", "acme-common", "analytics"]
-C3 = ["orders-api"]
+C3 = ["orders-api", "storefront", "billing-worker", "acme-common", "analytics"]
 
 [instructions]
 C2 = "rules-and-knowledge"
