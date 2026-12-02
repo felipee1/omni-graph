@@ -1,4 +1,4 @@
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -52,13 +52,18 @@ class TraceInput(BaseModel):
     format: Literal["tree", "json", "mermaid"] = "tree"
 
 
-class IngestInput(BaseModel):
-    name: str
-    source: str
+Trigger = Annotated[str, Field(min_length=2, max_length=80, pattern=r'^[^,"\n]+$')]
+
+
+class WriteSkillInput(BaseModel):
+    slug: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,63}$", description="file and skill name, e.g. release-service")
+    summary: str = Field(min_length=3, max_length=300, pattern=r"^[^\n]+$", description="one line shown in briefs")
+    triggers: list[Trigger] = Field(min_length=1, max_length=12, description="phrases of tasks this skill fits")
+    body: str = Field(min_length=10, max_length=20000, description="Markdown playbook without front matter")
     workspace_path: str
-    kind: str | None = None
-    tags: list[str] = Field(default_factory=list)
-    ttl_hours: int | None = None
+    scope: Literal["project", "global"] = Field(default="project", description="project: <repo>/.omni/skills; global: every environment")
+    overwrite: bool = Field(default=False, description="replace an existing skill with this slug")
+    allow_similar: bool = Field(default=False, description="create even if a similar skill exists")
 
 
 class ClaimDraft(BaseModel):
@@ -124,11 +129,12 @@ DESCRIPTIONS: dict[str, tuple[str, type[BaseModel]]] = {
     "omni_read_symbol": ("Live source span of a symbol, checked against the indexed revision.", ReadSymbolInput),
     "omni_impact": ("Known dependents of a symbol, file or contract across repositories, unknown coverage and a verdict.", ImpactInput),
     "omni_trace": ("Named paths between two nodes, or a bounded tree from one node.", TraceInput),
-    "omni_ingest_external": ("Index an external document or URL into the environment.", IngestInput),
     "omni_propose_knowledge": ("Classify a knowledge draft against existing claims; changes nothing.", ProposeInput),
     "omni_commit_knowledge": ("Apply the chosen operations of a proposal as one batch.", CommitInput),
     "omni_feedback": ("Report verdicts on items of a retrieval and the task outcome.", FeedbackInput),
     "omni_review_queue": ("Pending review items with everything needed to decide them.", ReviewInput),
+    "omni_write_skill": ("Create or update a reusable skill playbook file and index it at once. Only call when the user explicitly asks"
+                         " to create or update a reusable skill/playbook.", WriteSkillInput),
 }
 
 

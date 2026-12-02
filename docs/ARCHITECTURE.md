@@ -131,6 +131,9 @@ compare-and-set on each node's revision and state, so concurrent edits are never
 - Near-exact merges of proposed claims with identical anchors are applied automatically; everything else becomes a
   review item (`omni_review_queue`).
 - Skills are consolidated by complete-link clustering (0.5 × manifest cosine + 0.5 × section overlap, cut 0.67).
+  New ones written by `omni_write_skill` are checked first: a manifest cosine of 0.65 or more against an existing
+  skill returns `similar_skill` with the matches, so the agent updates that skill instead; the file is written
+  atomically and only that file is reconciled, so it is live without `omni sync`.
 - Gates: G1 coverage and G2 faithfulness flag; G3 consistency flags a conflict and blocks auto-apply (an approval can
   override it); G4 grounding (invented names or paths) rejects; G5 history; G6 size ratio.
 - Every applied batch records the rows and files it touched; `omni rollback <batch>` restores them byte-identically,

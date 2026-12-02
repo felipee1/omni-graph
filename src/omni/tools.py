@@ -8,7 +8,6 @@ from omni.briefing import omni_brief, omni_search
 from omni.envs import Service, ToolError
 from omni.extract.common import sha
 from omni.schemas import (
-    DESCRIPTIONS,
     BriefInput,
     CommitInput,
     FeedbackInput,
@@ -19,6 +18,7 @@ from omni.schemas import (
     ReviewInput,
     SearchInput,
     TraceInput,
+    WriteSkillInput,
 )
 from omni.trust import lower_bound, node_trust
 
@@ -120,17 +120,12 @@ def omni_read_symbol(service: Service, args: ReadSymbolInput) -> dict[str, Any]:
             "code": "\n".join(lines[first - 1 : last]), "drift": drift}
 
 
-def not_built(service: Service, args: BaseModel) -> dict[str, Any]:
-    raise ToolError("not_implemented", f"{type(args).__name__} is planned for a later milestone")
-
-
 TOOLS: dict[str, tuple[type[BaseModel], Any]] = {
     "omni_brief": (BriefInput, omni_brief),
     "omni_search": (SearchInput, omni_search),
     "omni_get": (GetInput, omni_get),
     "omni_read_symbol": (ReadSymbolInput, omni_read_symbol),
 }
-TOOLS |= {name: (model, not_built) for name, (_, model) in DESCRIPTIONS.items() if name not in TOOLS}
 
 
 def dispatch(service: Service, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
@@ -138,10 +133,12 @@ def dispatch(service: Service, name: str, arguments: dict[str, Any]) -> dict[str
     from omni.feedback import omni_feedback, omni_review_queue
     from omni.impact import omni_impact, omni_trace
     from omni.knowledge import omni_propose_knowledge
+    from omni.skill_write import omni_write_skill
 
     tools = TOOLS | {"omni_impact": (ImpactInput, omni_impact), "omni_trace": (TraceInput, omni_trace),
                      "omni_propose_knowledge": (ProposeInput, omni_propose_knowledge), "omni_commit_knowledge": (CommitInput, omni_commit_knowledge),
-                     "omni_feedback": (FeedbackInput, omni_feedback), "omni_review_queue": (ReviewInput, omni_review_queue)}
+                     "omni_feedback": (FeedbackInput, omni_feedback), "omni_review_queue": (ReviewInput, omni_review_queue),
+                     "omni_write_skill": (WriteSkillInput, omni_write_skill)}
     if name not in tools:
         raise ToolError("not_found", f"unknown tool {name}")
     model, handler = tools[name]

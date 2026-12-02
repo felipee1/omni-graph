@@ -18,7 +18,8 @@ First public release.
 - Retrieval with BM25, dense search, reciprocal rank fusion, a calibrated reranker with a relevance floor, trust
   weighting, bounded personalised PageRank expansion with explanation paths, and MMR packing.
 - MCP server with `omni_brief` (Markdown brief within a token budget chosen by intent), `omni_search`, `omni_get`,
-  `omni_read_symbol`, `omni_impact`, `omni_trace`, knowledge write tools, feedback and a review queue.
+  `omni_read_symbol`, `omni_impact`, `omni_trace`, knowledge write tools, feedback, a review queue and
+  `omni_write_skill` (writes and indexes a skill playbook on request, refusing near-duplicates and silent overwrites).
 - Knowledge write path with NLI-based deduplication and conflict detection, and an `ADJUDICATE` band left to the agent.
 - Sleep consolidation behind gates G1–G6 with exact rollback.
 - `omni export` and `omni import` for team onboarding (snapshot without personal logs, or a knowledge-only pack).
@@ -33,6 +34,6 @@ First public release.
 - A rule that contradicts existing knowledge in different words is not always flagged at write time; unconfirmed
   rules are never shown as mandatory.
 - At 30 repositories, the first sync after 10 changed files can take about 9 s on a cold disk cache (1.2 s warm).
-- `omni_ingest_external` is planned and returns `not_implemented`.
+- Ingesting external documents and URLs (`omni_ingest_external` in the RFC) is deferred to v1.1.
 
 [1.0.0]: https://github.com/<your-username>/omni-graph/releases/tag/v1.0.0

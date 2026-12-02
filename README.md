@@ -119,6 +119,7 @@ JSONL pack of confirmed team knowledge instead. See [docs/TEAM_SHARING.md](docs/
 | `omni_impact`, `omni_trace` | Who breaks if this changes; how two things are connected |
 | `omni_propose_knowledge`, `omni_commit_knowledge` | Learn a fact with deduplication and conflict checks |
 | `omni_feedback`, `omni_review_queue` | Report wrong or missing items; review proposed merges |
+| `omni_write_skill` | Save a reusable playbook when you ask for one; live in briefs at once |
 
 Full schemas: [docs/TOOLS.md](docs/TOOLS.md).
 

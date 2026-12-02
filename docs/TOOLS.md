@@ -11,11 +11,11 @@ with `uv run omni tools --markdown > TOOLS.md`; the install test (UC02) checks t
 | `omni_read_symbol` | The exact source of a symbol, with optional context lines |
 | `omni_impact` | Dependents of a symbol, file or contract, with the path to each |
 | `omni_trace` | The strongest paths between two items |
-| `omni_ingest_external` | Planned: returns `not_implemented` in v1.0.0 |
 | `omni_propose_knowledge` | Check a learned fact against existing knowledge and get a recommended operation |
 | `omni_commit_knowledge` | Apply the chosen operations to a proposal |
 | `omni_feedback` | Mark brief items helpful, irrelevant, incorrect, outdated or missing |
 | `omni_review_queue` | Pending merges, re-verifications and link candidates |
+| `omni_write_skill` | Create or update a skill file (`<repo>/.omni/skills/` or the global folder) and index it at once; refuses near-duplicates (manifest cosine ≥ 0.65) and silent overwrites. Only on the user's explicit request |
 
 Every tool takes `workspace_path`, which selects the environment of the repository (or folder of repositories) the
 agent is working in.

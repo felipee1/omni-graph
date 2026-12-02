@@ -14,9 +14,11 @@ OmniGraph runs on your machine and keeps your code there.
 - **Exports.** `omni export` removes query logs and the personal review queue and compacts the file before you share
   it. Learned knowledge, code, and feedback verdicts are included, so treat an export like the source code it
   describes ([docs/TEAM_SHARING.md](docs/TEAM_SHARING.md)).
-- **What an agent can do.** MCP tools read the graph and write knowledge claims; they never edit your code. The one
-  exception is an approved skill consolidation, which rewrites the `.omni/skills/*.md` files it merges; every such
-  batch is recorded and `omni rollback` restores the files byte-identically.
+- **What an agent can do.** MCP tools read the graph and write knowledge claims; they never edit your code. Two
+  tools write Markdown skill files: `omni_write_skill` creates or, with `overwrite=true`, replaces one
+  `.omni/skills/<slug>.md` (the slug is validated, so it cannot leave that folder; a replaced file is kept under
+  `.omni-graph/archive/`), and an approved skill consolidation
+  rewrites the files it merges, which `omni rollback` restores byte-identically.
 
 ## Reporting a vulnerability
 

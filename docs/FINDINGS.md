@@ -86,7 +86,36 @@ Newest entries first.
    **Blocks:** C2.
 
 
+15. **UC02 key after `omni_write_skill` (open).** The v1.0.0 tool surface replaces the unimplemented
+   `omni_ingest_external` (deferred to v1.1) with `omni_write_skill`, still 11 tools. `bench/keys/usecases.json`
+   (frozen) still lists `omni_ingest_external`, so UC02 fails at its tool-list check; the auto-mode classifier
+   blocked the agent from editing the frozen key. To apply: replace `"omni_ingest_external"` with
+   `"omni_write_skill"` in UC02 of `bench/keys/usecases.json`, add a seventh-decision paragraph to
+   `docs/FREEZE.md`, rewrite the hashes with `scripts/check_frozen.py --write`, then rerun UC02.
+   Options: apply as described; or keep the stub (UC02 passes, the MCP list keeps a tool that returns not_implemented).
+
 ## Log
+
+### 2026-12-02 — `omni_write_skill` for v1.0.0
+
+Human decision: add `omni_write_skill` and drop the `omni_ingest_external` stub from the MCP list (deferred to v1.1).
+- Input: slug (`^[a-z0-9][a-z0-9-]{0,63}$`, so no path escapes), one-line summary, 1–12 triggers without commas or
+  quotes (the front-matter parser and sleep's merge read them as an inline list), Markdown body, scope
+  `project` (`<repo>/.omni/skills/`) or `global` (`<home>/global/sources/skills/`), `overwrite`, `allow_similar`.
+- Guards: `exists` if the slug exists at this scope (without overwrite) or anywhere else in the environment (skill keys
+  are per environment); `similar_skill` with the matches when a new skill's manifest cosine to an existing one is
+  >= 0.65. Measured on the seven Acme skills plus three probes (bge-small): unrelated pairs 0.50–0.61 with one at
+  0.65 (release-service vs http-handler-howto), endpoint duplicates 0.67–0.82, sum vs add 0.90.
+- Write: atomic (temporary file, then replace); a replaced file is copied to `.omni-graph/archive/` first. Only that
+  file is reconciled; `pending_links` is reset to 0 when it was 0 before, so the next `omni sync` does not relink the
+  environment (skills take no part in call, contract or doc linking).
+- Tests UC34 (4): created skill is in the brief and `omni_get` playbook at once and a following sync changes 0 files;
+  a near-duplicate of `new-rest-endpoint` is refused, then created with allow_similar; overwrite required, previous
+  text archived, a same slug from another project refused; global scope serves every project.
+- Verification: ruff, mypy --strict, vulture, size (src 5,951 lines), deps, comments, frozen, test names clean.
+  `omni goals --milestone M7`: passed 33, failed 3 (UC02 pending the key change in Needs human 15, which also fails
+  C1 and R1; P2.sync10 cold cache as before), pending 7, blocked 1. Tests 65 passed, UC02 plus the known UC06 and
+  UC24 failing, 202 s.
 
 ### 2026-12-02 — v1.0.0 release preparation
 

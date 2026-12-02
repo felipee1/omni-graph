@@ -2,12 +2,12 @@
 
 | Goal | Status | Value | Title |
 | --- | --- | --- | --- |
-| C1 | pass | all pass | Engineering rules E1-E10 pass |
+| C1 | FAIL | E9: win32: 67/68 tests pass | Engineering rules E1-E10 pass |
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 | M1.baselines | pass | recorded: N0, N1, N2; BLOCKED N3: v0.8 imports fcntl and does not run on Windows | Baseline numbers recorded |
 | M1.frozen | pass | frozen set: 102 files recorded, 0 findings | Frozen set matches docs/FREEZE.md |
 | M1.review | pending | needs human | Fixture, keys and labelled sets reviewed by a human |
-| R1 | pass | 34/34 pass; known limitation UC06, UC24 | Scenario suite for the milestone's use cases |
+| R1 | FAIL | 33/34 pass; failing UC02; known limitation UC06, UC24 | Scenario suite for the milestone's use cases |
 | R2 | pass | 22/22 pass | Invariant suite for the milestone's invariants |
 | P2.sync10 | FAIL | 9.335 | Sync after 10 changed files (scale) |
 | P2.sync0 | pass | 0.777 | Sync with no change (scale) |
@@ -47,4 +47,4 @@
 | R3 | pass | 0.000 | omni doctor after the full scenario suite |
 | C2 | blocked | BLOCKED: nightly Linux CI | Mutation score on deciding modules |
 
-passed 35, failed 1, pending 7, blocked 1
+passed 33, failed 3, pending 7, blocked 1

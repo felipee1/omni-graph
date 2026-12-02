@@ -72,19 +72,6 @@ Named paths between two nodes, or a bounded tree from one node.
 | `k` | integer | no |  |
 | `format` | string | no |  |
 
-## `omni_ingest_external`
-
-Index an external document or URL into the environment.
-
-| Parameter | Type | Required | Description |
-| --- | --- | --- | --- |
-| `name` | string | yes |  |
-| `source` | string | yes |  |
-| `workspace_path` | string | yes |  |
-| `kind` | string or null | no |  |
-| `tags` | array | no |  |
-| `ttl_hours` | integer or null | no |  |
-
 ## `omni_propose_knowledge`
 
 Classify a knowledge draft against existing claims; changes nothing.
@@ -129,3 +116,18 @@ Pending review items with everything needed to decide them.
 | `kind` | string or null | no |  |
 | `limit` | integer | no |  |
 | `cursor` | string or null | no |  |
+
+## `omni_write_skill`
+
+Create or update a reusable skill playbook file and index it at once. Only call when the user explicitly asks to create or update a reusable skill/playbook.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `slug` | string | yes | file and skill name, e.g. release-service |
+| `summary` | string | yes | one line shown in briefs |
+| `triggers` | array | yes | phrases of tasks this skill fits |
+| `body` | string | yes | Markdown playbook without front matter |
+| `workspace_path` | string | yes |  |
+| `scope` | string | no | project: <repo>/.omni/skills; global: every environment |
+| `overwrite` | boolean | no | replace an existing skill with this slug |
+| `allow_similar` | boolean | no | create even if a similar skill exists |
