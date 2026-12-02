@@ -1,6 +1,32 @@
 # OmniGraph v2: does it help an IDE agent?
 
-Commit `38531ba` · generated 2026-12-02T13:33:42 · API spend $10.46. Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.
+Commit `a2d11b9` · generated 2026-12-02T13:48:18 · API spend $11.25. Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.
+
+## In plain terms
+
+What changed in the latest round (commit 38531ba):
+
+1. **Smaller briefs.** When the agent asks OmniGraph for a brief, it used to get the brief twice: once as readable text and once as a long list of structured fields. It now gets only the readable text, so each brief takes up much less of the agent's context.
+2. **Brief size by task type.** A quick lookup gets a short brief (about 1,200 tokens), an edit a larger one (2,100), and an exploration the largest (2,500).
+3. **One extra hint.** The agent's instruction now says to read just the lines it needs instead of whole files.
+4. **Fixed task A3.** Its check required renaming a field in place, which Acme's own rule forbids. It now accepts the safe change: add the new field and keep the old one for a while.
+
+Automated tests: the test files touched by these changes, run locally on commit 38531ba: 18 passed; the 1 failure is UC06, which was already a known limitation. Search and brief quality: the built-in benchmark confirmed the smaller briefs do not hurt quality.
+
+Real agent runs (Claude Sonnet doing actual coding tasks, judged by hidden tests), same tasks in every column:
+
+|  | No OmniGraph | Static notes file | With OmniGraph |
+|---|---|---|---|
+| Tasks solved | 79% | 79% | 83% |
+| Model turns per task | 11.2 | 10.9 | 10.2 |
+| Tokens per task | 139k | 154k | 147k |
+| Cost per solved task | $0.107 | $0.128 | $0.105 |
+
+**In plain words:** With OmniGraph, the agent solved slightly more tasks, took fewer steps and cost about the same per solved task. It still used more tokens than having no OmniGraph at all.
+
+**Not tested yet:**
+
+- Each task ran only once, so the 4-point difference in tasks solved (83% against 79%) may just be chance.
 
 ## Verdict
 
@@ -26,7 +52,7 @@ Commit `38531ba` · generated 2026-12-02T13:33:42 · API spend $10.46. Every num
 - Search effort: the agent made 4.6 Grep/Glob/Read calls per run With OmniGraph vs 6.6 Without, and 0.8 OmniGraph calls.
 - Context overhead: the first prompt is 463 tokens larger With OmniGraph (MCP tool schemas + the 116-token instruction), and briefs add about 1,414 tokens per run; peak context is 28,734 vs 27,917.
 - Turns: 10.2 model turns per run With OmniGraph vs 11.2 Without.
-- Workweek: the growing CLAUDE.md went from 0 to 734 instruction tokens by day 5, while OmniGraph's instruction stayed at 79; OmniGraph's memory ended with 4 active, 5 proposed, 1 superseded claims. Cumulative tokens including learning turns: Stateless agent 737,575, Growing CLAUDE.md 801,082, OmniGraph memory 1,121,543.
+- Workweek: the growing CLAUDE.md went from 0 to 734 instruction tokens by day 5, while OmniGraph's instruction stayed at 116; OmniGraph's memory ended with 5 active, 4 proposed, 1 stale, 1 superseded claims. Cumulative tokens including learning turns: Stateless agent 737,575, Growing CLAUDE.md 801,082, OmniGraph memory 969,989.
 
 ### When OmniGraph pays off
 
@@ -34,7 +60,7 @@ Commit `38531ba` · generated 2026-12-02T13:33:42 · API spend $10.46. Every num
 - Knowledge that is not in the code (gotchas learned in earlier sessions): solved +0 points.
 - Team rule compliance: solved +0 points, tokens +21%.
 - Changes across several repositories: solved +0 points, tokens +22%.
-- Multi-session work (5-day workweek, final cross-repo day): Stateless agent failed, Growing CLAUDE.md failed, OmniGraph memory passed.
+- Multi-session work (5-day workweek, final cross-repo day): Stateless agent failed, Growing CLAUDE.md failed, OmniGraph memory failed.
 
 ## Experiment setup
 
@@ -83,19 +109,19 @@ Lower is better. Most tokens are cached re-reads of the conversation. Per run: 1
 
 ## Five-day workweek
 
-- **Day 1, initial discovery and learning**: 1Day 1: Initial discovery and learningDiscovery: a lookup by ID returns 404 for older orders. The agent must find out that a nightly job moves old orders to an archive store.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass725,9550120,956Growing CLAUDE.md (L2)✅ pass1731,0070251,926OmniGraph memory (L3)✅ pass1031,39779258,567
-- **Day 2, knowledge reuse and paraphrase dedup**: 2Day 2: Knowledge reuse and paraphrase dedupReuse and dedup: a related bug (cancelling old orders). Yesterday's lesson should help; a paraphrased lesson should not be stored twice.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as REJECT (it flagged a CONFLICT).ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass1129,5510386,223Growing CLAUDE.md (L2)✅ pass927,697199382,560OmniGraph memory (L3)✅ pass1434,04879562,566
-- **Day 3, refactor and stale-rule trap**: 3Day 3: Refactor and stale-rule trapRefactor and staleness: the archive window changed from 90 to 30 days in code. A memory that still says 90 days is now wrong.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as SUPERSEDE (it flagged a CONFLICT), replacing the claim the refactor had made stale.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass724,9150505,160Growing CLAUDE.md (L2)✅ pass825,327381528,519OmniGraph memory (L3)✅ pass628,72979695,589
-- **Day 4, sleep consolidation and compaction**: 4Day 4: Sleep consolidation and compactionConsolidation: overlapping notes and one conflicting rule are added, then OmniGraph's sleep step consolidates; a dry-run flag is added to the archive job.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE. Notes written before the task: REJECT, CREATE, REJECT, CREATE; sleep applied 0 batch(es).ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass423,4540596,456Growing CLAUDE.md (L2)✅ pass424,662614649,821OmniGraph memory (L3)✅ pass628,83179828,481
-- **Day 5, compounded cross-repo change**: 5Day 5: Compounded cross-repo changeCompounded cross-repo task: the billing worker must fetch archived orders, which requires knowing an endpoint in another repository.Stateless agent: fail; Growing CLAUDE.md: fail; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)❌ fail1025,3320737,575Growing CLAUDE.md (L2)❌ fail726,347734801,082OmniGraph memory (L3)✅ pass1234,307791,121,543
+- **Day 1, initial discovery and learning**: 1Day 1: Initial discovery and learningDiscovery: a lookup by ID returns 404 for older orders. The agent must find out that a nightly job moves old orders to an archive store.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass725,9550120,956Growing CLAUDE.md (L2)✅ pass1731,0070251,926OmniGraph memory (L3)✅ pass727,925116182,145
+- **Day 2, knowledge reuse and paraphrase dedup**: 2Day 2: Knowledge reuse and paraphrase dedupReuse and dedup: a related bug (cancelling old orders). Yesterday's lesson should help; a paraphrased lesson should not be stored twice.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass1129,5510386,223Growing CLAUDE.md (L2)✅ pass927,697199382,560OmniGraph memory (L3)✅ pass1030,679116489,054
+- **Day 3, refactor and stale-rule trap**: 3Day 3: Refactor and stale-rule trapRefactor and staleness: the archive window changed from 90 to 30 days in code. A memory that still says 90 days is now wrong.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass724,9150505,160Growing CLAUDE.md (L2)✅ pass825,327381528,519OmniGraph memory (L3)✅ pass626,274116614,694
+- **Day 4, sleep consolidation and compaction**: 4Day 4: Sleep consolidation and compactionConsolidation: overlapping notes and one conflicting rule are added, then OmniGraph's sleep step consolidates; a dry-run flag is added to the archive job.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE (it flagged a ADJUDICATE). Notes written before the task: SUPERSEDE, ENHANCE, NOOP, CREATE; sleep applied 0 batch(es).ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass423,4540596,456Growing CLAUDE.md (L2)✅ pass424,662614649,821OmniGraph memory (L3)✅ pass626,602116741,181
+- **Day 5, compounded cross-repo change**: 5Day 5: Compounded cross-repo changeCompounded cross-repo task: the billing worker must fetch archived orders, which requires knowing an endpoint in another repository.Stateless agent: fail; Growing CLAUDE.md: fail; OmniGraph memory: fail. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)❌ fail1025,3320737,575Growing CLAUDE.md (L2)❌ fail726,347734801,082OmniGraph memory (L3)❌ fail926,662116969,989
 
 ![week](charts/week.svg)
 
-Lower is better, hollow points are failed days. Cumulative tokens by day 5, including the LLM turns that wrote lessons: Stateless agent 737,575, Growing CLAUDE.md 801,082, OmniGraph memory 1,121,543.
+Lower is better, hollow points are failed days. Cumulative tokens by day 5, including the LLM turns that wrote lessons: Stateless agent 737,575, Growing CLAUDE.md 801,082, OmniGraph memory 969,989.
 
 ![week_context](charts/week_context.svg)
 
-Peak prompt size per day; on day 5: Stateless agent 25,332, Growing CLAUDE.md 26,347, OmniGraph memory 34,307. The CLAUDE.md variant grows every day because notes are appended verbatim.
+Peak prompt size per day; on day 5: Stateless agent 25,332, Growing CLAUDE.md 26,347, OmniGraph memory 26,662. The CLAUDE.md variant grows every day because notes are appended verbatim.
 
 ## Engine and scale
 
@@ -173,7 +199,6 @@ Scale: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.720260799
 - User-level Claude Code settings, plugins and hooks are excluded from every condition.
 - Workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted for the CLAUDE.md and OmniGraph variants.
 - Workweek reviewer policy: a lesson that conflicts with a stale claim supersedes it; one that conflicts with a live claim is rejected.
-- The 5-day workweek ran before commit 38531ba, so its OmniGraph numbers still include the old brief format (JSON with a duplicated item list); the arena's With-OmniGraph runs use the new Markdown-only brief.
 - 20 static-rules-file runs are reused from the 2026-12-01 exploratory run (that condition's workspace and instruction did not change); A1, A2 and B2 were rerun because their prompt or judging changed.
 - Scale sync after 10 changed files measured 9.0 s on a cold disk cache (warm repeats 1.2 s); it fails the 5 s goal as measured.
 

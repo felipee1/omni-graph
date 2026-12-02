@@ -24,12 +24,17 @@ from report_sections import (
     week_charts,
 )
 from report_text import (
+    LATEST_CHANGES,
+    TESTS_NOTE,
     bottom_line,
     callouts,
     diagnosis,
     drivers,
     hypothesis_card,
+    not_tested,
     payoff,
+    plain_rows,
+    plain_words,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,11 +96,21 @@ def setup_card(evidence: dict[str, Any]) -> str:
     return "<div class='setup'>" + "".join(f"<div><b>{escape(a)}</b><br>{escape(b)}</div>" for a, b in items) + "</div>"
 
 
+def plain_html(evidence: dict[str, Any]) -> str:
+    head, rows = plain_rows(evidence)
+    changes = "".join(f"<li><b>{escape(a)}.</b> {escape(b)}</li>" for a, b in LATEST_CHANGES)
+    missing = "".join(f"<li>{escape(x)}</li>" for x in not_tested(evidence)) or "<li>Nothing open.</li>"
+    return (f"<div class='card plain'><h3>In plain terms</h3><p class='muted'>What changed in the latest round (commit 38531ba):</p><ol>{changes}</ol>"
+            f"<p>{escape(TESTS_NOTE)}</p><p>Real agent runs (Claude Sonnet doing actual coding tasks, judged by hidden tests), same tasks in every column:</p>"
+            f"{table(head, [[escape(c) for c in r] for r in rows])}<p><b>In plain words:</b> {escape(plain_words(evidence))}</p>"
+            f"<p class='muted'>Not tested yet:</p><ul>{missing}</ul></div>")
+
+
 def verdict_html(evidence: dict[str, Any]) -> str:
     def block(title: str, items: list[str]) -> str:
         return f"<h3>{escape(title)}</h3><ul>" + "".join(f"<li>{escape(i)}</li>" for i in items) + "</ul>"
     strip = "".join(f"<div class='kpi {s}'>{escape(a)}<b>{escape(b)}</b><span>{escape(c)}</span></div>" for a, b, c, s in kpis(evidence))
-    return (f"<div class='kpis'>{strip}</div><div class='card verdict'>{block('Bottom line', bottom_line(evidence))}"
+    return (f"{plain_html(evidence)}<div class='kpis'>{strip}</div><div class='card verdict'>{block('Bottom line', bottom_line(evidence))}"
             f"{block('Why it happened', drivers(evidence))}{block('When OmniGraph pays off, and when it does not', payoff(evidence))}</div>")
 
 
@@ -139,6 +154,15 @@ def strip_tags(text: str) -> str:
     return re.sub(r"<[^>]+>", "", text).replace("&amp;", "&").replace("&#x27;", "'").replace("&quot;", '"')
 
 
+def plain_md(evidence: dict[str, Any]) -> str:
+    head, rows = plain_rows(evidence)
+    changes = "\n".join(f"{i}. **{a}.** {b}" for i, (a, b) in enumerate(LATEST_CHANGES, 1))
+    missing = "\n".join(f"- {x}" for x in not_tested(evidence)) or "- Nothing open."
+    return (f"## In plain terms\n\nWhat changed in the latest round (commit 38531ba):\n\n{changes}\n\n{TESTS_NOTE}\n\n"
+            "Real agent runs (Claude Sonnet doing actual coding tasks, judged by hidden tests), same tasks in every column:\n\n"
+            f"{table_md(head, rows)}\n**In plain words:** {plain_words(evidence)}\n\n**Not tested yet:**\n\n{missing}\n")
+
+
 def markdown(evidence: dict[str, Any]) -> str:
     arena, week, notes = evidence["arena"], evidence["longitudinal"], callouts(evidence)
     rows, _ = task_rows(arena)
@@ -149,6 +173,7 @@ def markdown(evidence: dict[str, Any]) -> str:
     cases = [f"- **{i['label']}, task {i['task']}**: {diagnosis(i)}" for i in evidence["receipts"]]
     out = [f"# OmniGraph v2: does it help an IDE agent?\n\nCommit `{evidence['commit']}` · generated {evidence['generated_at']} · API spend ${evidence['spent_usd']:.2f}. "
            "Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.\n",
+           plain_md(evidence),
            "## Verdict\n\n" + table_md(["Measure", "Value", "Note", "Direction"], [list(k) for k in kpis(evidence)]),
            "### Bottom line\n\n" + "\n".join(f"- {x}" for x in bottom_line(evidence)), "\n### Why it happened\n\n" + "\n".join(f"- {x}" for x in drivers(evidence)),
            "\n### When OmniGraph pays off\n\n" + "\n".join(f"- {x}" for x in payoff(evidence)),

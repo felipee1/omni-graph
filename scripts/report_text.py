@@ -253,3 +253,59 @@ def week_callouts(week: dict[str, Any]) -> dict[str, str]:
 
 def callouts(evidence: dict[str, Any]) -> dict[str, str]:
     return engine_callouts(evidence["engine"]) | arena_callouts(evidence) | week_callouts(evidence["longitudinal"])
+
+
+LATEST_CHANGES = [
+    ("Smaller briefs", "When the agent asks OmniGraph for a brief, it used to get the brief twice: once as readable text and once as a long "
+                       "list of structured fields. It now gets only the readable text, so each brief takes up much less of the agent's context."),
+    ("Brief size by task type", "A quick lookup gets a short brief (about 1,200 tokens), an edit a larger one (2,100), and an exploration the largest (2,500)."),
+    ("One extra hint", "The agent's instruction now says to read just the lines it needs instead of whole files."),
+    ("Fixed task A3", "Its check required renaming a field in place, which Acme's own rule forbids. It now accepts the safe change: add the new field "
+                      "and keep the old one for a while."),
+]
+TESTS_NOTE = ("Automated tests: the test files touched by these changes, run locally on commit 38531ba: 18 passed; the 1 failure is UC06, "
+              "which was already a known limitation. Search and brief quality: the built-in benchmark confirmed the smaller briefs do not hurt quality.")
+PLAIN_NAMES = {"C0": "No OmniGraph", "C2": "Static notes file", "C3": "With OmniGraph"}
+
+
+def plain_rows(evidence: dict[str, Any]) -> tuple[list[str], list[list[str]]]:
+    by = evidence["arena"].get("by_condition", {})
+    present = [c for c in ("C0", "C2", "C3") if by.get(c)]
+    rows = [["Tasks solved"] + [fmt(by[c]["pass_rate"], "pct") for c in present],
+            ["Model turns per task"] + [f"{mean_of(by[c], 'iterations'):.1f}" for c in present],
+            ["Tokens per task"] + [f"{mean_of(by[c], 'total_tokens') / 1000:.0f}k" for c in present],
+            ["Cost per solved task"] + [f"${by[c]['cost_per_solved_usd']:.3f}" if by[c].get("cost_per_solved_usd") else "n/a" for c in present]]
+    return [""] + [PLAIN_NAMES[c] for c in present], rows
+
+
+def compare(mine: float, base: float, more: str, less: str, same: str, tolerance: float = 0.05) -> str:
+    if base and abs(mine / base - 1) <= tolerance:
+        return same
+    return more if mine > base else less
+
+
+def plain_words(evidence: dict[str, Any]) -> str:
+    by = evidence["arena"].get("by_condition", {})
+    if not by.get("C0") or not by.get("C3"):
+        return "Not enough paired runs yet."
+    a, b = by["C0"], by["C3"]
+    solved = compare(b["pass_rate"], a["pass_rate"], "solved slightly more tasks", "solved fewer tasks", "solved about as many tasks", 0.02)
+    turns = compare(mean_of(b, "iterations"), mean_of(a, "iterations"), "took more steps", "took fewer steps", "took about as many steps")
+    cost = compare(b.get("cost_per_solved_usd") or 0, a.get("cost_per_solved_usd") or 0, "cost more per solved task",
+                   "cost less per solved task", "cost about the same per solved task")
+    tokens = compare(mean_of(b, "total_tokens"), mean_of(a, "total_tokens"), "It still used more tokens than having no OmniGraph at all.",
+                     "It also used fewer tokens than having no OmniGraph at all.", "It used about as many tokens as having no OmniGraph at all.", 0.02)
+    return f"With OmniGraph, the agent {solved}, {turns} and {cost}. {tokens}"
+
+
+def not_tested(evidence: dict[str, Any]) -> list[str]:
+    arena, week = evidence["arena"], evidence["longitudinal"]
+    by = arena.get("by_condition", {})
+    found = []
+    if not week.get("lean_brief_l3", False):
+        found.append("The 5-day workweek's OmniGraph runs predate the smaller briefs.")
+    if arena.get("max_attempt", 1) <= 1 and by.get("C0") and by.get("C3"):
+        gap = abs(by["C3"]["pass_rate"] - by["C0"]["pass_rate"]) * 100
+        found.append(f"Each task ran only once, so the {gap:.0f}-point difference in tasks solved "
+                     f"({fmt(by['C3']['pass_rate'], 'pct')} against {fmt(by['C0']['pass_rate'], 'pct')}) may just be chance.")
+    return found

@@ -214,7 +214,7 @@ def done_keys(out: Path) -> set[tuple[int, str]]:
     if out.exists():
         for line in out.read_text(encoding="utf-8").splitlines():
             record = json.loads(line)
-            if not record.get("infrastructure_failure"):
+            if not record.get("infrastructure_failure") and not record.get("superseded"):
                 keys.add((int(record["day"]), record["condition"]))
     return keys
 

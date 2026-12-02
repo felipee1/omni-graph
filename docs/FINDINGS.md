@@ -88,6 +88,22 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 — Workweek L3 rerun with the smaller brief; plain-language summary in the reports
+
+L3 rerun on the current harness (L0 and L2 rows kept; old L3 rows marked `superseded`); spend $0.79. Days 1–4 pass;
+day 5 now fails (it passed in both earlier runs), so all three conditions fail day 5. Cumulative tokens with learning:
+OmniGraph 0.97M (was 1.12M), stateless 0.74M, CLAUDE.md 0.80M. Causes found in the day-5 record:
+- The day-4 harness note "Request handlers must never read from the archive store" was stored as a rule (CREATE, no
+  conflict detected, same as in the earlier runs) and the brief listed it under Mandatory rules; this time the agent
+  obeyed it and stopped instead of adding the archive fallback.
+- The prompt mentions 404, so the brief ran with intent `debug` and the new 1200-token budget; the archive endpoint was
+  not in it. The earlier passing runs used 2500.
+- Product bug: re-registering a repository at a new path (the harness moves orders-api out of the workspace on day 5)
+  updates the registry but not `projects.root_path`; `omni_read_symbol` then reads the old path and raises an unhandled
+  FileNotFoundError ("Internal server error" over MCP). Not fixed in this round.
+- Reports: an "In plain terms" summary now opens `reports/EXECUTIVE_REPORT.md` and the HTML verdict section (changes of
+  38531ba, what was tested, results table, plain-words verdict, open items computed from evidence.json).
+
 ### 2026-12-02 — Leaner MCP brief, budgets by intent, A3 fix; C3 rerun
 
 Commit 38531ba (human decision for A3, FREEZE.md refreshed): `omni_brief` over MCP returns only the Markdown brief

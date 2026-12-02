@@ -36,6 +36,14 @@ def real(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [r for r in runs if not r.get("dry_run") and not r.get("infrastructure_failure") and not r.get("superseded")]
 
 
+LEAN_BRIEF = "38531ba"
+
+
+def includes(commit: str, ancestor: str = LEAN_BRIEF) -> bool:
+    done = subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, commit], cwd=ROOT, capture_output=True, timeout=30)
+    return done.returncode == 0
+
+
 def git_commit() -> str:
     return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip()
 
@@ -154,7 +162,7 @@ def arena_section(runs: list[dict[str, Any]], source: str) -> dict[str, Any]:
     hashes = defaultdict(set)
     for run in runs:
         hashes[run["task"]].add(run["prompt_sha256"])
-    return {"source": source, "runs": len(runs), "models": sorted({str(r.get("model_reported") or r.get("model")) for r in runs}),
+    return {"source": source, "runs": len(runs), "max_attempt": max((int(r.get("attempt", 1)) for r in runs), default=0), "models": sorted({str(r.get("model_reported") or r.get("model")) for r in runs}),
             "commits": sorted({str(r.get("commit")) for r in runs}), "prompt_hash_mismatches": sorted(t for t, h in hashes.items() if len(h) > 1),
             "by_condition": {c: condition_summary([r for r in runs if r["condition"] == c]) for c in conditions},
             "by_category": {cat: {c: condition_summary([r for r in runs if r["condition"] == c and r["category"] == cat]) for c in conditions}
@@ -213,7 +221,9 @@ def longitudinal_section(records: list[dict[str, Any]]) -> dict[str, Any]:
             "setup_extraction": {k: record[k] for k in ("extraction_wall_seconds", "extraction_peak_rss_mb", "extraction_local_tokens_indexed",
                                                         "extraction_nodes", "extraction_edges") if k in record}}
     hashes_ok = all(len({r.get("prompt_sha256") for r in records if r["day"] == d}) == 1 for d in {r["day"] for r in records})
-    return {"records": len(records), "prompt_hashes_identical_per_day": hashes_ok, "days": {str(k): v for k, v in sorted(days.items())}}
+    l3 = [r for r in records if r["condition"] == "L3"]
+    return {"records": len(records), "prompt_hashes_identical_per_day": hashes_ok, "days": {str(k): v for k, v in sorted(days.items())},
+            "lean_brief_l3": bool(l3) and all(includes(str(r.get("commit"))) for r in l3)}
 
 
 def run_card(run: dict[str, Any]) -> dict[str, Any]:

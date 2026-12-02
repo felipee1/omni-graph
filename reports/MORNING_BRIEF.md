@@ -1,7 +1,7 @@
 # Morning brief
 
-- Commit `38531ba`; model claude-sonnet-5-5; window ['2026-12-02T08:42:29', '2026-12-02T13:32:59'].
-- API spend for these runs: $10.46. Arena runs 52 new + 20 reused; workweek 15/15.
+- Commit `a2d11b9`; model claude-sonnet-5-5; window ['2026-12-02T08:42:29', '2026-12-02T13:46:52'].
+- API spend for these runs: $11.25. Arena runs 52 new + 20 reused; workweek 15/15.
 
 ## Verdict
 
