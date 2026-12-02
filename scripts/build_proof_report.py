@@ -222,7 +222,7 @@ def receipt_html(item: dict[str, Any]) -> str:
     def side(name: str) -> str:
         card = item[name]
         receipts = "".join(f"<p class='muted'>{escape(r['tool'])} (turn {r['turn']})</p><pre>{escape(r['text'])}</pre>" for r in card.get("receipts", []))
-        return (f"<div class='side'><h4>{escape(NAMES[name])}</h4><p>{'solved' if card['solved'] else 'not solved'} · {fmt(card['iterations'], 'int')} turns · "
+        return (f"<div class='side'><h3>{escape(NAMES[name])}</h3><p>{'solved' if card['solved'] else 'not solved'} · {fmt(card['iterations'], 'int')} turns · "
                 f"peak context {fmt(card['peak_context_tokens'], 'int')} · {fmt(card['total_tokens'], 'int')} tokens · {fmt(card['cost_usd'], 'usd')}</p>"
                 f"<p class='muted'>Tools: {escape(' → '.join(card['tools'][:30]))}</p>{receipts}"
                 f"<details><summary>Final diff</summary><pre>{escape(card['diff'] or '(no changes)')}</pre></details>"
@@ -249,7 +249,7 @@ def html(evidence: dict[str, Any], svgs: dict[str, str]) -> str:
     goals = [[g["goal"], g["status"], g["value"][:120], g["title"]] for g in engine.get("goals", [])]
     tabs = [("Overview", f"<div class='card'>{svgs['pass']}</div><div class='card'>{svgs['broke']}</div><div class='card'>{table_html(CONDITION_HEAD, condition_rows(arena))}</div>"),
             ("Iterations & context", f"<div class='card'>{svgs['iterations']}</div><div class='card'>{svgs['context']}</div><div class='card'>{svgs['tokens']}</div>"),
-            ("Engine", f"<div class='card'>{svgs['retrieval']}</div><div class='card'>{svgs['ablation']}</div><div class='card'><h3>Goals ({escape(str(engine.get('goals_report')))} from {escape(str(engine.get('source')))})</h3>{table_html(['Goal', 'Status', 'Value', 'Title'], goals)}</div>"),
+            ("Engine", f"<div class='card'>{svgs['retrieval']}</div><div class='card'>{svgs['ablation']}</div><div class='card'><h2>Goals ({escape(str(engine.get('goals_report')))} from {escape(str(engine.get('source')))})</h2>{table_html(['Goal', 'Status', 'Value', 'Title'], goals)}</div>"),
             ("5-day workweek", f"<div class='card'>{svgs['week']}</div><div class='card'>{svgs['week_context']}</div><div class='card'>{table_html(WEEK_HEAD, week_rows(week))}</div>"),
             ("Task by task", f"<div class='card'>{table_html(TASK_HEAD, task_rows(arena))}</div>"),
             ("Receipts", "".join(receipt_html(r) for r in evidence["receipts"]) or "<p class='muted'>No paired runs yet.</p>"),
