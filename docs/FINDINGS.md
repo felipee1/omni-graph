@@ -46,14 +46,21 @@ Newest entries first.
    This single failure also fails R1 (16/17 use cases) and E9 inside C1 (28/29 tests on win32).
    **Blocks:** R1 (UC06) and C1 (its E9 part counts the same failing test). The fourth attempt above (card words)
    left `publish_order_created` at rank 12.
-8. **Scale performance goals not measured (P1, P2.sync10, P2.sync0, P3).** The scale fixture index (201k symbols,
-   ~945k calls, 51k sections) takes 1–2 hours to build on this machine; the build was stopped by Claude Code
-   because the system was critically low on memory, and the run instructions say not to restart it unattended.
-   An earlier partial build (M2 code) reached 3,209 of 4,560 files before it was stopped for being stale.
-   `omni bench --blocked perf=<reason>` records the suite as blocked; Acme first index (P2.first) is still measured
-   (2.4 s, pass). Action: run `uv run omni bench --suites perf` on a machine with ≥16 GB free (or with
-   `CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1`), then `uv run omni goals --milestone M4 --results <file>`.
-   **Blocks:** P1.p50, P1.p95, P2.sync10, P2.sync0, P3.
+8. **Scale performance: P1 still above its limit; decision needed on the rerank depth (RFC 9.4 / 18.2).** The human
+   scale run (commit 179ff8b) measured P2.first 2.8 s, P2.sync0 0.52 s (pass), P2.sync10 10.8 s, P1 p50 1,468 ms /
+   p95 1,735 ms, P3 745 MB (fail). After the fixes of 2026-12-01 (log), measured on the same scale build:
+   P2.sync10 1.27 s, P2.sync0 0.44 s, P3 582 MB (pass); P1 through the daemon p50 173 ms / p95 272 ms (fail, limit
+   150 / 250). The cross-encoder over 25 candidates costs ~100 ms per brief on this machine (RFC 9.4 budget: ~80 ms);
+   the INT8 model's scores depend on batch composition, so it cannot be re-batched without changing results.
+   Measured with the rerank depth at 15 (RFC 18.2: "the brief degrades to reranking the top 15"): scale briefs
+   in-process p50 99 ms / p95 211 ms (25: 155 / 264); Acme quality Q1 0.744 (25: 0.730), Q2 0.869 (0.851),
+   Q3 0.847 (0.853), Q8.reranker lower bound +0.030 (+0.010), all passing. These Acme numbers are on the test split,
+   so they must not be the reason to choose 15.
+   Options: (a) depth 15 always (simplest; deterministic; RFC's degraded mode becomes the default); (b) depth 25,
+   dropping to 15 when the measured rerank time exceeds 80 ms on the machine (RFC literal; results then depend on
+   the machine, which makes benches and tests timing-dependent); (c) keep 25 and record P1 as failing on this
+   machine. Conservative choice taken meanwhile: (c), nothing changed.
+   **Blocks:** P1.p50, P1.p95.
 9. **Q7 and Q8 measured on small test slices.** Q7 multi-hop (9 test queries): +0.013, lower bound −0.037.
    Q8: reranker +0.034 (lower bound −0.019, needs > 0.02); trust +0.006 (lower bound 0.000); lexical +0.000.
    PLAN 6.2 gates slices only at ≥ 50 queries but Q7/Q8 name slices explicitly; with 9 and 7 test queries the
@@ -88,6 +95,32 @@ Newest entries first.
 
 
 ## Log
+
+### 2026-12-01 — Scale perf analysed: brief, memory and sync fixes; P1 needs a decision (item 8)
+
+Profiled on the human's scale build (`scale-en-f440d7e69c610ff9`, 256k chunks).
+- Brief (1,468 → ~170 ms p50): `known_routes` scanned every node body with regexes on each brief (1.27 s of 1.62 s);
+  now cached per environment until `vector_epoch` changes (every revision write or tombstone bumps it).
+  `mmr` built a vector dict over all 256k rows per brief; now only for the candidates. Lexical search ranks the
+  full-text matches first (pool 1,000) and joins only those (33 → 18 ms; identical results on all 154 queries at
+  scale). Exact-name seeds used `canonical_key LIKE '%#token'` (full scan); now `title = ? OR canonical_key = ?`
+  (every key ending in `#suffix` has that suffix as title, except nested doc headings, whose suffix contains `>` and
+  cannot match an identifier token; checked on all 256k keys). The workspace project is looked up by its folder
+  and parents in the registry instead of resolving every registered path (13 → 1 ms).
+- Daemon memory (794 → 582 MB): ONNX Runtime's CPU arena grew with every new reranker input shape (+240 MB over 100
+  briefs). The reranker now uses the same-as-requested arena strategy and shrinks the arena after each run; cost
+  ~7 ms per brief on Acme, ~3 ms at scale. Storing the matrix as f16 was measured and rejected (14× slower search,
+  scores not bit-identical).
+- Sync after 10 changed files (10.8 → 1.27 s): contract linking re-parsed every code unit's refs (5.8 s of JSON) and
+  re-derived all mentions on each sync. New table `unit_mentions` (schema migration 3) caches each unit's mentions
+  and read keys, valid while the unit's content hash, extractor version and its project's config values are
+  unchanged; pairing and scoring still run over all mentions. The first sync after a full build fills it.
+- Unchanged results: retrieval, linking, contracts and impact bench suites identical to the M7 run; brief per-query
+  items identical (`tokens_p95` moves by a few tokens between any two runs because the footer's random ULID
+  retrieval id tokenizes to 21–30 tokens).
+- Full suite: 56 passed, 2 known limitations (UC06, UC24), 290 s (E8 limit 300 s); INV18 144 s. Unrelated tests were
+  also 10–30% slower than in the morning run, so part of it is the machine.
+- Rerank depth: see item 8 (decision needed).
 
 ### 2026-12-01 — Join order pinned with CROSS JOIN after the new kind/state index misled the planner
 

@@ -328,7 +328,7 @@ class Indexer:
                                     (ids[0], ids[1], p, unit))
 
     def link_contracts(self) -> None:
-        drafts, edges, candidates = plan_contracts(self.db)
+        drafts, edges, candidates, fresh = plan_contracts(self.db)
         rows = self.db.execute("SELECT n.*, r.content_hash AS rev_hash, r.span AS rev_span, r.body AS rev_body, r.ast_hash AS rev_ast FROM nodes n LEFT JOIN"
                                " node_revisions r ON r.id = n.current_rev WHERE n.kind = 'contract' AND n.state != 'tombstoned'").fetchall()
         old = {row["canonical_key"]: row for row in rows}
@@ -337,6 +337,7 @@ class Indexer:
             edges.setdefault(unit_id, []).extend(extra)
         units = {r[0] for r in self.db.execute("SELECT DISTINCT unit_id FROM edge_evidence WHERE producer = 'contracts'")} | set(edges)
         with transaction(self.db):
+            self.db.executemany("INSERT OR REPLACE INTO unit_mentions VALUES (?, ?, ?, ?, ?)", fresh)
             self.write_nodes((None, "contracts"), None, list(drafts.values()), planned, {k: v for k, v in old.items() if k in drafts})
             for unit_id in units:
                 self.diff_evidence(unit_id, edges.get(unit_id, []), "contracts")

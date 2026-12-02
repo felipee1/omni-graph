@@ -91,6 +91,9 @@ CREATE TABLE IF NOT EXISTS edge_evidence (
 CREATE INDEX IF NOT EXISTS ix_evidence_edge ON edge_evidence(edge_id);
 CREATE INDEX IF NOT EXISTS ix_evidence_unit ON edge_evidence(unit_id);
 
+CREATE TABLE IF NOT EXISTS unit_mentions (unit_id TEXT PRIMARY KEY REFERENCES extraction_units(id) ON DELETE CASCADE,
+  unit_hash TEXT NOT NULL, values_hash TEXT NOT NULL, mentions TEXT NOT NULL, keys_read TEXT NOT NULL) STRICT;
+
 CREATE TABLE IF NOT EXISTS aliases (old_id TEXT PRIMARY KEY, new_id TEXT NOT NULL REFERENCES nodes(id) ON DELETE CASCADE) STRICT;
 CREATE TABLE IF NOT EXISTS link_candidates (
   src TEXT NOT NULL, dst TEXT NOT NULL, predicate TEXT NOT NULL, p REAL NOT NULL,

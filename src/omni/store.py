@@ -11,6 +11,7 @@ from omni.ontology import allowed, seed
 from omni.records import EdgeDraft, NodeDraft
 
 SCHEMA = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
+SCHEMA_VERSION = 3
 CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 SPLIT = re.compile(r"[_./:\-{}()#>]+")
 
@@ -39,10 +40,10 @@ def connect(path: Path, readonly: bool = False) -> sqlite3.Connection:
             with transaction(db):
                 seed(db)
                 db.execute("INSERT INTO meta VALUES ('vector_epoch', 0)")
-                db.execute("INSERT INTO schema_migrations VALUES (1, 0), (2, 0)")
-        if not db.execute("SELECT 1 FROM schema_migrations WHERE version = 2").fetchone():
+                db.execute("INSERT INTO schema_migrations VALUES (1, 0)")
+        if not db.execute("SELECT 1 FROM schema_migrations WHERE version = ?", (SCHEMA_VERSION,)).fetchone():
             db.executescript("BEGIN IMMEDIATE;" + SCHEMA.replace("PRAGMA foreign_keys = ON;", "")
-                             + "INSERT OR IGNORE INTO schema_migrations VALUES (2, 0); COMMIT;")
+                             + f"INSERT OR IGNORE INTO schema_migrations VALUES ({SCHEMA_VERSION}, 0); COMMIT;")
     return db
 
 

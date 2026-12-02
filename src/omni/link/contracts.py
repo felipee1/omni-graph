@@ -1,7 +1,9 @@
+import hashlib
 import json
 import math
 import re
 import sqlite3
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -81,12 +83,6 @@ def probability(found: dict[str, str], tables: dict[str, dict[str, tuple[float, 
     return 1 / (1 + math.exp(-max(-60, min(60, total)))), weights
 
 
-def code_units(db: sqlite3.Connection) -> list[tuple[str, str, str, dict[str, Any]]]:
-    rows = db.execute("SELECT u.id, u.locator, p.name, u.refs FROM extraction_units u JOIN projects p ON p.id = u.project_id"
-                      " WHERE u.state = 'active' AND u.role = 'code'")
-    return [(r[0], r[1], r[2], json.loads(r[3])) for r in rows]
-
-
 def unit_mentions(unit: str, locator: str, project: str, refs: dict[str, Any], values: dict[str, tuple[str, str]]) -> list[Mention]:
     found: list[Mention] = []
     for name, symbol in refs.get("symbols", {}).items():
@@ -113,12 +109,31 @@ def handler_key(project: str, locator: str, refs: dict[str, Any], handler: str) 
     return f"{project}:{locator}#{handler}"
 
 
-def collect(db: sqlite3.Connection) -> list[Mention]:
+def unit_record(db: sqlite3.Connection, unit: str, locator: str, project: str, values: dict[str, tuple[str, str]]) -> tuple[list[Mention], dict[str, list[str]]]:
+    refs = json.loads(db.execute("SELECT refs FROM extraction_units WHERE id = ?", (unit,)).fetchone()[0])
+    read = {f"{project}:{locator}#{name}": symbol["keys_read"] for name, symbol in refs.get("symbols", {}).items() if symbol.get("keys_read")}
+    return unit_mentions(unit, locator, project, refs, values), read
+
+
+def collect(db: sqlite3.Connection) -> tuple[list[Mention], dict[str, list[str]], list[tuple[str, ...]]]:
     values = project_values(db)
+    stamps = {p: hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest() for p, v in values.items()}
+    cached = {r[0]: r[1:] for r in db.execute("SELECT unit_id, unit_hash, values_hash, mentions, keys_read FROM unit_mentions")}
     mentions: list[Mention] = []
-    for unit, locator, project, refs in code_units(db):
-        mentions += unit_mentions(unit, locator, project, refs, values.get(project, {}))
-    return mentions
+    reads: dict[str, list[str]] = {}
+    fresh: list[tuple[str, ...]] = []
+    for unit, locator, project, stamp in db.execute(
+            "SELECT u.id, u.locator, p.name, u.content_hash || ':' || u.extractor_version FROM extraction_units u"
+            " JOIN projects p ON p.id = u.project_id WHERE u.state = 'active' AND u.role = 'code'").fetchall():
+        hit = cached.get(unit)
+        if hit and hit[0] == stamp and hit[1] == stamps.get(project, ""):
+            found, read = [Mention(**m) for m in json.loads(hit[2])], json.loads(hit[3])
+        else:
+            found, read = unit_record(db, unit, locator, project, values.get(project, {}))
+            fresh.append((unit, stamp, stamps.get(project, ""), json.dumps([asdict(m) for m in found]), json.dumps(read)))
+        mentions += found
+        reads.update(read)
+    return mentions, reads, fresh
 
 
 def brokers(db: sqlite3.Connection) -> dict[str, str]:
@@ -157,20 +172,12 @@ def consumer_reads(db: sqlite3.Connection, mention: Mention, refs_by_key: dict[s
     return sorted(read)
 
 
-def keys_read_index(db: sqlite3.Connection) -> dict[str, list[str]]:
-    found = {}
-    for _, locator, project, refs in code_units(db):
-        for name, symbol in refs.get("symbols", {}).items():
-            found[f"{project}:{locator}#{name}"] = symbol.get("keys_read", [])
-    return found
-
-
 def contract_key(mention: Mention) -> str:
     return f"http:{mention.method}:{mention.value}" if mention.family == "http" else f"kafka:{mention.value}"
 
 
-def score(db: sqlite3.Connection, mentions: list[Mention]) -> list[dict[str, Any]]:
-    tables, hosts, reads = fs_tables(), brokers(db), keys_read_index(db)
+def score(db: sqlite3.Connection, mentions: list[Mention], reads: dict[str, list[str]]) -> list[dict[str, Any]]:
+    tables, hosts = fs_tables(), brokers(db)
     providers = [m for m in mentions if m.side == "provider"]
     fields = {p.symbol: symbol_fields(db, p.symbol) for p in providers if p.family == "kafka"}
     pairs = []
@@ -196,9 +203,9 @@ def contract_draft(key: str, providers: list[Mention], consumers: list[Mention])
                      fields={"sources": sources}, prior=(0.95, 10.0))
 
 
-def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[EdgeDraft]], list[dict[str, Any]]]:
-    mentions = collect(db)
-    pairs = score(db, mentions)
+def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[EdgeDraft]], list[dict[str, Any]], list[tuple[str, ...]]]:
+    mentions, reads, fresh = collect(db)
+    pairs = score(db, mentions, reads)
     edges: dict[str, list[EdgeDraft]] = {}
     members: dict[str, tuple[list[Mention], list[Mention]]] = {}
     for provider in (m for m in mentions if m.side == "provider"):
@@ -221,7 +228,7 @@ def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[E
         edges.setdefault(consumer.unit, []).append(EdgeDraft(src=consumer.symbol, dst=key, predicate="consumes", method=method,
                                                              producer="contracts", p=p, detail=detail | {"source": consumer.source}))
     drafts = {key: contract_draft(key, providers, consumers) for key, (providers, consumers) in members.items()}
-    return drafts, edges, candidates
+    return drafts, edges, candidates, fresh
 
 
 def spec_edges(db: sqlite3.Connection, keys: set[str]) -> dict[str, list[EdgeDraft]]:

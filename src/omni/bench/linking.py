@@ -28,7 +28,7 @@ def has_edge(db: sqlite3.Connection, src: str, dst: str, predicates: tuple[str, 
 
 
 def fit_fs(db: sqlite3.Connection, labels: list[dict[str, Any]]) -> dict[str, dict[str, list[float]]]:
-    scored = {(p["consumer"].symbol, contract_key(p["provider"])): p["features"] for p in score(db, collect_mentions(db))}
+    scored = {(p["consumer"].symbol, contract_key(p["provider"])): p["features"] for p in score(db, *collect_mentions(db)[:2])}
     train = [(scored[(r["consumer"], r["contract"])], r["match"]) for r in labels if r["split"] == "train" and (r["consumer"], r["contract"]) in scored]
     tables: dict[str, dict[str, list[float]]] = {}
     for feature, levels in PRIORS.items():

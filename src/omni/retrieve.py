@@ -20,6 +20,7 @@ INTENT_WORDS = [("debug", {"error", "bug", "fails", "failing", "broken", "404", 
                 ("edit", {"add", "change", "rename", "remove", "implement", "fix", "refactor", "update", "support"}),
                 ("explore", {"overview", "architecture", "explore", "map"})]
 LEXICAL_LIMIT = 50
+LEXICAL_POOL = 1000
 DENSE_LIMIT = 50
 RERANK_LIMIT = 25
 RRF_K = 60
@@ -90,9 +91,10 @@ def lexical(db: sqlite3.Connection, query: str) -> list[tuple[int, str]]:
     if not expression:
         return []
     rows = db.execute(
-        "SELECT f.rowid, n.id FROM chunks_fts f CROSS JOIN chunks c ON c.rid = f.rowid CROSS JOIN nodes n ON n.current_rev = c.revision_id"
-        f" WHERE chunks_fts MATCH ? AND {live_filter()} ORDER BY bm25(chunks_fts, 4.0, 3.0, 2.0, 1.0, 1.0) LIMIT ?",
-        (expression, LEXICAL_LIMIT)).fetchall()
+        "SELECT f.rid, n.id FROM (SELECT rowid AS rid, bm25(chunks_fts, 4.0, 3.0, 2.0, 1.0, 1.0) AS score FROM chunks_fts"
+        " WHERE chunks_fts MATCH ? ORDER BY score LIMIT ?) f CROSS JOIN chunks c ON c.rid = f.rid"
+        f" CROSS JOIN nodes n ON n.current_rev = c.revision_id WHERE {live_filter()} ORDER BY f.score LIMIT ?",
+        (expression, LEXICAL_POOL, LEXICAL_LIMIT)).fetchall()
     return [(int(r[0]), str(r[1])) for r in rows]
 
 
@@ -100,9 +102,9 @@ def exact_seeds(db: sqlite3.Connection, tokens: list[str]) -> list[tuple[int, st
     seeds = []
     for token in tokens:
         rows = db.execute(
-            "SELECT MIN(c.rid), n.id FROM nodes n JOIN chunks c ON c.revision_id = n.current_rev WHERE " + live_filter(fields=True) +
-            " AND (n.title = ? OR n.canonical_key LIKE ? OR n.canonical_key = ?) GROUP BY n.id ORDER BY length(n.canonical_key) LIMIT 3",
-            (token, "%#" + token, token)).fetchall()
+            "SELECT MIN(c.rid), n.id FROM nodes n CROSS JOIN chunks c ON c.revision_id = n.current_rev WHERE " + live_filter(fields=True) +
+            " AND (n.title = ? OR n.canonical_key = ?) GROUP BY n.id ORDER BY length(n.canonical_key) LIMIT 3",
+            (token, token)).fetchall()
         seeds += [(int(r[0]), str(r[1])) for r in rows]
     return seeds
 

@@ -7,11 +7,13 @@ import numpy as np
 
 from omni.brief import known_routes, mandatory, mmr, pack, stale_routes
 from omni.clock import ulid
-from omni.envs import Service
+from omni.envs import Service, normal_root
 from omni.retrieve import Candidate, calibration, describe, intent_of, ranked
 from omni.schemas import BriefInput, SearchInput
+from omni.store import epoch
 
 IMPACT_LIMIT = 6
+ROUTES: dict[tuple[str, str], tuple[int, set[str]]] = {}
 
 
 def search(service: Service, env: str, query: str, intent: str | None = None) -> tuple[list[Candidate], int]:
@@ -37,12 +39,9 @@ def omni_search(service: Service, args: SearchInput) -> dict[str, Any]:
 
 
 def workspace_project(service: Service, workspace: str) -> str | None:
-    path = Path(workspace).resolve()
-    for entry in service.registry().values():
-        root = Path(entry["path"]).resolve()
-        if path == root or root in path.parents:
-            return entry["name"]
-    return None
+    registry, path = service.registry(), Path(workspace).resolve()
+    entry = next((registry[key] for key in map(normal_root, [path, *path.parents]) if key in registry), None)
+    return str(entry["name"]) if entry else None
 
 
 def rule_candidates(db: sqlite3.Connection, ids: list[str], present: set[str]) -> list[Candidate]:
@@ -116,6 +115,13 @@ def concise(found: list[Candidate], ratio: float, rules: list[str]) -> list[Cand
     return [c for c in found if c.node_id in rules or c.score >= ratio * best]
 
 
+def cached_routes(service: Service, env: str, db: sqlite3.Connection) -> set[str]:
+    key, current = (str(service.home), env), epoch(db)
+    if ROUTES.get(key, (-1, set()))[0] != current:
+        ROUTES[key] = (current, known_routes(db))
+    return ROUTES[key][1]
+
+
 def pending_reviews(db: sqlite3.Connection) -> int:
     links = db.execute("SELECT COUNT(*) FROM link_candidates WHERE state = 'open' AND predicate != 'calls'").fetchone()[0]
     jobs = db.execute("SELECT COUNT(*) FROM jobs WHERE state = 'open' AND kind IN ('merge_proposal', 'reverify')").fetchone()[0]
@@ -133,12 +139,13 @@ def omni_brief(service: Service, args: BriefInput, session: str = "local") -> di
     found += impact_map(db, found, workspace_project(service, args.workspace_path), intent)
     found += anchored_knowledge(db, found)
     index = service.vector_index(env)
-    vectors = {int(r): index.matrix[i] for i, r in enumerate(index.rids)} if len(index.rids) else {}
+    held = np.nonzero(np.isin(index.rids, [c.rid for c in found]))[0]
+    vectors = {int(index.rids[i]): index.matrix[i] for i in held}
     ordered = extra + [c for c in found if c.node_id in rules] + mmr([c for c in found if c.node_id not in rules], vectors)
     retrieval_id = ulid(service.clock.now())
     footer = (f"---\nretrieval_id: {retrieval_id} | intent: {intent} | below relevance floor: {filtered}"
               f" | pending review: {pending_reviews(db)} (run /omni-review)")
-    routes = known_routes(db)
+    routes = cached_routes(service, env, db)
     text, kept = pack(ordered, args.token_budget, service.embedder.count_tokens, routes, footer)
     log_retrieval(service, env, retrieval_id, args, intent, kept, args.session_id)
     items = [item(c) | {"stale_routes": stale_routes(c, routes)} for c in kept]

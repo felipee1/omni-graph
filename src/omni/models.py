@@ -120,6 +120,10 @@ class OnnxModel:
         self.counter = Tokenizer.from_file(str(tokenizer_path))
         options = ort.SessionOptions()
         options.log_severity_level = 3
+        self.run_options = ort.RunOptions()
+        if isinstance(self, Reranker):
+            options.add_session_config_entry("arena.extend_strategy", "1")
+            self.run_options.add_run_config_entry("memory.enable_memory_arena_shrinkage", "cpu:0")
         self.session = ort.InferenceSession(str(model_path), options, providers=["CPUExecutionProvider"])
         self.inputs = {i.name for i in self.session.get_inputs()}
 
@@ -129,7 +133,7 @@ class OnnxModel:
         feed = {"input_ids": ids, "attention_mask": mask}
         if "token_type_ids" in self.inputs:
             feed["token_type_ids"] = np.array([e.type_ids for e in encodings], dtype=np.int64)
-        output = self.session.run(None, feed)[0]
+        output = self.session.run(None, feed, self.run_options)[0]
         return np.asarray(output, dtype=np.float32), mask
 
 
