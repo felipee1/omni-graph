@@ -13,9 +13,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "arena"))
 
-from analyze import hypotheses, success  # noqa: E402
+from analyze import hypotheses, report, success  # noqa: E402
 
 RAW = ROOT / "bench" / "results" / "raw"
+EXPLORATORY = ROOT / "arena" / "exploratory-2026-12-01"
 OUT = ROOT / "reports" / "evidence.json"
 SEED, RESAMPLES = 20261130, 10_000
 SYSTEMS = ["N0", "N1", "N2", "v2", "A1", "A2", "A3", "A4"]
@@ -108,17 +109,35 @@ def context_curve(runs: list[dict[str, Any]], minimum: int = 3) -> list[dict[str
     return curve
 
 
+def prompt_summary(task: str, limit: int = 160) -> str:
+    text = " ".join((ROOT / "arena" / "tasks" / task / "prompt.md").read_text(encoding="utf-8").split())
+    return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0] + "…"
+
+
+def badge(row: dict[str, Any]) -> str:
+    if "C0" not in row or "C3" not in row:
+        return "Not paired"
+    a, b = row["C0"]["solved"] >= 0.5, row["C3"]["solved"] >= 0.5
+    return {(True, True): "Both pass", (False, False): "Both fail", (False, True): "Omni win", (True, False): "Omni loss"}[(a, b)]
+
+
 def per_task(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows = []
     for task in sorted({r["task"] for r in runs}):
         group = [r for r in runs if r["task"] == task]
-        row: dict[str, Any] = {"task": task, "category": group[0]["category"], "prompt_hash_match": len({r["prompt_sha256"] for r in group}) == 1}
+        row: dict[str, Any] = {"task": task, "category": group[0]["category"], "prompt": prompt_summary(task),
+                               "prompt_hash_match": len({r["prompt_sha256"] for r in group}) == 1,
+                               "reused_conditions": sorted({r["condition"] for r in group if r.get("reused_from")})}
         for condition in sorted({r["condition"] for r in group}):
             mine = [r for r in group if r["condition"] == condition]
             row[condition] = {"runs": len(mine), "solved": float(np.mean([solved(r) for r in mine])),
                               "broke": float(np.mean([1.0 if r.get("broke_repos") else 0.0 for r in mine])),
                               **{k: float(np.mean([float(r.get(k) or 0) for r in mine])) for k in
-                                 ("iterations", "peak_context_tokens", "total_tokens", "cost_usd", "seconds", "extraction_llm_tokens", "answer_f1")}}
+                                 ("iterations", "peak_context_tokens", "total_tokens", "cost_usd", "seconds", "extraction_llm_tokens", "answer_f1",
+                                  "exploration_tool_calls", "omni_tool_calls")}}
+        row["badge"] = badge(row)
+        if "C0" in row and "C3" in row:
+            row["delta"] = {k: row["C3"][k] - row["C0"][k] for k in ("iterations", "peak_context_tokens", "total_tokens", "cost_usd")}
         rows.append(row)
     return rows
 
@@ -201,6 +220,9 @@ def run_card(run: dict[str, Any]) -> dict[str, Any]:
     return {"condition": run.get("condition"), "solved": solved(run), "iterations": run.get("iterations"), "peak_context_tokens": run.get("peak_context_tokens"),
             "total_tokens": run.get("total_tokens"), "cost_usd": run.get("cost_usd"), "seconds": run.get("seconds"), "broke_repos": run.get("broke_repos"),
             "answer_f1": run.get("answer_f1"), "tools": [t["tool"] for t in run.get("trace", []) if t.get("main")][:40],
+            "exploration_tool_calls": run.get("exploration_tool_calls"), "omni_tool_calls": run.get("omni_tool_calls"),
+            "omni_context_tokens": run.get("omni_context_tokens"), "initial_context_tokens": run.get("initial_context_tokens"),
+            "hidden_log": str(run.get("hidden_log", ""))[-800:],
             "receipts": [r | {"text": r["text"][:2500]} for r in run.get("receipts", [])[:2]], "final_message": str(run.get("final_message", ""))[:1500],
             "diff": str(run.get("diff", ""))[:3000], "prompt_sha256": run.get("prompt_sha256")}
 
@@ -235,18 +257,27 @@ def receipts_section(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return chosen
 
 
+def reused_runs(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    fresh = {r["task"] for r in results if r["condition"] == "C2"}
+    old = real(load_jsonl(EXPLORATORY / "results.jsonl"))
+    return [r | {"reused_from": EXPLORATORY.name} for r in old if r["condition"] == "C2" and r["attempt"] == 1 and r["task"] not in fresh]
+
+
 def main() -> None:
     results = real(load_jsonl(ROOT / "arena" / "results.jsonl"))
     pilot = real(load_jsonl(ROOT / "arena" / "pilot.jsonl"))
     longitudinal = real(load_jsonl(ROOT / "arena" / "longitudinal.jsonl") + load_jsonl(ROOT / "arena" / "longitudinal-l3.jsonl"))
     dry = load_jsonl(ROOT / "arena" / "dry-run.jsonl")
-    arena_runs, source = (results, "arena/results.jsonl") if results else (pilot, "arena/pilot.jsonl (pilot only)")
+    reused = reused_runs(results) if results else []
+    arena_runs, source = (results + reused, "arena/results.jsonl" + (f" + {len(reused)} reused C2 runs" if reused else "")) if results else (pilot, "arena/pilot.jsonl (pilot only)")
+    if arena_runs:
+        (ROOT / "arena" / "report.md").write_text(report(hypotheses(arena_runs), arena_runs, Path(source.split(" ")[0])), encoding="utf-8")
     paid = [r for path in (ROOT / "arena").glob("*.jsonl") for r in load_jsonl(path) if not r.get("dry_run")]
     spent = sum(float(r.get("cost_usd") or 0) + float(r.get("extraction_cost_usd") or 0) for r in paid)
     stamps = sorted(str(r["started_at"]) for r in results + pilot + longitudinal if r.get("started_at"))
     evidence = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": git_commit(), "spent_usd": spent,
                 "window": [stamps[0], stamps[-1]] if stamps else None,
-                "completed": {"pilot": len(pilot), "arena": len(results), "longitudinal": len(longitudinal)},
+                "completed": {"pilot": len(pilot), "arena": len(results), "arena_reused": len(reused), "longitudinal": len(longitudinal)},
                 "planned": {"pilot": 10, "arena_c0_c3_one_attempt": 48, "arena_full": 216, "longitudinal": 15},
                 "dry_run": {"records": len(dry), "failures": sum(1 for r in dry if r.get("infrastructure_failure")),
                             "prompt_hash_mismatches": sorted({r["task"] for r in dry for o in dry if o["task"] == r["task"] and o["prompt_sha256"] != r["prompt_sha256"]})},

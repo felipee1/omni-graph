@@ -1,35 +1,23 @@
 # Morning brief
 
-- Commit: `55c20e5`; models: claude-sonnet-5-5; run window: ['2026-12-01T22:54:53', '2026-12-02T03:18:05'].
-- API spend: $20.92 of the $25.00 cap.
-- Runs completed: pilot 5/10, workweek 15/15, arena 188 (C0+C3 one attempt: 48; full design: 288).
+- Commit `a4a8f8e`; model claude-sonnet-5-5; window ['2026-12-02T08:42:29', '2026-12-02T09:18:21'].
+- API spend for these runs: $8.07. Arena runs 51 new + 21 reused; workweek 15/15.
 
-## Scorecard (C3 with OmniGraph vs C0 without)
+## Verdict
 
-| Measure | Value | Note |
-|---|---|---|
-| Solved tasks, C3 vs C0 | +12 pp | paired over 24 tasks |
-| Runs breaking other repos | +0 pp | C3 minus C0 |
-| Iterations | +18% | mean turns, C3 vs C0 |
-| Peak context | +26% | largest prompt per run |
-| Total tokens | +59% | extraction LLM tokens = 0 (local indexing) |
-| Cost per solved task | $0.22 vs $0.18 | C3 vs C0 |
-| Brief latency at 256k vectors | P95 204 ms | P50 105 ms, daemon RSS 574 MB |
+- Clear wins: Architecture Q&A (solved +17 points, tokens +5%).
+- Ties: Learned knowledge reuse (solved +0 points, tokens +0%); Simple tasks (solved +0 points, tokens -2%).
+- Losses or higher cost: Cross-repo changes (solved -17 points, tokens +48%); Rule compliance (solved +0 points, tokens +22%).
+- Overall, With OmniGraph solved 79% of runs vs 79% Without and 75% with a static rules file; it used +19% tokens per run and cost $0.13 per solved task vs $0.11.
 
-Five-day workweek, day 5: L0 fail (767,415 cumulative tokens), L2 fail (724,622 cumulative tokens), L3 pass (1,006,095 cumulative tokens).
+| Measure | Value | Note | Direction |
+|---|---|---|---|
+| Tasks solved | +0 points | With minus Without OmniGraph · higher is better | neutral |
+| Runs breaking other repos | +0 points | lower is better | neutral |
+| Turns per run | +9% | lower is better | bad |
+| Peak prompt size | +15% | lower is better | bad |
+| Total tokens per run | +19% | lower is better · local indexing adds 0 LLM tokens | bad |
+| Cost per solved task | $0.13 vs $0.11 | With vs Without · lower is better | bad |
+| Brief latency, 256k vectors | P95 204 ms | goal ≤ 250 ms · daemon 574 MB | good |
 
-## Open
-
-- `reports/omni-empirical-proof.html` (interactive report)
-- `reports/EXECUTIVE_REPORT.md`
-- `arena/report.md` (H1–H8)
-
-## Resume
-
-Stage 3 stopped when the account usage limit was reached during attempt 2, past the 8-hour wall budget. One command finishes attempts 2-3:
-
-```powershell
-uv run python arena/run.py --model claude-sonnet-5-5 --conditions C0,C1,C2,C3 --attempts 3 --jobs 3 --max-cost-usd 25 --out arena/results.jsonl
-```
-
-Completed runs are skipped; the cost cap counts every `arena/*.jsonl` file; a usage-limit reply stops the run and is retried next time.
+Open `reports/omni-empirical-proof.html`, `reports/EXECUTIVE_REPORT.md` and `arena/report.md`.

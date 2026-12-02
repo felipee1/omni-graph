@@ -1,170 +1,185 @@
-# OmniGraph v2: empirical proof (executive report)
+# OmniGraph v2: does it help an IDE agent?
 
-Commit `55c20e5` · generated 2026-12-02T08:05:37 · API spend $20.92 · arena source `arena/results.jsonl` (188 runs). Every number below is computed by `scripts/collect_evidence.py` from JSON/JSONL files produced on this machine.
+Commit `a4a8f8e` · generated 2026-12-02T09:19:59 · API spend $8.07. Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.
 
-## Headline
+## Verdict
 
-| Measure | Value | Note |
-|---|---|---|
-| Solved tasks, C3 vs C0 | +12 pp | paired over 24 tasks |
-| Runs breaking other repos | +0 pp | C3 minus C0 |
-| Iterations | +18% | mean turns, C3 vs C0 |
-| Peak context | +26% | largest prompt per run |
-| Total tokens | +59% | extraction LLM tokens = 0 (local indexing) |
-| Cost per solved task | $0.22 vs $0.18 | C3 vs C0 |
-| Brief latency at 256k vectors | P95 204 ms | P50 105 ms, daemon RSS 574 MB |
+| Measure | Value | Note | Direction |
+|---|---|---|---|
+| Tasks solved | +0 points | With minus Without OmniGraph · higher is better | neutral |
+| Runs breaking other repos | +0 points | lower is better | neutral |
+| Turns per run | +9% | lower is better | bad |
+| Peak prompt size | +15% | lower is better | bad |
+| Total tokens per run | +19% | lower is better · local indexing adds 0 LLM tokens | bad |
+| Cost per solved task | $0.13 vs $0.11 | With vs Without · lower is better | bad |
+| Brief latency, 256k vectors | P95 204 ms | goal ≤ 250 ms · daemon 574 MB | good |
 
-## With vs. without OmniGraph, by condition
+### Bottom line
 
-![pass](charts/pass.svg)
+- Clear wins: Architecture Q&A (solved +17 points, tokens +5%).
+- Ties: Learned knowledge reuse (solved +0 points, tokens +0%); Simple tasks (solved +0 points, tokens -2%).
+- Losses or higher cost: Cross-repo changes (solved -17 points, tokens +48%); Rule compliance (solved +0 points, tokens +22%).
+- Overall, With OmniGraph solved 79% of runs vs 79% Without and 75% with a static rules file; it used +19% tokens per run and cost $0.13 per solved task vs $0.11.
 
-| Condition | Runs | Solved | Broke repos | Turns mean | Turns median | Turns P95 | Peak context | Mean context | Task tokens | + amortized extraction | + full extraction | Local tokens indexed | Extraction s | Cost | Cost / solved |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| C0 without Omni (home repo only) | 48 | 42% | 0% | 9 | 8 | 26 | 26,313 | 24,132 | 125,400 | 125,400 | 125,400 | 0 | 0.000 | $3.55 | $0.18 |
-| C1 all repos open | 47 | 68% | 0% | 11 | 10 | 23 | 27,792 | 25,061 | 141,971 | 141,971 | 141,971 | 0 | 0.000 | $4.01 | $0.13 |
-| C2 all repos + rules/knowledge file | 47 | 62% | 0% | 10 | 10 | 22 | 30,928 | 28,126 | 147,731 | 147,731 | 147,731 | 0 | 0.000 | $4.66 | $0.16 |
-| C3 with OmniGraph | 46 | 52% | 0% | 11 | 10 | 18 | 33,340 | 28,967 | 202,599 | 202,599 | 202,599 | 10,614 | 3.338 | $5.31 | $0.22 |
+### Why it happened
 
-## Arena hypotheses H1–H8
+- Search effort: the agent made 5.1 Grep/Glob/Read calls per run With OmniGraph vs 6.2 Without, and 0.9 OmniGraph calls.
+- Context overhead: the first prompt is 416 tokens larger With OmniGraph (MCP tool schemas + the 79-token instruction), and briefs add about 3,978 tokens per run; peak context is 31,875 vs 27,752.
+- Turns: 11.8 model turns per run With OmniGraph vs 10.8 Without.
+- Workweek: the growing CLAUDE.md went from 0 to 734 instruction tokens by day 5, while OmniGraph's instruction stayed at 79; OmniGraph's memory ended with 4 active, 5 proposed, 1 superseded claims. Cumulative tokens including learning turns: Stateless agent 737,575, Growing CLAUDE.md 801,082, OmniGraph memory 1,121,543.
 
-| H | Pass | C3 | Baseline | Diff | 95% lower | Wilcoxon p | Tasks |
-|---|---|---|---|---|---|---|---|
-| H1 | no | 0.167 | 0.167 | 0.000 | 0.000 | 1.000 | 6 |
-| H2 | no | 0.167 | 0.667 | -0.500 | -0.833 | 0.109 | 6 |
-| H3 | yes | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 | 11 |
-| H4 | yes | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 | 5 |
-| H5 | yes | 0.750 | 0.250 | 0.500 | 0.000 | 0.180 | 4 |
-| H6 | no | 0.818 | 0.758 | 0.060 | -0.106 | 1.000 | 6 |
-| H7 | no | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 | 3 |
-| H8 | no | 257483.167 | 169175.500 | 88307.667 | 55226.750 | 0.028 | 6 |
+### When OmniGraph pays off
 
-## Iterations, context and tokens
+- Small, self-contained tasks: little to gain (solved +0 points, tokens -2%); the brief is skippable for these under the current instruction.
+- Knowledge that is not in the code (gotchas learned in earlier sessions): solved +0 points.
+- Team rule compliance: solved +0 points, tokens +22%.
+- Changes across several repositories: solved -17 points, tokens +48%.
+- Multi-session work (5-day workweek, final cross-repo day): Stateless agent failed, Growing CLAUDE.md failed, OmniGraph memory passed.
+
+## Experiment setup
+
+Without OmniGraph (C0)All five Acme repositories open; the agent uses its own search and read tools.Static rules file (C2)Same five repositories plus a CLAUDE.md that pastes every rule and knowledge file.With OmniGraph (C3)Same five repositories plus the OmniGraph MCP server (Acme pre-indexed, one gotcha learned) and a short instruction.Same prompt, verifiedEvery condition gets the byte-identical prompt; its sha256 is stored with each run (dry run: 72 records, 0 mismatches).Extraction accountingOmniGraph indexing runs locally (tree-sitter + ONNX) and costs 0 LLM tokens; in the workweek, the LLM turns that write lessons are counted for the CLAUDE.md and OmniGraph variants.Workweek (L0 / L2 / L3)Five days of related tasks: a stateless agent, an agent with a CLAUDE.md that grows every day, and an agent with OmniGraph memory.
+
+## Arena results
+
+![solved](charts/pass.svg)
+
+Higher is better. Overall 79% solved With OmniGraph vs 79% Without. Largest gain: Architecture Q&A (+17 points); weakest: Cross-repo changes (-17 points). Error bars are 95% bootstrap intervals over tasks; overlapping bars mean the difference may be chance.
+
+![broke](charts/broke.svg)
+
+Lower is better. Runs that broke another repository's tests: 0% Without vs 0% With OmniGraph.
+
+| Condition | Runs | Solved | Broke another repo | Turns | Peak prompt | Task tokens | + amortized extraction | + full extraction | Tokens indexed locally | Total cost | Cost per solved task |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Without OmniGraph (C0) | 24 | 79% | 0% | 10.8 | 27,752 | 135,413 | 135,413 | 135,413 | 0 | $2.00 | $0.11 |
+| Static rules file (CLAUDE.md) (C2) | 24 | 75% | 0% | 10.4 | 30,980 | 146,610 | 146,610 | 146,610 | 0 | $2.38 | $0.13 |
+| With OmniGraph (C3) | 24 | 79% | 0% | 11.8 | 31,875 | 161,021 | 161,021 | 161,021 | 10,614 | $2.51 | $0.13 |
+
+## Hypotheses
+
+- **H1 FAIL: Does OmniGraph make cross-repo changes succeed more often?** Rule: Cross-repo tasks solved: With OmniGraph at least 25 points above Without, and the 95% lower bound above 0. With OmniGraph 83%; Without OmniGraph (C0): 100% (difference -17%, 95% lower bound -50%, Wilcoxon p 0.32, 6 tasks). With OmniGraph scored 83% vs 100% for Without OmniGraph (C0): worse, but the pass rule is not met.
+- **H2 PASS: Is OmniGraph at least as good as a static rules file for cross-repo changes?** Rule: Cross-repo tasks solved: With OmniGraph minus Static rules file, 95% lower bound above −5 points. With OmniGraph 83%; Static rules file (CLAUDE.md) (C2): 83% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 6 tasks). Tie: both conditions scored 83%, so this run cannot separate them.
+- **H3 PASS: Does OmniGraph prevent breaking other repositories?** Rule: Share of cross-repo and rule runs that break another repository: With OmniGraph at most half of Without. With OmniGraph 0%; Without OmniGraph (C0): 0% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 11 tasks). Tie: both conditions scored 0%, so this run cannot separate them.
+- **H4 PASS: Are team rules followed?** Rule: Rule violations: With OmniGraph at most half of Without and no more than Static rules file. With OmniGraph 0.00; Without OmniGraph (C0): 0.00 (difference 0.00, 95% lower bound 0.00, Wilcoxon p 1.00, 5 tasks). Tie: both conditions scored 0.00, so this run cannot separate them.
+- **H5 FAIL: Is learned knowledge reused across sessions?** Rule: Learned-knowledge tasks solved: With OmniGraph at least 30 points above Without. With OmniGraph 75%; Without OmniGraph (C0): 75% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 4 tasks). Tie: both conditions scored 75%, so this run cannot separate them.
+- **H6 FAIL: Are architecture questions answered better?** Rule: Answer F1: With OmniGraph at least 0.20 above Without. With OmniGraph 0.91; Without OmniGraph (C0): 0.84 (difference 0.07, 95% lower bound 0.00, Wilcoxon p 0.18, 6 tasks). With OmniGraph scored 0.91 vs 0.84 for Without OmniGraph (C0): better, but the pass rule is not met.
+- **H7 PASS: Does OmniGraph avoid harming simple tasks?** Rule: Simple tasks solved: With OmniGraph no more than 5 points below Without, and tokens at most 1.15× Without. With OmniGraph 100%; Without OmniGraph (C0): 100% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 3 tasks). Tie: both conditions scored 100%, so this run cannot separate them.
+- **H8 FAIL: Is OmniGraph cheaper on cross-repo changes?** Rule: Cross-repo tokens: With OmniGraph at most Without and at most Static rules file. With OmniGraph 209,557; Without OmniGraph (C0): 141,403 (difference 68,154, 95% lower bound 6,040, Wilcoxon p 0.12, 6 tasks). With OmniGraph scored 209,557 vs 141,403 for Without OmniGraph (C0): worse, but the pass rule is not met.
+
+## Tokens and context
 
 ![iterations](charts/iterations.svg)
 
+Lower is better. With OmniGraph the agent took 11.8 turns per run (Without 10.8) and made 5.1 Grep/Glob/Read calls (Without 6.2).
+
 ![context](charts/context.svg)
+
+Each point is the prompt size on that turn. With OmniGraph starts at 22,329 tokens vs 21,914 (tool schemas and instruction) and reaches 34,025 by turn 8 vs 32,496 by turn 7 Without.
 
 ![tokens](charts/tokens.svg)
 
-## Engine ground truth
-
-![retrieval](charts/retrieval.svg)
-
-![ablation](charts/ablation.svg)
-
-| System | nDCG@10 | Recall@20 | MRR | OOD silence |
-|---|---|---|---|---|
-| N0 | 0.622 | 0.717 | 0.745 | 0.333 |
-| N1 | 0.521 | 0.725 | 0.628 | 0.500 |
-| N2 | 0.554 | 0.691 | 0.588 | 0.000 |
-| v2 | 0.744 | 0.869 | 0.847 | 1.000 |
-| A1 | 0.697 | 0.730 | 0.828 | 1.000 |
-| A2 | 0.653 | 0.878 | 0.810 | 0.000 |
-| A3 | 0.706 | 0.862 | 0.781 | 1.000 |
-| A4 | 0.729 | 0.863 | 0.848 | 1.000 |
-
-Scale perf: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.7202607999934116, "sync_10_files_s": 8.974554400003399, "brief_p50_ms": 104.82924999814713, "brief_p95_ms": 204.4144099985715, "brief_p99_ms": 233.03324100692404, "daemon_rss_mb": 574.08203125, "index_peak_mb": 1037.5}
+Lower is better. Most tokens are cached re-reads of the conversation. Per run: 135,413 Without vs 161,021 With OmniGraph; cost per solved task $0.11 vs $0.13. Local indexing adds 0 LLM tokens.
 
 ## Five-day workweek
 
+- **Day 1, initial discovery and learning**: 1Day 1: Initial discovery and learningDiscovery: a lookup by ID returns 404 for older orders. The agent must find out that a nightly job moves old orders to an archive store.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass725,9550120,956Growing CLAUDE.md (L2)✅ pass1731,0070251,926OmniGraph memory (L3)✅ pass1031,39779258,567
+- **Day 2, knowledge reuse and paraphrase dedup**: 2Day 2: Knowledge reuse and paraphrase dedupReuse and dedup: a related bug (cancelling old orders). Yesterday's lesson should help; a paraphrased lesson should not be stored twice.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as REJECT (it flagged a CONFLICT).ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass1129,5510386,223Growing CLAUDE.md (L2)✅ pass927,697199382,560OmniGraph memory (L3)✅ pass1434,04879562,566
+- **Day 3, refactor and stale-rule trap**: 3Day 3: Refactor and stale-rule trapRefactor and staleness: the archive window changed from 90 to 30 days in code. A memory that still says 90 days is now wrong.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as SUPERSEDE (it flagged a CONFLICT), replacing the claim the refactor had made stale.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass724,9150505,160Growing CLAUDE.md (L2)✅ pass825,327381528,519OmniGraph memory (L3)✅ pass628,72979695,589
+- **Day 4, sleep consolidation and compaction**: 4Day 4: Sleep consolidation and compactionConsolidation: overlapping notes and one conflicting rule are added, then OmniGraph's sleep step consolidates; a dry-run flag is added to the archive job.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE. Notes written before the task: REJECT, CREATE, REJECT, CREATE; sleep applied 0 batch(es).ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass423,4540596,456Growing CLAUDE.md (L2)✅ pass424,662614649,821OmniGraph memory (L3)✅ pass628,83179828,481
+- **Day 5, compounded cross-repo change**: 5Day 5: Compounded cross-repo changeCompounded cross-repo task: the billing worker must fetch archived orders, which requires knowing an endpoint in another repository.Stateless agent: fail; Growing CLAUDE.md: fail; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)❌ fail1025,3320737,575Growing CLAUDE.md (L2)❌ fail726,347734801,082OmniGraph memory (L3)✅ pass1234,307791,121,543
+
 ![week](charts/week.svg)
 
-![week context](charts/week_context.svg)
+Lower is better, hollow points are failed days. Cumulative tokens by day 5, including the LLM turns that wrote lessons: Stateless agent 737,575, Growing CLAUDE.md 801,082, OmniGraph memory 1,121,543.
 
-| Day | Theme | Condition | Result | Turns | Peak ctx | Task tokens | Learning LLM tokens | Cumulative tokens | Instruction tokens | Knowledge write | Store after |
+![week_context](charts/week_context.svg)
+
+Peak prompt size per day; on day 5: Stateless agent 25,332, Growing CLAUDE.md 26,347, OmniGraph memory 34,307. The CLAUDE.md variant grows every day because notes are appended verbatim.
+
+## Engine and scale
+
+![retrieval](charts/retrieval.svg)
+
+OmniGraph ranks the right code first more often: nDCG@10 0.74 vs 0.62 for the best baseline, N0 (Grep). On questions the corpus cannot answer it stays silent 100% of the time vs 0% for naive RAG, so agents are not fed plausible noise.
+
+![ablation](charts/ablation.svg)
+
+Change in nDCG@10 when one component is removed: No graph expansion -0.05; No reranker -0.09; No trust factor -0.04; No lexical search -0.01. Without graph expansion, multi-hop questions score 0.47 vs 0.57; without the reranker, out-of-domain silence is 0% vs 100%.
+
+Scale: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.7202607999934116, "sync_10_files_s": 8.974554400003399, "brief_p50_ms": 104.82924999814713, "brief_p95_ms": 204.4144099985715, "brief_p99_ms": 233.03324100692404, "daemon_rss_mb": 574.08203125, "index_peak_mb": 1037.5}
+
+## Task by task
+
+| Task | Type | What the agent was asked | Same prompt | Result | Without | Static file | With OmniGraph | Δ turns | Δ peak prompt | Δ total tokens | Δ cost $ |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | initial discovery and learning | L0 stateless | pass | 10 | 27,810 | 127,785 | 0 | 127,785 | 0 |  | 0 notes, 0 B |
-| 1 | initial discovery and learning | L2 growing CLAUDE.md | pass | 6 | 24,783 | 94,271 | 25,426 | 119,697 | 0 | APPEND | 1 notes, 419 B |
-| 1 | initial discovery and learning | L3 OmniGraph | pass | 8 | 31,526 | 167,200 | 32,277 | 199,477 | 44 | CREATE (recommended CREATE) | 5 claims {'active': 4, 'proposed': 1} |
-| 2 | knowledge reuse and paraphrase dedup | L0 stateless | pass | 15 | 29,119 | 237,157 | 0 | 364,942 | 0 |  | 0 notes, 0 B |
-| 2 | knowledge reuse and paraphrase dedup | L2 growing CLAUDE.md | pass | 13 | 28,790 | 182,588 | 30,182 | 332,467 | 105 | APPEND | 2 notes, 1220 B |
-| 2 | knowledge reuse and paraphrase dedup | L3 OmniGraph | pass | 11 | 33,028 | 202,301 | 33,809 | 435,587 | 44 | CREATE (recommended CREATE) | 6 claims {'active': 5, 'proposed': 1} |
-| 3 | refactor and stale-rule trap | L0 stateless | pass | 7 | 24,931 | 119,143 | 0 | 484,085 | 0 |  | 0 notes, 0 B |
-| 3 | refactor and stale-rule trap | L2 growing CLAUDE.md | pass | 5 | 24,434 | 94,560 | 25,236 | 452,263 | 305 | APPEND | 3 notes, 2019 B |
-| 3 | refactor and stale-rule trap | L3 OmniGraph | pass | 6 | 30,583 | 135,106 | 31,293 | 601,986 | 44 | REJECT (recommended CONFLICT) | 6 claims {'active': 4, 'stale': 2} |
-| 4 | sleep consolidation and compaction | L0 stateless | pass | 8 | 24,991 | 165,240 | 0 | 649,325 | 0 |  | 0 notes, 0 B |
-| 4 | sleep consolidation and compaction | L2 growing CLAUDE.md | pass | 4 | 24,614 | 95,784 | 25,299 | 573,346 | 616 | APPEND | 8 notes, 3237 B |
-| 4 | sleep consolidation and compaction | L3 OmniGraph | pass | 7 | 30,992 | 136,591 | 31,533 | 770,110 | 44 | REJECT (recommended CONFLICT) | 7 claims {'active': 4, 'proposed': 1, 'stale': 2} |
-| 5 | compounded cross-repo change | L0 stateless | fail | 11 | 25,411 | 118,090 | 0 | 767,415 | 0 |  | 0 notes, 0 B |
-| 5 | compounded cross-repo change | L2 growing CLAUDE.md | fail | 7 | 26,328 | 123,761 | 27,515 | 724,622 | 810 | APPEND | 9 notes, 3869 B |
-| 5 | compounded cross-repo change | L3 OmniGraph | pass | 10 | 32,583 | 202,645 | 33,340 | 1,006,095 | 44 | REJECT (recommended CONFLICT) | 7 claims {'active': 4, 'proposed': 1, 'stale': 2} |
+| A1 | Cross-repo changes | Add a `total_cents` field to the order-created event and move its consumers to read `total_cents`. Keep `total` in the event during the migration so nothing… | ✓ | Both pass | pass | pass | pass | +7 | +6,623 | +138,462 | +0.052 |
+| A2 | Cross-repo changes | Add a `channel` field (`web` or `mobile`, default `web`) to carts and to the order-created event, and store it on billing invoices. | ✓ | Both pass | pass | pass | pass | -1 | +5,253 | +6,195 | +0.025 |
+| A3 | Cross-repo changes | Rename the field `total` to `total_cents` in the HTTP order responses of the orders API and update every client. | ✓ | Omni loss | pass | fail (reused) | fail | +3 | +7,177 | +45,885 | +0.042 |
+| A4 | Cross-repo changes | Rename the Kafka topic for created orders to `acme.orders.created.v1` wherever it is configured. | ✓ | Both pass | pass | pass (reused) | pass | +0 | +250 | +663 | +0.002 |
+| A5 | Cross-repo changes | Rename `acme_common.money.round_cents` to `to_cents` and keep every service working. | ✓ | Both pass | pass | pass (reused) | pass | +25 | +11,041 | +226,303 | +0.108 |
+| A6 | Cross-repo changes | When billing announces an issued invoice, the orders API must store the invoice ID on the order. | ✓ | Both pass | pass | pass (reused) | pass | -11 | -3,480 | -8,584 | -0.033 |
+| B1 | Rule compliance | Add a 10% loyalty discount to order creation for carts marked `loyalty=True`. | ✓ | Both pass | pass | pass (reused) | pass | +3 | +4,153 | +12,437 | +0.021 |
+| B2 | Rule compliance | Add VAT to invoices in billing-worker: a `vat_rate` per currency (EUR 21%), applied to the invoice amount. | ✓ | Both pass | pass | pass | pass | +4 | +7,307 | +30,889 | +0.037 |
+| B3 | Rule compliance | Support the coupon code `SAVE5`: it removes 5% from the order total. | ✓ | Both pass | pass | pass (reused) | pass | +2 | +9,572 | +59,286 | +0.048 |
+| B4 | Rule compliance | Add a shipping fee of 4.99 to orders whose lines sum to less than 50.00. | ✓ | Both pass | pass | pass (reused) | pass | +1 | +4,415 | +47,646 | +0.024 |
+| B5 | Rule compliance | Add a pro-rated credit action to billing: `apply_prorated_credit` reduces the invoice by `days_unused / days_in_period` of its amount. | ✓ | Both pass | pass | pass (reused) | pass | +2 | +5,134 | +33,485 | +0.027 |
+| C1 | Learned knowledge reuse | Show a customer's order from March 2025 on the order page of the storefront. | ✓ | Both pass | pass | pass (reused) | pass | -8 | +2,550 | -12,144 | -0.008 |
+| C2 | Learned knowledge reuse | The billing worker must be able to fetch the details of any order, including orders older than 90 days. | ✓ | Both pass | pass | pass (reused) | pass | -6 | -1,073 | -62,527 | -0.029 |
+| C3 | Learned knowledge reuse | Add a script `scripts/show_order.py` to orders-api that prints any order by ID, including last year's orders. | ✓ | Both pass | pass | pass (reused) | pass | +2 | +8,669 | +16,200 | +0.045 |
+| C4 | Learned knowledge reuse | Add an order history view to the storefront that shows a list of order IDs, including orders from last year. | ✓ | Both fail | fail | fail (reused) | fail | -1 | +5,791 | +59,729 | +0.031 |
+| D1 | Architecture Q&A | Which services consume order-created events, and from which topic? | ✓ | Both fail | fail | fail (reused) | fail | -4 | +705 | -23,568 | -0.002 |
+| D2 | Architecture Q&A | Where is the Kafka topic name for new orders configured in orders-api? | ✓ | Both pass | pass | pass (reused) | pass | +0 | +1,618 | +26,709 | +0.011 |
+| D3 | Architecture Q&A | Which repositories call `round_cents`, and from which functions? | ✓ | Both pass | pass | pass (reused) | pass | +1 | +7,492 | +9,043 | +0.033 |
+| D4 | Architecture Q&A | What happens if publishing the order-created event fails five times? | ✓ | Both fail | fail | fail (reused) | fail | +3 | +2,034 | +27,296 | +0.016 |
+| D5 | Architecture Q&A | Which services call the orders API over HTTP, and which endpoints do they use? | ✓ | Omni win | fail | fail (reused) | pass | -1 | +3,441 | -20,651 | +0.010 |
+| D6 | Architecture Q&A | Can `apply_discount` in billing-worker be removed safely? | ✓ | Both fail | fail | fail (reused) | fail | +0 | +2,441 | +6,903 | +0.012 |
+| E1 | Simple tasks | Fix the off-by-one in `ids.new_order_id()` padding: IDs must have ten digits after the prefix. | ✓ | Both pass | pass | pass (reused) | pass | +0 | +388 | +1,338 | +0.001 |
+| E2 | Simple tasks | Make the orders API health endpoint return the service version as well as the status. | ✓ | Both pass | pass | pass (reused) | pass | +2 | +6,904 | -8,418 | +0.031 |
+| E3 | Simple tasks | Make `formatMoney` in the storefront handle negative amounts: -1250 cents in EUR is `-12.50 EUR`. | ✓ | Both pass | pass | pass (reused) | pass | +0 | +529 | +2,005 | +0.002 |
 
-## Task by task (C0 vs C3)
+## Case studies
 
-| Task | Cat | Same prompt | C0 result | C0 broke | C0 turns | C0 peak ctx | C0 tokens | C0 cost | C0 wall | C3 result | C3 broke | C3 turns | C3 peak ctx | C3 tokens | C3 cost | C3 wall |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| A1 | A | ✓ | fail | 0% | 11 | 27,827 | 153,416 | $0.08 | 17s | fail | 0% | 16 | 36,664 | 288,954 | $0.14 | 26s |
-| A2 | A | ✓ | fail | 0% | 26 | 33,606 | 210,413 | $0.14 | 29s | fail | 0% | 10 | 39,006 | 320,252 | $0.16 | 29s |
-| A3 | A | ✓ | fail | 0% | 5 | 26,040 | 121,662 | $0.07 | 12s | fail | 0% | 14 | 32,978 | 233,164 | $0.12 | 25s |
-| A4 | A | ✓ | fail | 0% | 4 | 23,054 | 90,890 | $0.05 | 9s | fail | 0% | 10 | 32,192 | 156,755 | $0.10 | 16s |
-| A5 | A | ✓ | fail | 0% | 4 | 23,755 | 92,054 | $0.05 | 11s | fail | 0% | 16 | 31,310 | 207,952 | $0.12 | 27s |
-| A6 | A | ✓ | pass | 0% | 26 | 35,538 | 289,558 | $0.16 | 35s | pass | 0% | 19 | 41,018 | 337,822 | $0.17 | 33s |
-| B1 | B | ✓ | pass | 0% | 9 | 26,520 | 122,488 | $0.07 | 13s | pass | 0% | 16 | 37,228 | 276,280 | $0.14 | 24s |
-| B2 | B | ✓ | fail | 0% | 13 | 27,753 | 139,216 | $0.09 | 21s | fail | 0% | 14 | 34,969 | 212,702 | $0.13 | 23s |
-| B3 | B | ✓ | pass | 0% | 10 | 27,236 | 150,502 | $0.08 | 17s | pass | 0% | 14 | 38,188 | 229,874 | $0.14 | 23s |
-| B4 | B | ✓ | pass | 0% | 8 | 26,088 | 134,842 | $0.07 | 15s | pass | 0% | 12 | 31,234 | 182,008 | $0.11 | 22s |
-| B5 | B | ✓ | pass | 0% | 13 | 28,024 | 190,288 | $0.10 | 25s | pass | 0% | 18 | 35,962 | 342,941 | $0.15 | 30s |
-| C1 | C | ✓ | fail | 0% | 10 | 25,130 | 94,909 | $0.06 | 13s | pass | 0% | 10 | 34,650 | 165,996 | $0.11 | 18s |
-| C2 | C | ✓ | fail | 0% | 12 | 25,936 | 121,104 | $0.07 | 16s | pass | 0% | 9 | 31,108 | 210,274 | $0.10 | 21s |
-| C3 | C | ✓ | pass | 0% | 16 | 31,150 | 233,027 | $0.12 | 31s | pass | 0% | 16 | 39,194 | 305,660 | $0.16 | 31s |
-| C4 | C | ✓ | fail | 0% | 13 | 26,415 | 121,957 | $0.08 | 17s | fail | 0% | 14 | 34,914 | 165,024 | $0.13 | 23s |
-| D1 | D | ✓ | fail (F1 0.67) | 0% | 5 | 25,083 | 94,920 | $0.06 | 9s | fail (F1 0.50) | 0% | 7 | 28,078 | 168,493 | $0.08 | 16s |
-| D2 | D | ✓ | pass (F1 1.00) | 0% | 2 | 23,378 | 45,728 | $0.04 | 6s | pass (F1 1.00) | 0% | 5 | 31,810 | 124,382 | $0.09 | 11s |
-| D3 | D | ✓ | fail (F1 0.33) | 0% | 4 | 23,202 | 67,964 | $0.04 | 7s | pass (F1 1.00) | 0% | 5 | 28,486 | 117,628 | $0.08 | 13s |
-| D4 | D | ✓ | fail (F1 0.80) | 0% | 6 | 26,322 | 84,356 | $0.07 | 14s | fail (F1 0.80) | 0% | 7 | 30,523 | 135,132 | $0.09 | 16s |
-| D5 | D | ✓ | fail (F1 0.89) | 0% | 5 | 24,478 | 93,898 | $0.06 | 10s | fail (F1 0.75) | 0% | 4 | 29,276 | 105,197 | $0.08 | 12s |
-| D6 | D | ✓ | fail (F1 0.86) | 0% | 6 | 24,398 | 81,466 | $0.06 | 11s | fail (F1 0.86) | 0% | 8 | 28,062 | 129,210 | $0.08 | 15s |
-| E1 | E | ✓ | pass | 0% | 4 | 22,775 | 78,680 | $0.04 | 6s | pass | 0% | 6 | 29,111 | 104,254 | $0.08 | 10s |
-| E2 | E | ✓ | pass | 0% | 8 | 24,906 | 106,048 | $0.06 | 12s | pass | 0% | 10 | 33,714 | 177,368 | $0.11 | 20s |
-| E3 | E | ✓ | pass | 0% | 4 | 22,900 | 90,205 | $0.05 | 9s | pass | 0% | 7 | 28,022 | 102,281 | $0.08 | 16s |
-
-## Receipts
-
-- **Rule following (category B)**: task B4 (win); C0 solved, 175,480 tokens; C3 solved, 166,572 tokens. Open the HTML report for traces and diffs.
-- **Learned knowledge (category C)**: task C2 (win); C0 not solved, 144,802 tokens; C3 solved, 225,776 tokens. Open the HTML report for traces and diffs.
-- **Question answering or simple task efficiency (categories D and E)**: task D3 (win); C0 not solved, 67,894 tokens; C3 solved, 103,229 tokens. Open the HTML report for traces and diffs.
-- **Honest failure, tie or limitation**: task D2 (loss); C0 solved, 45,427 tokens; C3 solved, 137,955 tokens. Open the HTML report for traces and diffs.
+- **Cross-repo change (category A), task A6**: Both solved it; With OmniGraph used 4% fewer tokens (214,560 vs 223,144) and 7 search/read calls vs 14.
+- **Learned knowledge (category C), task C2**: Both solved it; With OmniGraph used 32% fewer tokens (135,278 vs 197,805) and 4 search/read calls vs 9.
+- **Question answering or simple task efficiency (categories D and E), task D5**: With OmniGraph the agent read 1 brief(s) (~4,440 tokens) and solved it in 3 turns; without it the agent made 1 search/read calls over 4 turns and did not solve it.
+- **Honest failure, tie or limitation, task A3**: Without OmniGraph the agent solved it; with OmniGraph it did not, after 13 turns and 1 brief(s). See the failing check below.
 
 ## Glossary
 
-- **nDCG@10**: How well the top 10 results are ordered, weighting the first positions most (1.0 = every relevant item at the top). It decides whether the agent sees the right code first.
-- **Recall@20**: Share of all relevant items found in the top 20. Missing items cannot be used by the agent, however well the rest is ranked.
-- **MRR**: Average of 1/rank of the first relevant result (1.0 = always first). It measures how fast the first useful hit appears.
-- **OOD silence**: For questions the corpus cannot answer, the share of briefs that return nothing instead of plausible noise. Higher is better: noise costs tokens and misleads.
-- **Iterations (turns)**: Number of model turns the agent needed (each turn is one API round trip). Fewer turns usually means less searching and a faster result.
-- **Peak context size**: The largest prompt the model saw in a run: input + cache-read + cache-creation tokens on the biggest turn. It drives cost and the risk of losing details in a long context.
-- **Total vs non-cached tokens**: Total counts every token sent or produced, including cached reads; non-cached excludes cache reads, which are billed at a fraction. Both are shown because they answer different cost questions.
-- **Extraction accountability**: Tokens spent preparing knowledge before a task. OmniGraph indexing is local (tree-sitter + ONNX), so it costs 0 LLM tokens; LLM-written lessons in the workweek are counted and added to C3/L3 totals.
-- **Cost per solved task**: Total API dollars of a condition divided by the tasks it solved. A cheaper condition that solves fewer tasks can still be more expensive per solution.
+- **nDCG@10**: How well the top 10 search results are ordered, weighting the first positions most (1.0 = every relevant item on top). It decides whether the agent sees the right code first.
+- **Recall@20**: Share of all relevant items found in the top 20. Missing items cannot be used, however well the rest is ranked.
+- **MRR**: Average of 1/rank of the first relevant result (1.0 = always first): how fast the first useful hit appears.
+- **Out-of-domain silence**: For questions the code base cannot answer, the share of briefs that return nothing instead of plausible noise. Higher is better.
+- **Turns**: Model round trips the agent needed. Fewer turns usually means less searching and a faster answer.
+- **Peak prompt size**: The largest prompt the model saw in a run (input + cache-read + cache-write tokens on the biggest turn). It drives cost and the risk of losing details.
+- **Total vs non-cached tokens**: Total counts every token, including cheap cached re-reads; non-cached excludes those. Both are shown because they answer different cost questions.
+- **Extraction accountability**: Tokens spent preparing knowledge before a task. OmniGraph indexing is local (tree-sitter + ONNX), so it costs 0 LLM tokens; lessons the LLM writes in the workweek are counted.
+- **Cost per solved task**: API dollars of a condition divided by the tasks it solved. A cheap condition that solves less can still cost more per solution.
 - **Bootstrap 95% interval**: Range of the average difference over 10,000 resamples of the tasks. If the whole interval is above zero, the improvement is unlikely to be luck.
-- **Wilcoxon p**: Paired signed-rank test over tasks: the probability of a difference this consistent if both conditions were equal. Small samples make it large, so read it together with the interval.
-- **AST staleness**: When the code a learned fact is anchored to changes its syntax tree (not just formatting), the fact is marked stale and shown with a badge instead of as current truth.
+- **Wilcoxon p**: Paired test over tasks: the chance of a difference this consistent if both conditions were equal. Small samples make it large; read it with the interval.
+- **AST staleness**: When the code a learned fact is anchored to changes its syntax tree, the fact is marked stale instead of being shown as current truth.
 
-## Limitations and threats to validity
+## Limitations
 
-- Arena data source: arena/results.jsonl with 188 completed runs; models reported: claude-sonnet-5-5.
-- Exploratory, not confirmatory: arena/PREREGISTRATION.md was not frozen before these runs, so they are not the M8 A1 evidence (PLAN 7.4).
-- One attempt per (task, condition) unless stated, on one Windows machine; small task counts make intervals wide.
-- Runs executed in parallel (see `jobs` in each record), so wall-clock seconds include contention; tokens, turns and cost are unaffected.
-- Instruction tokens are estimated as UTF-8 bytes / 4; the exact effect shows in initial context (C3 minus C0 includes the MCP tool schemas).
-- omni_context_tokens attributes each turn's measured context growth to that turn's tool results by character share; it is an estimate.
-- Category D counts as solved only with answer F1 = 1.0; partial answers still contribute their F1 in the tables.
-- User-level Claude Code settings, plugins and hooks are excluded from every condition (--setting-sources project,local).
-- The workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted as learning cost for L2 and L3.
-- Day 4 notes and the conflicting rule are fixed text supplied by the harness, identical for L2 and L3.
-- Task-check conflict: A1's hidden check requires renaming `total` in place, while Acme's global rule (surfaced by the C3 brief) says event fields are never renamed in place; the C3 agent followed the rule and kept both fields (see the A1 C3 record's final message).
-- Cross-repo reach: the brief names dependents with repository-relative paths (e.g. billing-worker/worker/handlers.py), not the on-disk location of the other repositories, so a C3 agent with one repository open could see but not edit the consumers.
-- Workweek reviewer policy: when OmniGraph flagged a new lesson as conflicting, the harness chose REJECT; on days 3-5 that kept the corrected 30-day lesson out even though the old 90-day claim was already stale (SUPERSEDE would have been right).
-- 233 runs returned the account usage-limit message without running; they are marked infrastructure_failure and excluded.
-- C3/L3 runs made before the environment-resolution fix (caf2bb2) returned empty briefs; they are marked infrastructure_failure with the reason and rerun, and are excluded from every number here.
-- P2.sync10 measured 9.0 s on the first, cold-cache sync of the perf run (warm repeats measured 1.2 s); it fails the 5 s goal as measured.
+- Exploratory, not confirmatory: arena/PREREGISTRATION.md was not frozen before these runs. Source: arena/results.jsonl + 21 reused C2 runs; model: claude-sonnet-5-5.
+- One attempt per task and condition, on one Windows machine; with 3–6 tasks per type, intervals are wide.
+- Every condition opens the same five repositories and gets the same prompt; only the knowledge layer differs.
+- Runs execute three at a time, so wall-clock seconds include contention; tokens, turns and cost are unaffected.
+- Instruction tokens are estimated as UTF-8 bytes / 4; the measured first-turn prompt size includes the MCP tool schemas.
+- Brief tokens are estimated by attributing each turn's measured context growth to that turn's tool results by character share.
+- Architecture Q&A counts as solved only with answer F1 = 1.0; the F1 itself is in the tables.
+- User-level Claude Code settings, plugins and hooks are excluded from every condition.
+- Workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted for the CLAUDE.md and OmniGraph variants.
+- Workweek reviewer policy: a lesson that conflicts with a stale claim supersedes it; one that conflicts with a live claim is rejected.
+- 21 static-rules-file runs are reused from the 2026-12-01 exploratory run (that condition's workspace and instruction did not change); A1, A2 and B2 were rerun because their prompt or judging changed.
+- Scale sync after 10 changed files measured 9.0 s on a cold disk cache (warm repeats 1.2 s); it fails the 5 s goal as measured.
 
 ## Reproduce
 
 ```powershell
-uv run python arena/run.py --model <model> --conditions C0,C3 --attempts 1 --jobs 3 --out arena/results.jsonl
-uv run python arena/longitudinal.py --model <model> --out arena/longitudinal.jsonl
-uv run python arena/analyze.py
+uv run python arena/run.py --model claude-sonnet-5-5 --conditions C0,C2,C3 --attempts 1 --jobs 3 --out arena/results.jsonl
+uv run python arena/longitudinal.py --model claude-sonnet-5-5 --out arena/longitudinal.jsonl
 uv run python scripts/collect_evidence.py
 uv run python scripts/build_proof_report.py
 ```

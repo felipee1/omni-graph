@@ -88,6 +88,24 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 — Fair-design rerun (exploratory) and rebuilt report
+
+Same five repositories and prompt in every condition. Reran C0 and C3 on all 24 tasks and C2 on A1, A2, B2 (51 runs);
+reused 21 C2 runs from 2026-12-01 (unchanged workspace and instruction, marked `reused_from`); reran the 5-day workweek.
+Spend today $8.07 (pilot $1.05 included); model claude-sonnet-5-5; no infrastructure failures, no empty briefs.
+- Solved: C0 79%, C2 75%, C3 79%. Cross-repo changes C0 100%, C2 83%, C3 83%; architecture Q&A C3 50% vs 33%;
+  rules, learned knowledge and simple tasks tied. Tokens per run C0 135k, C2 147k, C3 161k; cost per solved task
+  C0 $0.105, C2 and C3 $0.132. H2, H3, H4, H7 pass; H1, H5, H6, H8 fail. With every repository open, the agent found
+  most of what the brief offers by itself; the brief cut search/read calls (5.1 vs 6.2 per run) but added context.
+- Workweek: all three conditions pass days 1–4; on day 5 (billing worker needs the archive endpoint in another
+  repository) only OmniGraph memory passes. Day 3 the corrected lesson superseded the stale 90-day claim; day 2's
+  lesson was rejected as conflicting with a live claim. Cumulative tokens: stateless 0.74M, CLAUDE.md 0.80M,
+  OmniGraph 1.12M (learning turns included).
+- Report rebuilt (`scripts/report_text.py`, `scripts/report_sections.py`): verdict with colour-coded cards, setup card,
+  computed callout under every chart, hypothesis cards, filterable task table with prompt summaries and deltas,
+  workweek storyboard, case studies with tool timelines, brief snippets and coloured diffs; EXECUTIVE_REPORT.md and
+  MORNING_BRIEF.md generated from the same evidence.
+
 ### 2026-12-02 — Arena design fixes before freezing the pre-registration (fifth human decision)
 
 - Equal workspaces: every task's `workspace.toml` opens the same five repositories for C0, C2 and C3; C1 is removed;

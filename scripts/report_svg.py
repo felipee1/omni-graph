@@ -97,7 +97,7 @@ def grouped_bars(title: str, groups: list[str], series: list[str], values: dict[
 
 
 def lines(title: str, series: dict[str, list[tuple[int, float]]], kind: str, y_label: str, x_label: str,
-          marks: dict[str, list[bool]] | None = None) -> str:
+          marks: dict[str, list[bool]] | None = None, colors: dict[str, str] | None = None) -> str:
     points = [p for pts in series.values() for p in pts]
     if not points:
         return empty(title, "No data yet for this chart.")
@@ -112,7 +112,7 @@ def lines(title: str, series: dict[str, list[tuple[int, float]]], kind: str, y_l
     body = [f'<text x="{px(x):.1f}" y="{H - BOTTOM + 18}" text-anchor="middle" fill="{MUTED}">{x:g}</text>' for x in xs[:: max(1, len(xs) // 12)]]
     body.append(f'<text x="{LEFT + plot_w / 2}" y="{H - 14}" text-anchor="middle" fill="{MUTED}">{escape(x_label)}</text>')
     for name, pts in series.items():
-        color = CONDITION_COLORS.get(name, "#257de0")
+        color = (colors or CONDITION_COLORS).get(name, "#257de0")
         path = " ".join(f"{'M' if i == 0 else 'L'}{px(x):.1f},{TOP + plot_h - plot_h * y / top:.1f}" for i, (x, y) in enumerate(pts))
         body.append(f'<path d="{path}" stroke="{color}" stroke-width="2" fill="none"/>')
         for i, (x, y) in enumerate(pts):
@@ -123,7 +123,7 @@ def lines(title: str, series: dict[str, list[tuple[int, float]]], kind: str, y_l
         if pts:
             x, y = pts[-1]
             body.append(f'<text x="{px(x) + 8:.1f}" y="{TOP + plot_h - plot_h * y / top + 4:.1f}" fill="{INK}" font-size="11">{escape(name)}</text>')
-    return frame(title, body, y_label, top, kind, [(s, CONDITION_COLORS.get(s, "#257de0")) for s in series])
+    return frame(title, body, y_label, top, kind, [(s, (colors or CONDITION_COLORS).get(s, "#257de0")) for s in series])
 
 
 def stacked(title: str, bars: list[tuple[str, list[tuple[str, float]], str]], kind: str, y_label: str) -> str:
