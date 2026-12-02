@@ -22,7 +22,7 @@ INTENT_WORDS = [("debug", {"error", "bug", "fails", "failing", "broken", "404", 
 LEXICAL_LIMIT = 50
 LEXICAL_POOL = 1000
 DENSE_LIMIT = 50
-RERANK_LIMIT = 25
+RERANK_LIMIT = 15
 RRF_K = 60
 SEED_LIMIT = 10
 
