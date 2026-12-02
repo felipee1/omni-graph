@@ -241,8 +241,8 @@ def main() -> None:
     longitudinal = real(load_jsonl(ROOT / "arena" / "longitudinal.jsonl") + load_jsonl(ROOT / "arena" / "longitudinal-l3.jsonl"))
     dry = load_jsonl(ROOT / "arena" / "dry-run.jsonl")
     arena_runs, source = (results, "arena/results.jsonl") if results else (pilot, "arena/pilot.jsonl (pilot only)")
-    probes = real(load_jsonl(ROOT / "arena" / "probes.jsonl"))
-    spent = sum(float(r.get("cost_usd") or 0) + float(r.get("extraction_cost_usd") or 0) for r in results + pilot + longitudinal + probes)
+    paid = [r for path in (ROOT / "arena").glob("*.jsonl") for r in load_jsonl(path) if not r.get("dry_run")]
+    spent = sum(float(r.get("cost_usd") or 0) + float(r.get("extraction_cost_usd") or 0) for r in paid)
     stamps = sorted(str(r["started_at"]) for r in results + pilot + longitudinal if r.get("started_at"))
     evidence = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": git_commit(), "spent_usd": spent,
                 "window": [stamps[0], stamps[-1]] if stamps else None,

@@ -88,6 +88,44 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-01 23:00 — Product bug found by the arena: a workspace folder holding a repository got no environment
+
+Every C3 brief in the pilot and the first arena/L3 runs said "Nothing relevant was found" (`vectors: 0`). The agent
+passes its working folder as `workspace_path`; in the arena that folder holds the registered repository (`workspace/
+orders-api`) but is not itself registered, so `env_for` walked up the parents, found nothing and silently returned the
+empty `default` environment. Real IDE workspaces opened one level above a repository hit the same path. Fix (`caf2bb2`):
+a folder that holds registered repositories of exactly one environment resolves to it; the brief's workspace project
+uses the same rule. Test: UC03 "a folder holding the repositories gets their environment" (failed before, passes).
+The 5 pilot C3 runs, 5 arena C3 runs and 1 L3 run made before the fix are marked `infrastructure_failure` with the
+reason (PLAN 7.4) and rerun; C0/L0/L2 runs are unaffected and kept. Also fixed in the harness: the judge now counts C3
+edits to the other repositories at the paths OmniGraph reports (PLAN 7: C3 has one repository open), and L3 lessons
+longer than the 600-character claim limit keep whole sentences (the original length is recorded).
+
+### 2026-12-01 (night) — Overnight evidence mission: harness, workweek suite, reports; runs in progress
+
+Human request (pasted mission): build an empirical with-vs-without proof suite overnight, $25 API cap, 8 h, no questions.
+`AGENT_MODEL` was left as a placeholder; chosen: `claude-sonnet-5-5` (latest Sonnet; the example in the request was a
+Sonnet ID), confirmed by the stream's init event. These runs are exploratory: `arena/PREREGISTRATION.md` was not frozen,
+so they are not the M8 A1 evidence.
+- Engine re-measured at 8c540f7: goals-m7.json (depth 15) + perf-scale.json merged into goals-m7-perf.json.
+  Scale perf: P1 p50 105 ms / p95 204 ms (pass), P3 574 MB (pass), P2.sync0 0.72 s (pass), P2.sync10 8.97 s (fail):
+  the first changed sync after the cache rename was cold (1.8 GB database, OS cache evicted by the preceding bench);
+  repeats measure 1.21–1.25 s, also with never-seen content. Recorded as measured. The renamed scale cache also needed
+  its registry paths rewritten (the earlier advice "rename and perf skips to the sync" was wrong without that).
+- `omni goals --milestone M7` on the merged file: passed 34, failed 2 (C1: a byte-order mark written by a PowerShell
+  edit into two arena files, and `docs/M8.md` breaking E10's allowed-docs list; both fixed, runbook now
+  `arena/M8_RUNBOOK.md`), P2.sync10 as above.
+- `arena/run.py`: resume by (task, condition, attempt), global cost cap over all `arena/*.jsonl`, time cap, explicit
+  timeouts, `--jobs`, per-turn context from the stream (`arena/stream.py`), token parts, cost, tool classes, omni
+  receipts, prompt sha256, C3 extraction accounting (wall, peak RSS, local tokens indexed, nodes, edges, 0 LLM tokens),
+  user settings excluded (`--setting-sources project,local`). Dry run: 96/96, 0 failures, identical hashes, resume skips all.
+- `arena/longitudinal.py`: 5-day workweek (L0 stateless, L2 growing CLAUDE.md, L3 OmniGraph), same prompt per day,
+  checks validated by `arena/longitudinal_selftest.py` (each fails on the untouched baseline, passes with a reference
+  fix; the day-3 check fails a solution that follows the stale 90-day rule). Dry run: L3 day 2 paraphrase NOOP, day 3
+  claim stale after the refactor, day 4 overlapping note ENHANCE and conflicting rule caught at write.
+- Reports: `scripts/collect_evidence.py` -> `reports/evidence.json`; `scripts/build_proof_report.py` ->
+  `reports/omni-empirical-proof.html`, `reports/EXECUTIVE_REPORT.md`, `reports/charts/*.svg`.
+
 ### 2026-12-01 â€” Rerank depth 15 (human decision, FINDINGS item 8 option a)
 
 `RERANK_LIMIT` 25 â†’ 15. Rationale (human): P1 latency budget (RFC 17.1 names the top-15 rerank as the degraded mode)

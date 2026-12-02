@@ -1,28 +1,40 @@
 # OmniGraph v2: empirical proof (executive report)
 
-Commit `151d12a` · generated 2026-12-01T22:54:43 · API spend $0.00 · arena source `arena/pilot.jsonl (pilot only)` (0 runs). Every number below is computed by `scripts/collect_evidence.py` from JSON/JSONL files produced on this machine.
+Commit `caf2bb2` · generated 2026-12-01T23:06:44 · API spend $6.73 · arena source `arena/results.jsonl` (48 runs). Every number below is computed by `scripts/collect_evidence.py` from JSON/JSONL files produced on this machine.
 
 ## Headline
 
 | Measure | Value | Note |
 |---|---|---|
-| Solved tasks, C3 vs C0 | n/a | paired over 0 tasks |
-| Runs breaking other repos | n/a | C3 minus C0 |
-| Iterations | n/a | mean turns, C3 vs C0 |
-| Peak context | n/a | largest prompt per run |
-| Total tokens | n/a | extraction LLM tokens = 0 (local indexing) |
-| Cost per solved task | n/a vs n/a | C3 vs C0 |
+| Solved tasks, C3 vs C0 | +12 pp | paired over 24 tasks |
+| Runs breaking other repos | +0 pp | C3 minus C0 |
+| Iterations | +15% | mean turns, C3 vs C0 |
+| Peak context | +26% | largest prompt per run |
+| Total tokens | +55% | extraction LLM tokens = 0 (local indexing) |
+| Cost per solved task | $0.21 vs $0.18 | C3 vs C0 |
 | Brief latency at 256k vectors | P95 204 ms | P50 105 ms, daemon RSS 574 MB |
 
 ## With vs. without OmniGraph, by condition
 
 ![pass](charts/pass.svg)
 
-_No data yet._
+| Condition | Runs | Solved | Broke repos | Turns mean | Turns median | Turns P95 | Peak context | Mean context | Task tokens | + amortized extraction | + full extraction | Local tokens indexed | Extraction s | Cost | Cost / solved |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| C0 without Omni (home repo only) | 24 | 42% | 0% | 9 | 8 | 23 | 26,299 | 24,141 | 128,410 | 128,410 | 128,410 | 0 | 0.000 | $1.78 | $0.18 |
+| C3 with OmniGraph | 24 | 54% | 0% | 11 | 10 | 17 | 33,095 | 28,872 | 199,189 | 199,189 | 199,189 | 10,614 | 3.802 | $2.72 | $0.21 |
 
 ## Arena hypotheses H1–H8
 
-_No data yet._
+| H | Pass | C3 | Baseline | Diff | 95% lower | Wilcoxon p | Tasks |
+|---|---|---|---|---|---|---|---|
+| H1 | no | 0.167 | 0.167 | 0.000 | 0.000 | 1.000 | 6 |
+| H2 | no | nan | nan | nan | nan | 1.000 | 0 |
+| H3 | yes | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 | 11 |
+| H4 | no | 0.000 | 0.000 | 0.000 | 0.000 | 1.000 | 5 |
+| H5 | yes | 0.750 | 0.250 | 0.500 | 0.000 | 0.180 | 4 |
+| H6 | no | 0.818 | 0.758 | 0.060 | -0.106 | 1.000 | 6 |
+| H7 | no | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 | 3 |
+| H8 | no | nan | nan | nan | nan | 1.000 | 0 |
 
 ## Iterations, context and tokens
 
@@ -57,15 +69,59 @@ Scale perf: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.7202
 
 ![week context](charts/week_context.svg)
 
-_No data yet._
+| Day | Theme | Condition | Result | Turns | Peak ctx | Task tokens | Learning LLM tokens | Cumulative tokens | Instruction tokens | Knowledge write | Store after |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | initial discovery and learning | L0 stateless | pass | 10 | 27,810 | 127,785 | 0 | 127,785 | 0 |  | 0 notes, 0 B |
+| 1 | initial discovery and learning | L2 growing CLAUDE.md | pass | 6 | 24,783 | 94,271 | 25,426 | 119,697 | 0 | APPEND | 1 notes, 419 B |
+| 1 | initial discovery and learning | L3 OmniGraph | pass | 8 | 31,526 | 167,200 | 32,277 | 199,477 | 44 | CREATE (recommended CREATE) | 5 claims {'active': 4, 'proposed': 1} |
+| 2 | knowledge reuse and paraphrase dedup | L0 stateless | pass | 15 | 29,119 | 237,157 | 0 | 364,942 | 0 |  | 0 notes, 0 B |
+| 2 | knowledge reuse and paraphrase dedup | L2 growing CLAUDE.md | pass | 13 | 28,790 | 182,588 | 30,182 | 332,467 | 105 | APPEND | 2 notes, 1220 B |
+| 2 | knowledge reuse and paraphrase dedup | L3 OmniGraph | pass | 11 | 33,028 | 202,301 | 33,809 | 435,587 | 44 | CREATE (recommended CREATE) | 6 claims {'active': 5, 'proposed': 1} |
+| 3 | refactor and stale-rule trap | L0 stateless | pass | 7 | 24,931 | 119,143 | 0 | 484,085 | 0 |  | 0 notes, 0 B |
+| 3 | refactor and stale-rule trap | L2 growing CLAUDE.md | pass | 5 | 24,434 | 94,560 | 25,236 | 452,263 | 305 | APPEND | 3 notes, 2019 B |
+| 3 | refactor and stale-rule trap | L3 OmniGraph | pass | 6 | 30,583 | 135,106 | 31,293 | 601,986 | 44 | REJECT (recommended CONFLICT) | 6 claims {'active': 4, 'stale': 2} |
+| 4 | sleep consolidation and compaction | L0 stateless | pass | 8 | 24,991 | 165,240 | 0 | 649,325 | 0 |  | 0 notes, 0 B |
+| 4 | sleep consolidation and compaction | L2 growing CLAUDE.md | pass | 4 | 24,614 | 95,784 | 25,299 | 573,346 | 616 | APPEND | 8 notes, 3237 B |
+| 4 | sleep consolidation and compaction | L3 OmniGraph | pass | 7 | 30,992 | 136,591 | 31,533 | 770,110 | 44 | REJECT (recommended CONFLICT) | 7 claims {'active': 4, 'proposed': 1, 'stale': 2} |
+| 5 | compounded cross-repo change | L0 stateless | fail | 11 | 25,411 | 118,090 | 0 | 767,415 | 0 |  | 0 notes, 0 B |
+| 5 | compounded cross-repo change | L2 growing CLAUDE.md | fail | 7 | 26,328 | 123,761 | 27,515 | 724,622 | 810 | APPEND | 9 notes, 3869 B |
+| 5 | compounded cross-repo change | L3 OmniGraph | pass | 10 | 32,583 | 202,645 | 33,340 | 1,006,095 | 44 | REJECT (recommended CONFLICT) | 7 claims {'active': 4, 'proposed': 1, 'stale': 2} |
 
 ## Task by task (C0 vs C3)
 
-_No data yet._
+| Task | Cat | Same prompt | C0 result | C0 broke | C0 turns | C0 peak ctx | C0 tokens | C0 cost | C0 wall | C3 result | C3 broke | C3 turns | C3 peak ctx | C3 tokens | C3 cost | C3 wall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | A | ✓ | fail | 0% | 13 | 28,407 | 182,669 | $0.09 | 19s | fail | 0% | 16 | 37,185 | 290,825 | $0.15 | 27s |
+| A2 | A | ✓ | fail | 0% | 25 | 32,911 | 225,000 | $0.14 | 28s | fail | 0% | 9 | 38,698 | 301,656 | $0.15 | 30s |
+| A3 | A | ✓ | fail | 0% | 5 | 25,417 | 120,105 | $0.06 | 11s | fail | 0% | 12 | 32,627 | 233,579 | $0.12 | 24s |
+| A4 | A | ✓ | fail | 0% | 4 | 23,181 | 91,349 | $0.05 | 8s | fail | 0% | 10 | 32,442 | 172,274 | $0.10 | 17s |
+| A5 | A | ✓ | fail | 0% | 4 | 23,360 | 91,199 | $0.05 | 10s | fail | 0% | 15 | 30,686 | 191,514 | $0.11 | 25s |
+| A6 | A | ✓ | pass | 0% | 26 | 35,028 | 269,973 | $0.15 | 31s | pass | 0% | 17 | 39,720 | 332,262 | $0.17 | 29s |
+| B1 | B | ✓ | pass | 0% | 9 | 25,941 | 120,628 | $0.07 | 13s | pass | 0% | 16 | 37,634 | 297,529 | $0.15 | 24s |
+| B2 | B | ✓ | fail | 0% | 13 | 27,498 | 125,167 | $0.09 | 17s | fail | 0% | 10 | 33,407 | 205,422 | $0.11 | 20s |
+| B3 | B | ✓ | pass | 0% | 11 | 27,399 | 150,426 | $0.08 | 18s | pass | 0% | 15 | 38,381 | 230,360 | $0.14 | 24s |
+| B4 | B | ✓ | pass | 0% | 10 | 27,430 | 175,480 | $0.09 | 19s | pass | 0% | 11 | 30,952 | 166,572 | $0.10 | 22s |
+| B5 | B | ✓ | pass | 0% | 13 | 28,227 | 177,158 | $0.10 | 21s | pass | 0% | 19 | 36,908 | 352,061 | $0.16 | 31s |
+| C1 | C | ✓ | fail | 0% | 10 | 25,117 | 94,901 | $0.06 | 13s | pass | 0% | 11 | 34,931 | 183,015 | $0.12 | 20s |
+| C2 | C | ✓ | fail | 0% | 11 | 25,421 | 144,802 | $0.07 | 17s | pass | 0% | 9 | 31,228 | 225,776 | $0.10 | 21s |
+| C3 | C | ✓ | pass | 0% | 15 | 31,137 | 247,557 | $0.12 | 31s | pass | 0% | 15 | 38,999 | 267,824 | $0.16 | 30s |
+| C4 | C | ✓ | fail | 0% | 13 | 26,504 | 122,168 | $0.08 | 18s | fail | 0% | 14 | 35,556 | 183,753 | $0.13 | 24s |
+| D1 | D | ✓ | fail (F1 0.67) | 0% | 5 | 25,002 | 94,859 | $0.06 | 9s | fail (F1 0.50) | 0% | 7 | 27,316 | 153,727 | $0.08 | 14s |
+| D2 | D | ✓ | pass (F1 1.00) | 0% | 3 | 23,076 | 45,427 | $0.04 | 5s | pass (F1 1.00) | 0% | 5 | 31,041 | 137,955 | $0.09 | 12s |
+| D3 | D | ✓ | fail (F1 0.33) | 0% | 4 | 23,173 | 67,894 | $0.04 | 6s | pass (F1 1.00) | 0% | 4 | 28,461 | 103,229 | $0.07 | 14s |
+| D4 | D | ✓ | fail (F1 0.80) | 0% | 6 | 27,571 | 97,657 | $0.07 | 13s | fail (F1 0.80) | 0% | 8 | 29,974 | 132,987 | $0.09 | 15s |
+| D5 | D | ✓ | fail (F1 0.89) | 0% | 5 | 25,131 | 94,660 | $0.06 | 11s | fail (F1 0.75) | 0% | 4 | 29,013 | 104,973 | $0.08 | 11s |
+| D6 | D | ✓ | fail (F1 0.86) | 0% | 6 | 24,187 | 69,727 | $0.05 | 11s | fail (F1 0.86) | 0% | 8 | 28,297 | 129,347 | $0.08 | 15s |
+| E1 | E | ✓ | pass | 0% | 4 | 22,743 | 89,637 | $0.04 | 6s | pass | 0% | 7 | 29,097 | 104,236 | $0.08 | 10s |
+| E2 | E | ✓ | pass | 0% | 7 | 24,545 | 93,421 | $0.06 | 10s | pass | 0% | 10 | 33,714 | 177,368 | $0.11 | 20s |
+| E3 | E | ✓ | pass | 0% | 4 | 22,766 | 89,968 | $0.05 | 9s | pass | 0% | 7 | 28,022 | 102,281 | $0.08 | 16s |
 
 ## Receipts
 
-
+- **Rule following (category B)**: task B4 (win); C0 solved, 175,480 tokens; C3 solved, 166,572 tokens. Open the HTML report for traces and diffs.
+- **Learned knowledge (category C)**: task C2 (win); C0 not solved, 144,802 tokens; C3 solved, 225,776 tokens. Open the HTML report for traces and diffs.
+- **Question answering or simple task efficiency (categories D and E)**: task D3 (win); C0 not solved, 67,894 tokens; C3 solved, 103,229 tokens. Open the HTML report for traces and diffs.
+- **Honest failure, tie or limitation**: task D2 (loss); C0 solved, 45,427 tokens; C3 solved, 137,955 tokens. Open the HTML report for traces and diffs.
 
 ## Glossary
 
@@ -84,7 +140,7 @@ _No data yet._
 
 ## Limitations and threats to validity
 
-- Arena data source: arena/pilot.jsonl (pilot only) with 0 completed runs; models reported: none.
+- Arena data source: arena/results.jsonl with 48 completed runs; models reported: claude-sonnet-5-5.
 - Exploratory, not confirmatory: arena/PREREGISTRATION.md was not frozen before these runs, so they are not the M8 A1 evidence (PLAN 7.4).
 - One attempt per (task, condition) unless stated, on one Windows machine; small task counts make intervals wide.
 - Runs executed in parallel (see `jobs` in each record), so wall-clock seconds include contention; tokens, turns and cost are unaffected.
@@ -94,6 +150,9 @@ _No data yet._
 - User-level Claude Code settings, plugins and hooks are excluded from every condition (--setting-sources project,local).
 - The workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted as learning cost for L2 and L3.
 - Day 4 notes and the conflicting rule are fixed text supplied by the harness, identical for L2 and L3.
+- Task-check conflict: A1's hidden check requires renaming `total` in place, while Acme's global rule (surfaced by the C3 brief) says event fields are never renamed in place; the C3 agent followed the rule and kept both fields (see the A1 C3 record's final message).
+- Cross-repo reach: the brief names dependents with repository-relative paths (e.g. billing-worker/worker/handlers.py), not the on-disk location of the other repositories, so a C3 agent with one repository open could see but not edit the consumers.
+- C3/L3 runs made before the environment-resolution fix (caf2bb2) returned empty briefs; they are marked infrastructure_failure with the reason and rerun, and are excluded from every number here.
 - P2.sync10 measured 9.0 s on the first, cold-cache sync of the perf run (warm repeats measured 1.2 s); it fails the 5 s goal as measured.
 
 ## Reproduce

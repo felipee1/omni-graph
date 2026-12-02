@@ -187,7 +187,13 @@ def limitations(evidence: dict[str, Any]) -> list[str]:
              "Category D counts as solved only with answer F1 = 1.0; partial answers still contribute their F1 in the tables.",
              "User-level Claude Code settings, plugins and hooks are excluded from every condition (--setting-sources project,local).",
              "The workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted as learning cost for L2 and L3.",
-             "Day 4 notes and the conflicting rule are fixed text supplied by the harness, identical for L2 and L3."]
+             "Day 4 notes and the conflicting rule are fixed text supplied by the harness, identical for L2 and L3.",
+             "Task-check conflict: A1's hidden check requires renaming `total` in place, while Acme's global rule (surfaced by the C3 brief) "
+             "says event fields are never renamed in place; the C3 agent followed the rule and kept both fields (see the A1 C3 record's final message).",
+             "Cross-repo reach: the brief names dependents with repository-relative paths (e.g. billing-worker/worker/handlers.py), not the "
+             "on-disk location of the other repositories, so a C3 agent with one repository open could see but not edit the consumers.",
+             "C3/L3 runs made before the environment-resolution fix (caf2bb2) returned empty briefs; they are marked infrastructure_failure "
+             "with the reason and rerun, and are excluded from every number here."]
     if perf.get("sync_10_files_s", 0) > 5:
         found.append(f"P2.sync10 measured {perf['sync_10_files_s']:.1f} s on the first, cold-cache sync of the perf run (warm repeats measured 1.2 s); it fails the 5 s goal as measured.")
     if evidence["arena"]["prompt_hash_mismatches"]:

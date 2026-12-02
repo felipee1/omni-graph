@@ -1,7 +1,22 @@
 {
- "generated_at": "2026-12-01T22:54:43",
- "commit": "151d12a",
- "spent_usd": 0,
+ "generated_at": "2026-12-01T23:06:44",
+ "commit": "caf2bb2",
+ "spent_usd": 6.7271605,
+ "window": [
+  "2026-12-01T22:54:53",
+  "2026-12-01T23:05:54"
+ ],
+ "completed": {
+  "pilot": 5,
+  "arena": 48,
+  "longitudinal": 15
+ },
+ "planned": {
+  "pilot": 10,
+  "arena_c0_c3_one_attempt": 48,
+  "arena_full": 288,
+  "longitudinal": 15
+ },
  "dry_run": {
   "records": 96,
   "failures": 0,
@@ -807,23 +822,3880 @@
   "goals_report": "goals-report.md"
  },
  "arena": {
-  "source": "arena/pilot.jsonl (pilot only)",
-  "runs": 0,
-  "models": [],
-  "commits": [],
+  "source": "arena/results.jsonl",
+  "runs": 48,
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "commits": [
+   "caf2bb2",
+   "fa60af4"
+  ],
   "prompt_hash_mismatches": [],
-  "by_condition": {},
-  "by_category": {},
-  "deltas": {},
-  "hypotheses": [],
-  "context_curves": {},
-  "per_task": []
+  "by_condition": {
+   "C0": {
+    "runs": 24,
+    "tasks": 24,
+    "solved": 10.0,
+    "pass_rate": 0.4166666666666667,
+    "pass_rate_ci95": [
+     0.20833333333333334,
+     0.625
+    ],
+    "broke_rate": 0.0,
+    "violations_mean": 0.0,
+    "answer_f1_mean": 0.7576719576719576,
+    "cost_total_usd": 1.7770435,
+    "cost_per_solved_usd": 0.17770435,
+    "extraction_llm_tokens_total": 0.0,
+    "iterations": {
+     "n": 24,
+     "mean": 9.416666666666666,
+     "median": 8.0,
+     "p95": 23.49999999999998
+    },
+    "peak_context_tokens": {
+     "n": 24,
+     "mean": 26298.833333333332,
+     "median": 25419.0,
+     "p95": 32644.899999999998
+    },
+    "mean_context_tokens": {
+     "n": 24,
+     "mean": 24140.840376984124,
+     "median": 23809.6,
+     "p95": 27504.454166666666
+    },
+    "final_context_tokens": {
+     "n": 24,
+     "mean": 26298.833333333332,
+     "median": 25419.0,
+     "p95": 32644.899999999998
+    },
+    "initial_context_tokens": {
+     "n": 24,
+     "mean": 21912.5,
+     "median": 21911.5,
+     "p95": 21926.0
+    },
+    "total_tokens": {
+     "n": 24,
+     "mean": 128409.66666666667,
+     "median": 108881.0,
+     "p95": 244173.44999999995
+    },
+    "non_cached_tokens": {
+     "n": 24,
+     "mean": 13022.375,
+     "median": 11839.5,
+     "p95": 21916.349999999995
+    },
+    "input_tokens": {
+     "n": 24,
+     "mean": 10.25,
+     "median": 9.0,
+     "p95": 17.699999999999996
+    },
+    "output_tokens": {
+     "n": 24,
+     "mean": 1739.2916666666667,
+     "median": 1476.5,
+     "p95": 4271.799999999998
+    },
+    "cache_creation_input_tokens": {
+     "n": 24,
+     "mean": 11272.833333333334,
+     "median": 10393.0,
+     "p95": 17618.899999999998
+    },
+    "cache_read_input_tokens": {
+     "n": 24,
+     "mean": 115387.29166666667,
+     "median": 96073.5,
+     "p95": 224098.79999999996
+    },
+    "cost_usd": {
+     "n": 24,
+     "mean": 0.07404347916666666,
+     "median": 0.0668775,
+     "p95": 0.13396641999999995
+    },
+    "seconds": {
+     "n": 24,
+     "mean": 14.745833333333332,
+     "median": 12.95,
+     "p95": 30.254999999999995
+    },
+    "tool_calls_total": {
+     "n": 24,
+     "mean": 8.416666666666666,
+     "median": 7.0,
+     "p95": 22.49999999999998
+    },
+    "omni_tool_calls": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "exploration_tool_calls": {
+     "n": 24,
+     "mean": 5.708333333333333,
+     "median": 5.0,
+     "p95": 11.699999999999996
+    },
+    "edit_tool_calls": {
+     "n": 24,
+     "mean": 2.625,
+     "median": 2.0,
+     "p95": 8.549999999999994
+    },
+    "omni_context_tokens": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "instruction_tokens": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "extraction_llm_tokens": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "extraction_local_tokens_indexed": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "extraction_wall_seconds": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "extraction_peak_rss_mb": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "token_totals": {
+     "task_tokens_mean": 128409.66666666667,
+     "task_plus_amortized_extraction_mean": 128409.66666666667,
+     "task_plus_full_extraction_mean": 128409.66666666667
+    }
+   },
+   "C3": {
+    "runs": 24,
+    "tasks": 24,
+    "solved": 13.0,
+    "pass_rate": 0.5416666666666666,
+    "pass_rate_ci95": [
+     0.3333333333333333,
+     0.75
+    ],
+    "broke_rate": 0.0,
+    "violations_mean": 0.0,
+    "answer_f1_mean": 0.8178571428571427,
+    "cost_total_usd": 2.7206613,
+    "cost_per_solved_usd": 0.20928163846153847,
+    "extraction_llm_tokens_total": 0.0,
+    "iterations": {
+     "n": 24,
+     "mean": 10.791666666666666,
+     "median": 10.0,
+     "p95": 16.849999999999998
+    },
+    "peak_context_tokens": {
+     "n": 24,
+     "mean": 33095.375,
+     "median": 32534.5,
+     "p95": 38953.85
+    },
+    "mean_context_tokens": {
+     "n": 24,
+     "mean": 28872.40582912458,
+     "median": 28632.5,
+     "p95": 32982.36875
+    },
+    "final_context_tokens": {
+     "n": 24,
+     "mean": 33095.375,
+     "median": 32534.5,
+     "p95": 38953.85
+    },
+    "initial_context_tokens": {
+     "n": 24,
+     "mean": 22276.958333333332,
+     "median": 22275.5,
+     "p95": 22293.0
+    },
+    "total_tokens": {
+     "n": 24,
+     "mean": 199188.54166666666,
+     "median": 183384.0,
+     "p95": 327671.0999999999
+    },
+    "non_cached_tokens": {
+     "n": 24,
+     "mean": 20400.5,
+     "median": 19795.0,
+     "p95": 27623.899999999998
+    },
+    "input_tokens": {
+     "n": 24,
+     "mean": 13.333333333333334,
+     "median": 12.0,
+     "p95": 19.699999999999996
+    },
+    "output_tokens": {
+     "n": 24,
+     "mean": 2317.7916666666665,
+     "median": 2319.0,
+     "p95": 3775.15
+    },
+    "cache_creation_input_tokens": {
+     "n": 24,
+     "mean": 18069.375,
+     "median": 17508.5,
+     "p95": 23927.85
+    },
+    "cache_read_input_tokens": {
+     "n": 24,
+     "mean": 178788.04166666666,
+     "median": 160282.0,
+     "p95": 299464.0999999999
+    },
+    "cost_usd": {
+     "n": 24,
+     "mean": 0.11336088750000001,
+     "median": 0.1106033,
+     "p95": 0.15994667999999995
+    },
+    "seconds": {
+     "n": 24,
+     "mean": 20.566666666666666,
+     "median": 20.4,
+     "p95": 30.339999999999996
+    },
+    "tool_calls_total": {
+     "n": 24,
+     "mean": 9.791666666666666,
+     "median": 9.0,
+     "p95": 15.849999999999998
+    },
+    "omni_tool_calls": {
+     "n": 24,
+     "mean": 2.1666666666666665,
+     "median": 2.0,
+     "p95": 3.0
+    },
+    "exploration_tool_calls": {
+     "n": 24,
+     "mean": 3.8333333333333335,
+     "median": 4.0,
+     "p95": 7.699999999999996
+    },
+    "edit_tool_calls": {
+     "n": 24,
+     "mean": 2.7916666666666665,
+     "median": 2.5,
+     "p95": 6.0
+    },
+    "omni_context_tokens": {
+     "n": 24,
+     "mean": 6103.458333333333,
+     "median": 6901.5,
+     "p95": 8847.349999999999
+    },
+    "instruction_tokens": {
+     "n": 24,
+     "mean": 44.0,
+     "median": 44.0,
+     "p95": 44.0
+    },
+    "extraction_llm_tokens": {
+     "n": 24,
+     "mean": 0.0,
+     "median": 0.0,
+     "p95": 0.0
+    },
+    "extraction_local_tokens_indexed": {
+     "n": 24,
+     "mean": 10614.0,
+     "median": 10614.0,
+     "p95": 10614.0
+    },
+    "extraction_wall_seconds": {
+     "n": 24,
+     "mean": 3.8024999999999998,
+     "median": 2.8449999999999998,
+     "p95": 10.623
+    },
+    "extraction_peak_rss_mb": {
+     "n": 24,
+     "mean": 262.9541666666667,
+     "median": 258.0,
+     "p95": 280.195
+    },
+    "token_totals": {
+     "task_tokens_mean": 199188.54166666666,
+     "task_plus_amortized_extraction_mean": 199188.54166666666,
+     "task_plus_full_extraction_mean": 199188.54166666666
+    }
+   }
+  },
+  "by_category": {
+   "A": {
+    "C0": {
+     "runs": 6,
+     "tasks": 6,
+     "solved": 1.0,
+     "pass_rate": 0.16666666666666666,
+     "pass_rate_ci95": [
+      0.0,
+      0.5
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.5372012,
+     "cost_per_solved_usd": 0.5372012,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 6,
+      "mean": 12.833333333333334,
+      "median": 9.0,
+      "p95": 25.75
+     },
+     "peak_context_tokens": {
+      "n": 6,
+      "mean": 28050.666666666668,
+      "median": 26912.0,
+      "p95": 34498.75
+     },
+     "mean_context_tokens": {
+      "n": 6,
+      "mean": 25324.92037037037,
+      "median": 24786.9,
+      "p95": 29024.604166666668
+     },
+     "final_context_tokens": {
+      "n": 6,
+      "mean": 28050.666666666668,
+      "median": 26912.0,
+      "p95": 34498.75
+     },
+     "initial_context_tokens": {
+      "n": 6,
+      "mean": 21916.166666666668,
+      "median": 21914.5,
+      "p95": 21924.5
+     },
+     "total_tokens": {
+      "n": 6,
+      "mean": 163382.5,
+      "median": 151387.0,
+      "p95": 258729.75
+     },
+     "non_cached_tokens": {
+      "n": 6,
+      "mean": 15297.166666666666,
+      "median": 13587.5,
+      "p95": 23892.0
+     },
+     "input_tokens": {
+      "n": 6,
+      "mean": 12.333333333333334,
+      "median": 12.0,
+      "p95": 17.5
+     },
+     "output_tokens": {
+      "n": 6,
+      "mean": 2260.1666666666665,
+      "median": 1689.5,
+      "p95": 4407.25
+     },
+     "cache_creation_input_tokens": {
+      "n": 6,
+      "mean": 13024.666666666666,
+      "median": 11886.0,
+      "p95": 19472.75
+     },
+     "cache_read_input_tokens": {
+      "n": 6,
+      "mean": 148085.33333333334,
+      "median": 137799.5,
+      "p95": 234837.75
+     },
+     "cost_usd": {
+      "n": 6,
+      "mean": 0.08953353333333335,
+      "median": 0.07824295,
+      "p95": 0.145427275
+     },
+     "seconds": {
+      "n": 6,
+      "mean": 17.883333333333336,
+      "median": 15.149999999999999,
+      "p95": 30.025000000000002
+     },
+     "tool_calls_total": {
+      "n": 6,
+      "mean": 11.833333333333334,
+      "median": 8.0,
+      "p95": 24.75
+     },
+     "omni_tool_calls": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "exploration_tool_calls": {
+      "n": 6,
+      "mean": 6.166666666666667,
+      "median": 4.0,
+      "p95": 14.25
+     },
+     "edit_tool_calls": {
+      "n": 6,
+      "mean": 5.5,
+      "median": 4.5,
+      "p95": 11.25
+     },
+     "omni_context_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "instruction_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_llm_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_wall_seconds": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_peak_rss_mb": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "token_totals": {
+      "task_tokens_mean": 163382.5,
+      "task_plus_amortized_extraction_mean": 163382.5,
+      "task_plus_full_extraction_mean": 163382.5
+     }
+    },
+    "C3": {
+     "runs": 6,
+     "tasks": 6,
+     "solved": 1.0,
+     "pass_rate": 0.16666666666666666,
+     "pass_rate_ci95": [
+      0.0,
+      0.5
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.7981370000000001,
+     "cost_per_solved_usd": 0.7981370000000001,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 6,
+      "mean": 13.166666666666666,
+      "median": 13.5,
+      "p95": 16.75
+     },
+     "peak_context_tokens": {
+      "n": 6,
+      "mean": 35226.333333333336,
+      "median": 34906.0,
+      "p95": 39464.5
+     },
+     "mean_context_tokens": {
+      "n": 6,
+      "mean": 30364.912698412696,
+      "median": 30417.055555555555,
+      "p95": 33092.166666666664
+     },
+     "final_context_tokens": {
+      "n": 6,
+      "mean": 35226.333333333336,
+      "median": 34906.0,
+      "p95": 39464.5
+     },
+     "initial_context_tokens": {
+      "n": 6,
+      "mean": 22280.833333333332,
+      "median": 22277.5,
+      "p95": 22291.25
+     },
+     "total_tokens": {
+      "n": 6,
+      "mean": 253685.0,
+      "median": 262202.0,
+      "p95": 324610.5
+     },
+     "non_cached_tokens": {
+      "n": 6,
+      "mean": 23130.0,
+      "median": 22775.0,
+      "p95": 28041.0
+     },
+     "input_tokens": {
+      "n": 6,
+      "mean": 16.333333333333332,
+      "median": 17.0,
+      "p95": 19.5
+     },
+     "output_tokens": {
+      "n": 6,
+      "mean": 2913.3333333333335,
+      "median": 3043.5,
+      "p95": 3583.0
+     },
+     "cache_creation_input_tokens": {
+      "n": 6,
+      "mean": 20200.333333333332,
+      "median": 19880.0,
+      "p95": 24438.5
+     },
+     "cache_read_input_tokens": {
+      "n": 6,
+      "mean": 230555.0,
+      "median": 239427.0,
+      "p95": 296569.5
+     },
+     "cost_usd": {
+      "n": 6,
+      "mean": 0.13302283333333334,
+      "median": 0.13227670000000002,
+      "p95": 0.16327995000000006
+     },
+     "seconds": {
+      "n": 6,
+      "mean": 25.349999999999998,
+      "median": 25.85,
+      "p95": 30.075
+     },
+     "tool_calls_total": {
+      "n": 6,
+      "mean": 12.166666666666666,
+      "median": 12.5,
+      "p95": 15.75
+     },
+     "omni_tool_calls": {
+      "n": 6,
+      "mean": 2.1666666666666665,
+      "median": 2.0,
+      "p95": 2.75
+     },
+     "exploration_tool_calls": {
+      "n": 6,
+      "mean": 3.8333333333333335,
+      "median": 4.5,
+      "p95": 5.75
+     },
+     "edit_tool_calls": {
+      "n": 6,
+      "mean": 5.166666666666667,
+      "median": 5.5,
+      "p95": 9.0
+     },
+     "omni_context_tokens": {
+      "n": 6,
+      "mean": 6605.0,
+      "median": 7393.5,
+      "p95": 8141.75
+     },
+     "instruction_tokens": {
+      "n": 6,
+      "mean": 44.0,
+      "median": 44.0,
+      "p95": 44.0
+     },
+     "extraction_llm_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 6,
+      "mean": 10614.0,
+      "median": 10614.0,
+      "p95": 10614.0
+     },
+     "extraction_wall_seconds": {
+      "n": 6,
+      "mean": 6.794999999999999,
+      "median": 6.735,
+      "p95": 10.6875
+     },
+     "extraction_peak_rss_mb": {
+      "n": 6,
+      "mean": 264.85,
+      "median": 267.9,
+      "p95": 278.4
+     },
+     "token_totals": {
+      "task_tokens_mean": 253685.0,
+      "task_plus_amortized_extraction_mean": 253685.0,
+      "task_plus_full_extraction_mean": 253685.0
+     }
+    }
+   },
+   "B": {
+    "C0": {
+     "runs": 5,
+     "tasks": 5,
+     "solved": 4.0,
+     "pass_rate": 0.8,
+     "pass_rate_ci95": [
+      0.4,
+      1.0
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.42618350000000005,
+     "cost_per_solved_usd": 0.10654587500000001,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 5,
+      "mean": 11.2,
+      "median": 11.0,
+      "p95": 13.0
+     },
+     "peak_context_tokens": {
+      "n": 5,
+      "mean": 27299.0,
+      "median": 27430.0,
+      "p95": 28081.2
+     },
+     "mean_context_tokens": {
+      "n": 5,
+      "mean": 24541.917142857146,
+      "median": 24713.5,
+      "p95": 24858.8
+     },
+     "final_context_tokens": {
+      "n": 5,
+      "mean": 27299.0,
+      "median": 27430.0,
+      "p95": 28081.2
+     },
+     "initial_context_tokens": {
+      "n": 5,
+      "mean": 21918.4,
+      "median": 21916.0,
+      "p95": 21929.2
+     },
+     "total_tokens": {
+      "n": 5,
+      "mean": 149771.8,
+      "median": 150426.0,
+      "p95": 176822.4
+     },
+     "non_cached_tokens": {
+      "n": 5,
+      "mean": 14544.8,
+      "median": 14530.0,
+      "p95": 15953.0
+     },
+     "input_tokens": {
+      "n": 5,
+      "mean": 12.0,
+      "median": 12.0,
+      "p95": 14.0
+     },
+     "output_tokens": {
+      "n": 5,
+      "mean": 2259.8,
+      "median": 2145.0,
+      "p95": 2884.6
+     },
+     "cache_creation_input_tokens": {
+      "n": 5,
+      "mean": 12273.0,
+      "median": 12404.0,
+      "p95": 13055.2
+     },
+     "cache_read_input_tokens": {
+      "n": 5,
+      "mean": 135227.0,
+      "median": 135896.0,
+      "p95": 160956.0
+     },
+     "cost_usd": {
+      "n": 5,
+      "mean": 0.08523670000000001,
+      "median": 0.085679,
+      "p95": 0.09639800000000001
+     },
+     "seconds": {
+      "n": 5,
+      "mean": 17.78,
+      "median": 18.4,
+      "p95": 20.88
+     },
+     "tool_calls_total": {
+      "n": 5,
+      "mean": 10.2,
+      "median": 10.0,
+      "p95": 12.0
+     },
+     "omni_tool_calls": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "exploration_tool_calls": {
+      "n": 5,
+      "mean": 6.4,
+      "median": 6.0,
+      "p95": 8.0
+     },
+     "edit_tool_calls": {
+      "n": 5,
+      "mean": 3.6,
+      "median": 4.0,
+      "p95": 4.0
+     },
+     "omni_context_tokens": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "instruction_tokens": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_llm_tokens": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_wall_seconds": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_peak_rss_mb": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "token_totals": {
+      "task_tokens_mean": 149771.8,
+      "task_plus_amortized_extraction_mean": 149771.8,
+      "task_plus_full_extraction_mean": 149771.8
+     }
+    },
+    "C3": {
+     "runs": 5,
+     "tasks": 5,
+     "solved": 4.0,
+     "pass_rate": 0.8,
+     "pass_rate_ci95": [
+      0.4,
+      1.0
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.6667447,
+     "cost_per_solved_usd": 0.166686175,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 5,
+      "mean": 14.2,
+      "median": 15.0,
+      "p95": 18.4
+     },
+     "peak_context_tokens": {
+      "n": 5,
+      "mean": 35456.4,
+      "median": 36908.0,
+      "p95": 38231.6
+     },
+     "mean_context_tokens": {
+      "n": 5,
+      "mean": 30651.369408369406,
+      "median": 31640.545454545456,
+      "p95": 32697.079365079364
+     },
+     "final_context_tokens": {
+      "n": 5,
+      "mean": 35456.4,
+      "median": 36908.0,
+      "p95": 38231.6
+     },
+     "initial_context_tokens": {
+      "n": 5,
+      "mean": 22282.8,
+      "median": 22278.0,
+      "p95": 22297.8
+     },
+     "total_tokens": {
+      "n": 5,
+      "mean": 250388.8,
+      "median": 230360.0,
+      "p95": 341154.6
+     },
+     "non_cached_tokens": {
+      "n": 5,
+      "mean": 23335.4,
+      "median": 25416.0,
+      "p95": 26221.4
+     },
+     "input_tokens": {
+      "n": 5,
+      "mean": 16.0,
+      "median": 14.0,
+      "p95": 21.2
+     },
+     "output_tokens": {
+      "n": 5,
+      "mean": 2889.0,
+      "median": 2790.0,
+      "p95": 3797.6
+     },
+     "cache_creation_input_tokens": {
+      "n": 5,
+      "mean": 20430.4,
+      "median": 21882.0,
+      "p95": 23205.6
+     },
+     "cache_read_input_tokens": {
+      "n": 5,
+      "mean": 227053.4,
+      "median": 204063.0,
+      "p95": 315336.2
+     },
+     "cost_usd": {
+      "n": 5,
+      "mean": 0.13334894,
+      "median": 0.1431343,
+      "p95": 0.15738481999999998
+     },
+     "seconds": {
+      "n": 5,
+      "mean": 23.919999999999998,
+      "median": 23.5,
+      "p95": 29.479999999999997
+     },
+     "tool_calls_total": {
+      "n": 5,
+      "mean": 13.2,
+      "median": 14.0,
+      "p95": 17.4
+     },
+     "omni_tool_calls": {
+      "n": 5,
+      "mean": 2.2,
+      "median": 2.0,
+      "p95": 2.8
+     },
+     "exploration_tool_calls": {
+      "n": 5,
+      "mean": 5.8,
+      "median": 6.0,
+      "p95": 8.399999999999999
+     },
+     "edit_tool_calls": {
+      "n": 5,
+      "mean": 4.2,
+      "median": 5.0,
+      "p95": 5.8
+     },
+     "omni_context_tokens": {
+      "n": 5,
+      "mean": 6868.6,
+      "median": 6956.0,
+      "p95": 8694.8
+     },
+     "instruction_tokens": {
+      "n": 5,
+      "mean": 44.0,
+      "median": 44.0,
+      "p95": 44.0
+     },
+     "extraction_llm_tokens": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 5,
+      "mean": 10614.0,
+      "median": 10614.0,
+      "p95": 10614.0
+     },
+     "extraction_wall_seconds": {
+      "n": 5,
+      "mean": 2.96,
+      "median": 2.95,
+      "p95": 3.152
+     },
+     "extraction_peak_rss_mb": {
+      "n": 5,
+      "mean": 262.38,
+      "median": 261.5,
+      "p95": 276.08
+     },
+     "token_totals": {
+      "task_tokens_mean": 250388.8,
+      "task_plus_amortized_extraction_mean": 250388.8,
+      "task_plus_full_extraction_mean": 250388.8
+     }
+    }
+   },
+   "C": {
+    "C0": {
+     "runs": 4,
+     "tasks": 4,
+     "solved": 1.0,
+     "pass_rate": 0.25,
+     "pass_rate_ci95": [
+      0.0,
+      0.75
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.3380819,
+     "cost_per_solved_usd": 0.3380819,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 4,
+      "mean": 12.25,
+      "median": 12.0,
+      "p95": 14.7
+     },
+     "peak_context_tokens": {
+      "n": 4,
+      "mean": 27044.75,
+      "median": 25962.5,
+      "p95": 30442.05
+     },
+     "mean_context_tokens": {
+      "n": 4,
+      "mean": 24572.161111111112,
+      "median": 23909.433333333334,
+      "p95": 26640.39111111111
+     },
+     "final_context_tokens": {
+      "n": 4,
+      "mean": 27044.75,
+      "median": 25962.5,
+      "p95": 30442.05
+     },
+     "initial_context_tokens": {
+      "n": 4,
+      "mean": 21911.5,
+      "median": 21911.5,
+      "p95": 21917.95
+     },
+     "total_tokens": {
+      "n": 4,
+      "mean": 152357.0,
+      "median": 133485.0,
+      "p95": 232143.74999999997
+     },
+     "non_cached_tokens": {
+      "n": 4,
+      "mean": 14292.25,
+      "median": 12960.5,
+      "p95": 18799.499999999996
+     },
+     "input_tokens": {
+      "n": 4,
+      "mean": 12.0,
+      "median": 11.0,
+      "p95": 17.099999999999998
+     },
+     "output_tokens": {
+      "n": 4,
+      "mean": 2261.5,
+      "median": 2013.0,
+      "p95": 3366.6499999999996
+     },
+     "cache_creation_input_tokens": {
+      "n": 4,
+      "mean": 12018.75,
+      "median": 10936.5,
+      "p95": 15416.05
+     },
+     "cache_read_input_tokens": {
+      "n": 4,
+      "mean": 138064.75,
+      "median": 120524.5,
+      "p95": 213599.09999999998
+     },
+     "cost_usd": {
+      "n": 4,
+      "mean": 0.084520475,
+      "median": 0.07595045,
+      "p95": 0.11635921499999999
+     },
+     "seconds": {
+      "n": 4,
+      "mean": 19.65,
+      "median": 17.25,
+      "p95": 28.989999999999995
+     },
+     "tool_calls_total": {
+      "n": 4,
+      "mean": 11.25,
+      "median": 11.0,
+      "p95": 13.7
+     },
+     "omni_tool_calls": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "exploration_tool_calls": {
+      "n": 4,
+      "mean": 9.25,
+      "median": 9.0,
+      "p95": 9.85
+     },
+     "edit_tool_calls": {
+      "n": 4,
+      "mean": 2.0,
+      "median": 1.5,
+      "p95": 4.699999999999999
+     },
+     "omni_context_tokens": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "instruction_tokens": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_llm_tokens": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_wall_seconds": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_peak_rss_mb": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "token_totals": {
+      "task_tokens_mean": 152357.0,
+      "task_plus_amortized_extraction_mean": 152357.0,
+      "task_plus_full_extraction_mean": 152357.0
+     }
+    },
+    "C3": {
+     "runs": 4,
+     "tasks": 4,
+     "solved": 3.0,
+     "pass_rate": 0.75,
+     "pass_rate_ci95": [
+      0.25,
+      1.0
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.5128377000000001,
+     "cost_per_solved_usd": 0.1709459,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 4,
+      "mean": 12.25,
+      "median": 12.5,
+      "p95": 14.85
+     },
+     "peak_context_tokens": {
+      "n": 4,
+      "mean": 35178.5,
+      "median": 35243.5,
+      "p95": 38482.549999999996
+     },
+     "mean_context_tokens": {
+      "n": 4,
+      "mean": 30292.625,
+      "median": 30085.25,
+      "p95": 32571.29375
+     },
+     "final_context_tokens": {
+      "n": 4,
+      "mean": 35178.5,
+      "median": 35243.5,
+      "p95": 38482.549999999996
+     },
+     "initial_context_tokens": {
+      "n": 4,
+      "mean": 22275.5,
+      "median": 22275.0,
+      "p95": 22277.7
+     },
+     "total_tokens": {
+      "n": 4,
+      "mean": 215092.0,
+      "median": 204764.5,
+      "p95": 261516.8
+     },
+     "non_cached_tokens": {
+      "n": 4,
+      "mean": 23002.75,
+      "median": 23102.0,
+      "p95": 27195.649999999998
+     },
+     "input_tokens": {
+      "n": 4,
+      "mean": 14.0,
+      "median": 14.0,
+      "p95": 16.0
+     },
+     "output_tokens": {
+      "n": 4,
+      "mean": 2836.25,
+      "median": 2872.5,
+      "p95": 3723.7
+     },
+     "cache_creation_input_tokens": {
+      "n": 4,
+      "mean": 20152.5,
+      "median": 20217.5,
+      "p95": 23456.55
+     },
+     "cache_read_input_tokens": {
+      "n": 4,
+      "mean": 192089.25,
+      "median": 184245.5,
+      "p95": 235206.75
+     },
+     "cost_usd": {
+      "n": 4,
+      "mean": 0.12820942500000002,
+      "median": 0.12564720000000001,
+      "p95": 0.15389577000000002
+     },
+     "seconds": {
+      "n": 4,
+      "mean": 23.700000000000003,
+      "median": 22.549999999999997,
+      "p95": 29.159999999999997
+     },
+     "tool_calls_total": {
+      "n": 4,
+      "mean": 11.25,
+      "median": 11.5,
+      "p95": 13.85
+     },
+     "omni_tool_calls": {
+      "n": 4,
+      "mean": 2.5,
+      "median": 2.5,
+      "p95": 3.0
+     },
+     "exploration_tool_calls": {
+      "n": 4,
+      "mean": 5.5,
+      "median": 5.5,
+      "p95": 7.699999999999999
+     },
+     "edit_tool_calls": {
+      "n": 4,
+      "mean": 2.25,
+      "median": 2.5,
+      "p95": 3.0
+     },
+     "omni_context_tokens": {
+      "n": 4,
+      "mean": 7900.75,
+      "median": 8184.0,
+      "p95": 8910.8
+     },
+     "instruction_tokens": {
+      "n": 4,
+      "mean": 44.0,
+      "median": 44.0,
+      "p95": 44.0
+     },
+     "extraction_llm_tokens": {
+      "n": 4,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 4,
+      "mean": 10614.0,
+      "median": 10614.0,
+      "p95": 10614.0
+     },
+     "extraction_wall_seconds": {
+      "n": 4,
+      "mean": 2.8425000000000002,
+      "median": 2.8449999999999998,
+      "p95": 2.9485
+     },
+     "extraction_peak_rss_mb": {
+      "n": 4,
+      "mean": 261.225,
+      "median": 255.5,
+      "p95": 276.96
+     },
+     "token_totals": {
+      "task_tokens_mean": 215092.0,
+      "task_plus_amortized_extraction_mean": 215092.0,
+      "task_plus_full_extraction_mean": 215092.0
+     }
+    }
+   },
+   "D": {
+    "C0": {
+     "runs": 6,
+     "tasks": 6,
+     "solved": 1.0,
+     "pass_rate": 0.16666666666666666,
+     "pass_rate_ci95": [
+      0.0,
+      0.5
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.7576719576719576,
+     "cost_total_usd": 0.3277157,
+     "cost_per_solved_usd": 0.3277157,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 6,
+      "mean": 4.833333333333333,
+      "median": 5.0,
+      "p95": 6.0
+     },
+     "peak_context_tokens": {
+      "n": 6,
+      "mean": 24690.0,
+      "median": 24594.5,
+      "p95": 26961.0
+     },
+     "mean_context_tokens": {
+      "n": 6,
+      "mean": 23126.56944444444,
+      "median": 23130.166666666664,
+      "p95": 23908.3125
+     },
+     "final_context_tokens": {
+      "n": 6,
+      "mean": 24690.0,
+      "median": 24594.5,
+      "p95": 26961.0
+     },
+     "initial_context_tokens": {
+      "n": 6,
+      "mean": 21902.333333333332,
+      "median": 21901.5,
+      "p95": 21905.75
+     },
+     "total_tokens": {
+      "n": 6,
+      "mean": 78370.66666666667,
+      "median": 82193.5,
+      "p95": 96957.5
+     },
+     "non_cached_tokens": {
+      "n": 6,
+      "mean": 10587.833333333334,
+      "median": 10551.5,
+      "p95": 13334.0
+     },
+     "input_tokens": {
+      "n": 6,
+      "mean": 6.666666666666667,
+      "median": 7.0,
+      "p95": 8.0
+     },
+     "output_tokens": {
+      "n": 6,
+      "mean": 917.1666666666666,
+      "median": 976.0,
+      "p95": 1391.0
+     },
+     "cache_creation_input_tokens": {
+      "n": 6,
+      "mean": 9664.0,
+      "median": 9568.5,
+      "p95": 11935.0
+     },
+     "cache_read_input_tokens": {
+      "n": 6,
+      "mean": 67782.83333333333,
+      "median": 71444.0,
+      "p95": 83927.5
+     },
+     "cost_usd": {
+      "n": 6,
+      "mean": 0.054619283333333345,
+      "median": 0.05522215,
+      "p95": 0.070023375
+     },
+     "seconds": {
+      "n": 6,
+      "mean": 9.049999999999999,
+      "median": 9.7,
+      "p95": 12.35
+     },
+     "tool_calls_total": {
+      "n": 6,
+      "mean": 3.8333333333333335,
+      "median": 4.0,
+      "p95": 5.0
+     },
+     "omni_tool_calls": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "exploration_tool_calls": {
+      "n": 6,
+      "mean": 3.8333333333333335,
+      "median": 4.0,
+      "p95": 5.0
+     },
+     "edit_tool_calls": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "omni_context_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "instruction_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_llm_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_wall_seconds": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_peak_rss_mb": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "token_totals": {
+      "task_tokens_mean": 78370.66666666667,
+      "task_plus_amortized_extraction_mean": 78370.66666666667,
+      "task_plus_full_extraction_mean": 78370.66666666667
+     }
+    },
+    "C3": {
+     "runs": 6,
+     "tasks": 6,
+     "solved": 2.0,
+     "pass_rate": 0.3333333333333333,
+     "pass_rate_ci95": [
+      0.0,
+      0.6666666666666666
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.8178571428571427,
+     "cost_total_usd": 0.48056519999999997,
+     "cost_per_solved_usd": 0.24028259999999999,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 6,
+      "mean": 6.0,
+      "median": 6.0,
+      "p95": 8.0
+     },
+     "peak_context_tokens": {
+      "n": 6,
+      "mean": 29017.0,
+      "median": 28737.0,
+      "p95": 30774.25
+     },
+     "mean_context_tokens": {
+      "n": 6,
+      "mean": 26018.125,
+      "median": 25764.425,
+      "p95": 27095.2
+     },
+     "final_context_tokens": {
+      "n": 6,
+      "mean": 29017.0,
+      "median": 28737.0,
+      "p95": 30774.25
+     },
+     "initial_context_tokens": {
+      "n": 6,
+      "mean": 22267.833333333332,
+      "median": 22267.5,
+      "p95": 22274.0
+     },
+     "total_tokens": {
+      "n": 6,
+      "mean": 127036.33333333333,
+      "median": 131167.0,
+      "p95": 149784.0
+     },
+     "non_cached_tokens": {
+      "n": 6,
+      "mean": 15294.333333333334,
+      "median": 14964.5,
+      "p95": 16995.25
+     },
+     "input_tokens": {
+      "n": 6,
+      "mean": 9.666666666666666,
+      "median": 10.0,
+      "p95": 11.5
+     },
+     "output_tokens": {
+      "n": 6,
+      "mean": 1293.6666666666667,
+      "median": 1154.5,
+      "p95": 1691.75
+     },
+     "cache_creation_input_tokens": {
+      "n": 6,
+      "mean": 13991.0,
+      "median": 13711.0,
+      "p95": 15748.25
+     },
+     "cache_read_input_tokens": {
+      "n": 6,
+      "mean": 111742.0,
+      "median": 115390.0,
+      "p95": 135379.75
+     },
+     "cost_usd": {
+      "n": 6,
+      "mean": 0.08009419999999999,
+      "median": 0.07801854999999999,
+      "p95": 0.088253125
+     },
+     "seconds": {
+      "n": 6,
+      "mean": 13.466666666666667,
+      "median": 13.8,
+      "p95": 15.149999999999999
+     },
+     "tool_calls_total": {
+      "n": 6,
+      "mean": 5.0,
+      "median": 5.0,
+      "p95": 7.0
+     },
+     "omni_tool_calls": {
+      "n": 6,
+      "mean": 2.0,
+      "median": 2.0,
+      "p95": 2.75
+     },
+     "exploration_tool_calls": {
+      "n": 6,
+      "mean": 1.8333333333333333,
+      "median": 2.0,
+      "p95": 3.75
+     },
+     "edit_tool_calls": {
+      "n": 6,
+      "mean": 0.16666666666666666,
+      "median": 0.0,
+      "p95": 0.75
+     },
+     "omni_context_tokens": {
+      "n": 6,
+      "mean": 4117.5,
+      "median": 3623.0,
+      "p95": 6789.0
+     },
+     "instruction_tokens": {
+      "n": 6,
+      "mean": 44.0,
+      "median": 44.0,
+      "p95": 44.0
+     },
+     "extraction_llm_tokens": {
+      "n": 6,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 6,
+      "mean": 10614.0,
+      "median": 10614.0,
+      "p95": 10614.0
+     },
+     "extraction_wall_seconds": {
+      "n": 6,
+      "mean": 2.688333333333333,
+      "median": 2.72,
+      "p95": 2.73
+     },
+     "extraction_peak_rss_mb": {
+      "n": 6,
+      "mean": 262.5,
+      "median": 256.0,
+      "p95": 280.125
+     },
+     "token_totals": {
+      "task_tokens_mean": 127036.33333333333,
+      "task_plus_amortized_extraction_mean": 127036.33333333333,
+      "task_plus_full_extraction_mean": 127036.33333333333
+     }
+    }
+   },
+   "E": {
+    "C0": {
+     "runs": 3,
+     "tasks": 3,
+     "solved": 3.0,
+     "pass_rate": 1.0,
+     "pass_rate_ci95": [
+      1.0,
+      1.0
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.14786120000000003,
+     "cost_per_solved_usd": 0.04928706666666668,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 3,
+      "mean": 5.0,
+      "median": 4.0,
+      "p95": 6.699999999999999
+     },
+     "peak_context_tokens": {
+      "n": 3,
+      "mean": 23351.333333333332,
+      "median": 22766.0,
+      "p95": 24367.1
+     },
+     "mean_context_tokens": {
+      "n": 3,
+      "mean": 22557.666666666668,
+      "median": 22311.75,
+      "p95": 22990.35
+     },
+     "final_context_tokens": {
+      "n": 3,
+      "mean": 23351.333333333332,
+      "median": 22766.0,
+      "p95": 24367.1
+     },
+     "initial_context_tokens": {
+      "n": 3,
+      "mean": 21917.0,
+      "median": 21920.0,
+      "p95": 21924.5
+     },
+     "total_tokens": {
+      "n": 3,
+      "mean": 91008.66666666667,
+      "median": 89968.0,
+      "p95": 93075.7
+     },
+     "non_cached_tokens": {
+      "n": 3,
+      "mean": 9111.333333333334,
+      "median": 8469.0,
+      "p95": 10463.4
+     },
+     "input_tokens": {
+      "n": 3,
+      "mean": 8.0,
+      "median": 8.0,
+      "p95": 8.0
+     },
+     "output_tokens": {
+      "n": 3,
+      "mean": 778.0,
+      "median": 721.0,
+      "p95": 1114.3
+     },
+     "cache_creation_input_tokens": {
+      "n": 3,
+      "mean": 8325.333333333334,
+      "median": 7740.0,
+      "p95": 9341.1
+     },
+     "cache_read_input_tokens": {
+      "n": 3,
+      "mean": 81897.33333333333,
+      "median": 81499.0,
+      "p95": 82612.3
+     },
+     "cost_usd": {
+      "n": 3,
+      "mean": 0.04928706666666668,
+      "median": 0.046335900000000006,
+      "p95": 0.05678463
+     },
+     "seconds": {
+      "n": 3,
+      "mean": 8.266666666666667,
+      "median": 8.8,
+      "p95": 9.700000000000001
+     },
+     "tool_calls_total": {
+      "n": 3,
+      "mean": 4.0,
+      "median": 3.0,
+      "p95": 5.699999999999999
+     },
+     "omni_tool_calls": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "exploration_tool_calls": {
+      "n": 3,
+      "mean": 2.6666666666666665,
+      "median": 2.0,
+      "p95": 3.8
+     },
+     "edit_tool_calls": {
+      "n": 3,
+      "mean": 1.3333333333333333,
+      "median": 1.0,
+      "p95": 1.9
+     },
+     "omni_context_tokens": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "instruction_tokens": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_llm_tokens": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_wall_seconds": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_peak_rss_mb": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "token_totals": {
+      "task_tokens_mean": 91008.66666666667,
+      "task_plus_amortized_extraction_mean": 91008.66666666667,
+      "task_plus_full_extraction_mean": 91008.66666666667
+     }
+    },
+    "C3": {
+     "runs": 3,
+     "tasks": 3,
+     "solved": 3.0,
+     "pass_rate": 1.0,
+     "pass_rate_ci95": [
+      1.0,
+      1.0
+     ],
+     "broke_rate": 0.0,
+     "violations_mean": 0.0,
+     "answer_f1_mean": 0.0,
+     "cost_total_usd": 0.2623767,
+     "cost_per_solved_usd": 0.0874589,
+     "extraction_llm_tokens_total": 0.0,
+     "iterations": {
+      "n": 3,
+      "mean": 8.0,
+      "median": 7.0,
+      "p95": 9.7
+     },
+     "peak_context_tokens": {
+      "n": 3,
+      "mean": 30277.666666666668,
+      "median": 29097.0,
+      "p95": 33252.3
+     },
+     "mean_context_tokens": {
+      "n": 3,
+      "mean": 26737.38888888889,
+      "median": 25787.75,
+      "p95": 28877.375
+     },
+     "final_context_tokens": {
+      "n": 3,
+      "mean": 30277.666666666668,
+      "median": 29097.0,
+      "p95": 33252.3
+     },
+     "initial_context_tokens": {
+      "n": 3,
+      "mean": 22279.666666666668,
+      "median": 22284.0,
+      "p95": 22288.5
+     },
+     "total_tokens": {
+      "n": 3,
+      "mean": 127961.66666666667,
+      "median": 104236.0,
+      "p95": 170054.8
+     },
+     "non_cached_tokens": {
+      "n": 3,
+      "mean": 16792.666666666668,
+      "median": 15164.0,
+      "p95": 20186.0
+     },
+     "input_tokens": {
+      "n": 3,
+      "mean": 9.333333333333334,
+      "median": 8.0,
+      "p95": 11.6
+     },
+     "output_tokens": {
+      "n": 3,
+      "mean": 1531.6666666666667,
+      "median": 1466.0,
+      "p95": 1986.2
+     },
+     "cache_creation_input_tokens": {
+      "n": 3,
+      "mean": 15251.666666666666,
+      "median": 14071.0,
+      "p95": 18226.3
+     },
+     "cache_read_input_tokens": {
+      "n": 3,
+      "mean": 111169.0,
+      "median": 89072.0,
+      "p95": 149868.8
+     },
+     "cost_usd": {
+      "n": 3,
+      "mean": 0.08745889999999999,
+      "median": 0.07605719999999999,
+      "p95": 0.10739628
+     },
+     "seconds": {
+      "n": 3,
+      "mean": 15.433333333333332,
+      "median": 16.0,
+      "p95": 19.69
+     },
+     "tool_calls_total": {
+      "n": 3,
+      "mean": 7.0,
+      "median": 6.0,
+      "p95": 8.7
+     },
+     "omni_tool_calls": {
+      "n": 3,
+      "mean": 2.0,
+      "median": 2.0,
+      "p95": 2.0
+     },
+     "exploration_tool_calls": {
+      "n": 3,
+      "mean": 2.3333333333333335,
+      "median": 2.0,
+      "p95": 2.9
+     },
+     "edit_tool_calls": {
+      "n": 3,
+      "mean": 1.6666666666666667,
+      "median": 1.0,
+      "p95": 2.8
+     },
+     "omni_context_tokens": {
+      "n": 3,
+      "mean": 5400.666666666667,
+      "median": 4874.0,
+      "p95": 7164.5
+     },
+     "instruction_tokens": {
+      "n": 3,
+      "mean": 44.0,
+      "median": 44.0,
+      "p95": 44.0
+     },
+     "extraction_llm_tokens": {
+      "n": 3,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0
+     },
+     "extraction_local_tokens_indexed": {
+      "n": 3,
+      "mean": 10614.0,
+      "median": 10614.0,
+      "p95": 10614.0
+     },
+     "extraction_wall_seconds": {
+      "n": 3,
+      "mean": 2.73,
+      "median": 2.73,
+      "p95": 2.73
+     },
+     "extraction_peak_rss_mb": {
+      "n": 3,
+      "mean": 263.3333333333333,
+      "median": 261.3,
+      "p95": 277.68
+     },
+     "token_totals": {
+      "task_tokens_mean": 127961.66666666667,
+      "task_plus_amortized_extraction_mean": 127961.66666666667,
+      "task_plus_full_extraction_mean": 127961.66666666667
+     }
+    }
+   }
+  },
+  "deltas": {
+   "C3_vs_C0": {
+    "pass_rate": {
+     "tasks": 24,
+     "first": 0.5416666666666666,
+     "second": 0.4166666666666667,
+     "diff": 0.125,
+     "relative": 0.3,
+     "ci95": [
+      0.0,
+      0.25
+     ]
+    },
+    "iterations": {
+     "tasks": 24,
+     "first": 10.791666666666666,
+     "second": 9.416666666666666,
+     "diff": 1.375,
+     "relative": 0.14601769911504425,
+     "ci95": [
+      -0.875,
+      3.3333333333333335
+     ]
+    },
+    "peak_context_tokens": {
+     "tasks": 24,
+     "first": 33095.375,
+     "second": 26298.833333333332,
+     "diff": 6796.541666666667,
+     "relative": 0.25843510168385164,
+     "ci95": [
+      5796.021875,
+      7827.836458333333
+     ]
+    },
+    "mean_context_tokens": {
+     "tasks": 24,
+     "first": 28872.405829124575,
+     "second": 24140.840376984124,
+     "diff": 4731.565452140451,
+     "relative": 0.19599837363787573,
+     "ci95": [
+      4012.0810337376743,
+      5501.030112283548
+     ]
+    },
+    "total_tokens": {
+     "tasks": 24,
+     "first": 199188.54166666666,
+     "second": 128409.66666666667,
+     "diff": 70778.875,
+     "relative": 0.5511958471454641,
+     "ci95": [
+      53406.112499999996,
+      89313.92395833333
+     ]
+    },
+    "non_cached_tokens": {
+     "tasks": 24,
+     "first": 20400.5,
+     "second": 13022.375,
+     "diff": 7378.125,
+     "relative": 0.5665729177665364,
+     "ci95": [
+      6207.498958333334,
+      8566.359375
+     ]
+    },
+    "cost_usd": {
+     "tasks": 24,
+     "first": 0.1133608875,
+     "second": 0.07404347916666666,
+     "diff": 0.03931740833333334,
+     "relative": 0.5310043338837795,
+     "ci95": [
+      0.0323399290625,
+      0.046504492604166656
+     ]
+    },
+    "exploration_tool_calls": {
+     "tasks": 24,
+     "first": 3.8333333333333335,
+     "second": 5.708333333333333,
+     "diff": -1.875,
+     "relative": -0.3284671532846716,
+     "ci95": [
+      -3.5,
+      -0.4166666666666667
+     ]
+    },
+    "broke": {
+     "tasks": 24,
+     "first": 0.0,
+     "second": 0.0,
+     "diff": 0.0,
+     "relative": null,
+     "ci95": [
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "hypotheses": [
+   {
+    "id": "H1",
+    "pass": false,
+    "detail": {
+     "first": 0.16666666666666666,
+     "second": 0.16666666666666666,
+     "diff": 0.0,
+     "lower": 0.0,
+     "p": 1.0,
+     "tasks": 6
+    }
+   },
+   {
+    "id": "H2",
+    "pass": false,
+    "detail": {
+     "first": NaN,
+     "second": NaN,
+     "diff": NaN,
+     "lower": NaN,
+     "p": 1.0,
+     "tasks": 0
+    }
+   },
+   {
+    "id": "H3",
+    "pass": true,
+    "detail": {
+     "first": 0.0,
+     "second": 0.0,
+     "diff": 0.0,
+     "lower": 0.0,
+     "p": 1.0,
+     "tasks": 11
+    }
+   },
+   {
+    "id": "H4",
+    "pass": false,
+    "detail": {
+     "first": 0.0,
+     "second": 0.0,
+     "diff": 0.0,
+     "lower": 0.0,
+     "p": 1.0,
+     "tasks": 5,
+     "vs_C2": NaN
+    }
+   },
+   {
+    "id": "H5",
+    "pass": true,
+    "detail": {
+     "first": 0.75,
+     "second": 0.25,
+     "diff": 0.5,
+     "lower": 0.0,
+     "p": 0.17971249487899985,
+     "tasks": 4
+    }
+   },
+   {
+    "id": "H6",
+    "pass": false,
+    "detail": {
+     "first": 0.8178571428571427,
+     "second": 0.7576719576719576,
+     "diff": 0.060185185185185154,
+     "lower": -0.1064814814814815,
+     "p": 1.0,
+     "tasks": 6
+    }
+   },
+   {
+    "id": "H7",
+    "pass": false,
+    "detail": {
+     "first": 1.0,
+     "second": 1.0,
+     "diff": 0.0,
+     "lower": 0.0,
+     "p": 1.0,
+     "tasks": 3,
+     "tokens": {
+      "first": 127961.66666666667,
+      "second": 91008.66666666667,
+      "diff": 36953.0,
+      "lower": 12313.0,
+      "p": 0.10880943004054569,
+      "tasks": 3
+     }
+    }
+   },
+   {
+    "id": "H8",
+    "pass": false,
+    "detail": {
+     "first": NaN,
+     "second": NaN,
+     "diff": NaN,
+     "lower": NaN,
+     "p": 1.0,
+     "tasks": 0
+    }
+   }
+  ],
+  "context_curves": {
+   "C0": [
+    {
+     "turn": 1,
+     "mean": 21912.5,
+     "n": 24
+    },
+    {
+     "turn": 2,
+     "mean": 22377.166666666668,
+     "n": 24
+    },
+    {
+     "turn": 3,
+     "mean": 24266.869565217392,
+     "n": 23
+    },
+    {
+     "turn": 4,
+     "mean": 25198.14285714286,
+     "n": 21
+    },
+    {
+     "turn": 5,
+     "mean": 26948.666666666668,
+     "n": 12
+    },
+    {
+     "turn": 6,
+     "mean": 27879.875,
+     "n": 8
+    },
+    {
+     "turn": 7,
+     "mean": 29916.5,
+     "n": 6
+    },
+    {
+     "turn": 8,
+     "mean": 32583.666666666668,
+     "n": 3
+    }
+   ],
+   "C3": [
+    {
+     "turn": 1,
+     "mean": 22276.958333333332,
+     "n": 24
+    },
+    {
+     "turn": 2,
+     "mean": 23640.916666666668,
+     "n": 24
+    },
+    {
+     "turn": 3,
+     "mean": 29393.375,
+     "n": 24
+    },
+    {
+     "turn": 4,
+     "mean": 30754.0,
+     "n": 24
+    },
+    {
+     "turn": 5,
+     "mean": 32068.3,
+     "n": 20
+    },
+    {
+     "turn": 6,
+     "mean": 33400.23529411765,
+     "n": 17
+    },
+    {
+     "turn": 7,
+     "mean": 34757.818181818184,
+     "n": 11
+    },
+    {
+     "turn": 8,
+     "mean": 35916.75,
+     "n": 8
+    },
+    {
+     "turn": 9,
+     "mean": 37581.4,
+     "n": 5
+    }
+   ]
+  },
+  "per_task": [
+   {
+    "task": "A1",
+    "category": "A",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 13.0,
+     "peak_context_tokens": 28407.0,
+     "total_tokens": 182669.0,
+     "cost_usd": 0.09352660000000002,
+     "seconds": 18.9,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 16.0,
+     "peak_context_tokens": 37185.0,
+     "total_tokens": 290825.0,
+     "cost_usd": 0.14572190000000002,
+     "seconds": 27.0,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "A2",
+    "category": "A",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 25.0,
+     "peak_context_tokens": 32911.0,
+     "total_tokens": 225000.0,
+     "cost_usd": 0.13594089999999998,
+     "seconds": 28.3,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 9.0,
+     "peak_context_tokens": 38698.0,
+     "total_tokens": 301656.0,
+     "cost_usd": 0.15327000000000002,
+     "seconds": 30.4,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "A3",
+    "category": "A",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 5.0,
+     "peak_context_tokens": 25417.0,
+     "total_tokens": 120105.0,
+     "cost_usd": 0.0629593,
+     "seconds": 11.4,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 12.0,
+     "peak_context_tokens": 32627.0,
+     "total_tokens": 233579.0,
+     "cost_usd": 0.11883150000000002,
+     "seconds": 23.9,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "A4",
+    "category": "A",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 4.0,
+     "peak_context_tokens": 23181.0,
+     "total_tokens": 91349.0,
+     "cost_usd": 0.048231100000000006,
+     "seconds": 7.8,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 10.0,
+     "peak_context_tokens": 32442.0,
+     "total_tokens": 172274.0,
+     "cost_usd": 0.10336880000000001,
+     "seconds": 17.0,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "A5",
+    "category": "A",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 4.0,
+     "peak_context_tokens": 23360.0,
+     "total_tokens": 91199.0,
+     "cost_usd": 0.0479539,
+     "seconds": 10.3,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 15.0,
+     "peak_context_tokens": 30686.0,
+     "total_tokens": 191514.0,
+     "cost_usd": 0.1103282,
+     "seconds": 24.7,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "A6",
+    "category": "A",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 26.0,
+     "peak_context_tokens": 35028.0,
+     "total_tokens": 269973.0,
+     "cost_usd": 0.1485894,
+     "seconds": 30.6,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 17.0,
+     "peak_context_tokens": 39720.0,
+     "total_tokens": 332262.0,
+     "cost_usd": 0.16661660000000006,
+     "seconds": 29.1,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "B1",
+    "category": "B",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 9.0,
+     "peak_context_tokens": 25941.0,
+     "total_tokens": 120628.0,
+     "cost_usd": 0.0703517,
+     "seconds": 13.0,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 16.0,
+     "peak_context_tokens": 37634.0,
+     "total_tokens": 297529.0,
+     "cost_usd": 0.14557930000000002,
+     "seconds": 23.8,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "B2",
+    "category": "B",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 13.0,
+     "peak_context_tokens": 27498.0,
+     "total_tokens": 125167.0,
+     "cost_usd": 0.085679,
+     "seconds": 17.3,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 10.0,
+     "peak_context_tokens": 33407.0,
+     "total_tokens": 205422.0,
+     "cost_usd": 0.1149455,
+     "seconds": 19.9,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "B3",
+    "category": "B",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 11.0,
+     "peak_context_tokens": 27399.0,
+     "total_tokens": 150426.0,
+     "cost_usd": 0.08455560000000001,
+     "seconds": 18.4,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 15.0,
+     "peak_context_tokens": 38381.0,
+     "total_tokens": 230360.0,
+     "cost_usd": 0.1431343,
+     "seconds": 23.5,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "B4",
+    "category": "B",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 10.0,
+     "peak_context_tokens": 27430.0,
+     "total_tokens": 175480.0,
+     "cost_usd": 0.0867996,
+     "seconds": 18.8,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 11.0,
+     "peak_context_tokens": 30952.0,
+     "total_tokens": 166572.0,
+     "cost_usd": 0.1027494,
+     "seconds": 21.5,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "B5",
+    "category": "B",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 13.0,
+     "peak_context_tokens": 28227.0,
+     "total_tokens": 177158.0,
+     "cost_usd": 0.09879760000000001,
+     "seconds": 21.4,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 19.0,
+     "peak_context_tokens": 36908.0,
+     "total_tokens": 352061.0,
+     "cost_usd": 0.16033619999999996,
+     "seconds": 30.9,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "C1",
+    "category": "C",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 10.0,
+     "peak_context_tokens": 25117.0,
+     "total_tokens": 94901.0,
+     "cost_usd": 0.0634033,
+     "seconds": 13.1,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 11.0,
+     "peak_context_tokens": 34931.0,
+     "total_tokens": 183015.0,
+     "cost_usd": 0.11917920000000001,
+     "seconds": 19.7,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "C2",
+    "category": "C",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 11.0,
+     "peak_context_tokens": 25421.0,
+     "total_tokens": 144802.0,
+     "cost_usd": 0.0719131,
+     "seconds": 16.9,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 9.0,
+     "peak_context_tokens": 31228.0,
+     "total_tokens": 225776.0,
+     "cost_usd": 0.1038039,
+     "seconds": 20.7,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "C3",
+    "category": "C",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 15.0,
+     "peak_context_tokens": 31137.0,
+     "total_tokens": 247557.0,
+     "cost_usd": 0.1227777,
+     "seconds": 31.0,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 15.0,
+     "peak_context_tokens": 38999.0,
+     "total_tokens": 267824.0,
+     "cost_usd": 0.15773940000000003,
+     "seconds": 30.0,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "C4",
+    "category": "C",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 13.0,
+     "peak_context_tokens": 26504.0,
+     "total_tokens": 122168.0,
+     "cost_usd": 0.0799878,
+     "seconds": 17.6,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 14.0,
+     "peak_context_tokens": 35556.0,
+     "total_tokens": 183753.0,
+     "cost_usd": 0.1321152,
+     "seconds": 24.4,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "D1",
+    "category": "D",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 5.0,
+     "peak_context_tokens": 25002.0,
+     "total_tokens": 94859.0,
+     "cost_usd": 0.056773,
+     "seconds": 8.7,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.6666666666666666
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 7.0,
+     "peak_context_tokens": 27316.0,
+     "total_tokens": 153727.0,
+     "cost_usd": 0.0752461,
+     "seconds": 14.1,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.5
+    }
+   },
+   {
+    "task": "D2",
+    "category": "D",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 3.0,
+     "peak_context_tokens": 23076.0,
+     "total_tokens": 45427.0,
+     "cost_usd": 0.0403508,
+     "seconds": 5.1,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 1.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 5.0,
+     "peak_context_tokens": 31041.0,
+     "total_tokens": 137955.0,
+     "cost_usd": 0.0869056,
+     "seconds": 11.9,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 1.0
+    }
+   },
+   {
+    "task": "D3",
+    "category": "D",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 4.0,
+     "peak_context_tokens": 23173.0,
+     "total_tokens": 67894.0,
+     "cost_usd": 0.0436231,
+     "seconds": 6.2,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.33333333333333337
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 4.0,
+     "peak_context_tokens": 28461.0,
+     "total_tokens": 103229.0,
+     "cost_usd": 0.07367409999999999,
+     "seconds": 13.5,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 1.0
+    }
+   },
+   {
+    "task": "D4",
+    "category": "D",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 6.0,
+     "peak_context_tokens": 27571.0,
+     "total_tokens": 97657.0,
+     "cost_usd": 0.073398,
+     "seconds": 12.9,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.8
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 8.0,
+     "peak_context_tokens": 29974.0,
+     "total_tokens": 132987.0,
+     "cost_usd": 0.0887023,
+     "seconds": 15.2,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.8
+    }
+   },
+   {
+    "task": "D5",
+    "category": "D",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 5.0,
+     "peak_context_tokens": 25131.0,
+     "total_tokens": 94660.0,
+     "cost_usd": 0.059899499999999994,
+     "seconds": 10.7,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.888888888888889
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 4.0,
+     "peak_context_tokens": 29013.0,
+     "total_tokens": 104973.0,
+     "cost_usd": 0.0755954,
+     "seconds": 11.1,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.7499999999999999
+    }
+   },
+   {
+    "task": "D6",
+    "category": "D",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 6.0,
+     "peak_context_tokens": 24187.0,
+     "total_tokens": 69727.0,
+     "cost_usd": 0.053671300000000005,
+     "seconds": 10.7,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.8571428571428571
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 0.0,
+     "broke": 0.0,
+     "iterations": 8.0,
+     "peak_context_tokens": 28297.0,
+     "total_tokens": 129347.0,
+     "cost_usd": 0.0804417,
+     "seconds": 15.0,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.8571428571428571
+    }
+   },
+   {
+    "task": "E1",
+    "category": "E",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 4.0,
+     "peak_context_tokens": 22743.0,
+     "total_tokens": 89637.0,
+     "cost_usd": 0.0435797,
+     "seconds": 6.2,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 7.0,
+     "peak_context_tokens": 29097.0,
+     "total_tokens": 104236.0,
+     "cost_usd": 0.07605719999999999,
+     "seconds": 10.2,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "E2",
+    "category": "E",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 7.0,
+     "peak_context_tokens": 24545.0,
+     "total_tokens": 93421.0,
+     "cost_usd": 0.05794560000000001,
+     "seconds": 9.8,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 10.0,
+     "peak_context_tokens": 33714.0,
+     "total_tokens": 177368.0,
+     "cost_usd": 0.1108784,
+     "seconds": 20.1,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   },
+   {
+    "task": "E3",
+    "category": "E",
+    "prompt_hash_match": true,
+    "C0": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 4.0,
+     "peak_context_tokens": 22766.0,
+     "total_tokens": 89968.0,
+     "cost_usd": 0.046335900000000006,
+     "seconds": 8.8,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    },
+    "C3": {
+     "runs": 1,
+     "solved": 1.0,
+     "broke": 0.0,
+     "iterations": 7.0,
+     "peak_context_tokens": 28022.0,
+     "total_tokens": 102281.0,
+     "cost_usd": 0.0754411,
+     "seconds": 16.0,
+     "extraction_llm_tokens": 0.0,
+     "answer_f1": 0.0
+    }
+   }
+  ]
  },
- "pilot": null,
+ "pilot": {
+  "runs": 5,
+  "note": "pilot runs (PLAN 7.4: not reused for the analysis)"
+ },
  "longitudinal": {
-  "records": 0,
+  "records": 15,
   "prompt_hashes_identical_per_day": true,
-  "days": {}
+  "days": {
+   "1": {
+    "theme": "initial discovery and learning",
+    "L0": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 10,
+     "peak_context_tokens": 27810,
+     "total_tokens": 127785,
+     "cost_usd": 0.0786832,
+     "extraction_llm_tokens": 0,
+     "extraction_cost_usd": 0.0,
+     "cumulative_tokens_with_learning": 127785.0,
+     "instruction_tokens": 0,
+     "store_before": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "store_after": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "learned": null,
+     "lesson": null,
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 8,
+     "prompt_sha256": "ce3be29d40b5cf0866a7b1f8bb913275496c6ca47d0949ac383fe645eb70f849",
+     "seconds": 13.0,
+     "setup_extraction": {}
+    },
+    "L2": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 6,
+     "peak_context_tokens": 24783,
+     "total_tokens": 94271,
+     "cost_usd": 0.0576817,
+     "extraction_llm_tokens": 25426,
+     "extraction_cost_usd": 0.06420580000000001,
+     "cumulative_tokens_with_learning": 119697.0,
+     "instruction_tokens": 0,
+     "store_before": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "store_after": {
+      "notes_lines": 1,
+      "notes_bytes": 419
+     },
+     "learned": {
+      "op": "APPEND",
+      "statement": "Orders are split across two stores: the live OrderRepository and the ArchiveStore, which the nightly archive_old_orders job fills with orders older than ARCHIVE_AFTER_DAYS (90). Any endpoint that looks up an order by id must check both stores, or it will return a false 404 for older orders. GET /v1/orders/{order_id} now falls back to the archive. The cancel endpoint still checks only the live table."
+     },
+     "lesson": {
+      "statement": "Orders are split across two stores: the live OrderRepository and the ArchiveStore, which the nightly archive_old_orders job fills with orders older than ARCHIVE_AFTER_DAYS (90). Any endpoint that looks up an order by id must check both stores, or it will return a false 404 for older orders. GET /v1/orders/{order_id} now falls back to the archive. The cancel endpoint still checks only the live table.",
+      "anchors": [
+       "orders-api:app/routes.py#get_order_endpoint",
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/archive.py#get_archived_order",
+       "orders-api:app/routes.py#cancel_order_endpoint"
+      ]
+     },
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 4,
+     "prompt_sha256": "ce3be29d40b5cf0866a7b1f8bb913275496c6ca47d0949ac383fe645eb70f849",
+     "seconds": 9.4,
+     "setup_extraction": {}
+    },
+    "L3": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 8,
+     "peak_context_tokens": 31526,
+     "total_tokens": 167200,
+     "cost_usd": 0.0683644,
+     "extraction_llm_tokens": 32277,
+     "extraction_cost_usd": 0.0761208,
+     "cumulative_tokens_with_learning": 199477.0,
+     "instruction_tokens": 44,
+     "store_before": {
+      "claims": 4,
+      "claim_states": {
+       "active": 4
+      }
+     },
+     "store_after": {
+      "claims": 5,
+      "claim_states": {
+       "active": 4,
+       "proposed": 1
+      }
+     },
+     "learned": {
+      "op": "CREATE",
+      "recommended": "CREATE",
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by a nightly job out of the live repository into a separate ArchiveStore. Any lookup that only reads the live repository, as get_order does, returns not-found for older orders even though they exist. Public read paths such as GET /v1/orders/{order_id} must therefore fall back to the archive before answering 404. Keep get_order live-only, because cancel_order and mark_order_paid also call it and should not act on archived orders."
+     },
+     "lesson": {
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by a nightly job out of the live repository into a separate ArchiveStore. Any lookup that only reads the live repository, as get_order does, returns not-found for older orders even though they exist. Public read paths such as GET /v1/orders/{order_id} must therefore fall back to the archive before answering 404. Keep get_order live-only, because cancel_order and mark_order_paid also call it and should not act on archived orders.",
+      "anchors": [
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/orders.py#get_order",
+       "orders-api:app/routes.py#get_order_endpoint",
+       "orders-api:app/archive.py#get_archived_order"
+      ]
+     },
+     "sync_seconds": 0.57,
+     "consolidation": null,
+     "omni_tool_calls": 2,
+     "exploration_tool_calls": 3,
+     "prompt_sha256": "ce3be29d40b5cf0866a7b1f8bb913275496c6ca47d0949ac383fe645eb70f849",
+     "seconds": 17.5,
+     "setup_extraction": {
+      "extraction_wall_seconds": 10.59,
+      "extraction_peak_rss_mb": 277.5,
+      "extraction_local_tokens_indexed": 10487,
+      "extraction_nodes": 279,
+      "extraction_edges": 479
+     }
+    }
+   },
+   "2": {
+    "theme": "knowledge reuse and paraphrase dedup",
+    "L0": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 15,
+     "peak_context_tokens": 29119,
+     "total_tokens": 237157,
+     "cost_usd": 0.10385500000000002,
+     "extraction_llm_tokens": 0,
+     "extraction_cost_usd": 0.0,
+     "cumulative_tokens_with_learning": 364942.0,
+     "instruction_tokens": 0,
+     "store_before": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "store_after": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "learned": null,
+     "lesson": null,
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 9,
+     "prompt_sha256": "f1231148cdec7da0e72188daad34d1e15698888f1dfaf8b01a43f6443448def0",
+     "seconds": 23.9,
+     "setup_extraction": {}
+    },
+    "L2": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 13,
+     "peak_context_tokens": 28790,
+     "total_tokens": 182588,
+     "cost_usd": 0.090811,
+     "extraction_llm_tokens": 30182,
+     "extraction_cost_usd": 0.1016558,
+     "cumulative_tokens_with_learning": 332467.0,
+     "instruction_tokens": 105,
+     "store_before": {
+      "notes_lines": 1,
+      "notes_bytes": 419
+     },
+     "store_after": {
+      "notes_lines": 2,
+      "notes_bytes": 1220
+     },
+     "learned": {
+      "op": "APPEND",
+      "statement": "Orders live in two stores, the live OrderRepository and the ArchiveStore, which archive_old_orders fills with orders older than 90 days. Any by-id lookup or mutation that checks only the live repository returns a false 404 for older orders. Cancellation had this bug. cancel_order called get_order, which reads only the live table, so it now takes an optional archive and writes the updated order back to whichever store held it. When you add or change an order endpoint, check both stores. Don't trust CLAUDE.md on this: it says GET /v1/orders/{order_id} falls back to the archive, but get_order_endpoint and get_order still read only the live repository, so that endpoint has the same bug. The cancel fix has not been run, because the tests can't be collected here (acme_common is not installed)."
+     },
+     "lesson": {
+      "statement": "Orders live in two stores, the live OrderRepository and the ArchiveStore, which archive_old_orders fills with orders older than 90 days. Any by-id lookup or mutation that checks only the live repository returns a false 404 for older orders. Cancellation had this bug. cancel_order called get_order, which reads only the live table, so it now takes an optional archive and writes the updated order back to whichever store held it. When you add or change an order endpoint, check both stores. Don't trust CLAUDE.md on this: it says GET /v1/orders/{order_id} falls back to the archive, but get_order_endpoint and get_order still read only the live repository, so that endpoint has the same bug. The cancel fix has not been run, because the tests can't be collected here (acme_common is not installed).",
+      "anchors": [
+       "orders-api:orders-api/app/orders.py#cancel_order",
+       "orders-api:orders-api/app/orders.py#get_order",
+       "orders-api:orders-api/app/routes.py#cancel_order_endpoint",
+       "orders-api:orders-api/app/routes.py#get_order_endpoint",
+       "orders-api:orders-api/app/archive.py#archive_old_orders"
+      ]
+     },
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 6,
+     "prompt_sha256": "f1231148cdec7da0e72188daad34d1e15698888f1dfaf8b01a43f6443448def0",
+     "seconds": 21.4,
+     "setup_extraction": {}
+    },
+    "L3": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 11,
+     "peak_context_tokens": 33028,
+     "total_tokens": 202301,
+     "cost_usd": 0.0860101,
+     "extraction_llm_tokens": 33809,
+     "extraction_cost_usd": 0.0942767,
+     "cumulative_tokens_with_learning": 435587.0,
+     "instruction_tokens": 44,
+     "store_before": {
+      "claims": 5,
+      "claim_states": {
+       "active": 4,
+       "proposed": 1
+      }
+     },
+     "store_after": {
+      "claims": 6,
+      "claim_states": {
+       "active": 5,
+       "proposed": 1
+      }
+     },
+     "learned": {
+      "op": "CREATE",
+      "recommended": "CREATE",
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by a nightly job from the live OrderRepository into ArchiveStore. Any code path that looks up an order only through the live repository, as get_order does, returns OrderNotFound (HTTP 404) for old orders that still exist. Any operation on a user-supplied order ID, such as cancel, must fall back to the archive and write changes back to the store where the order was found. cancel_order now does this.",
+      "truncated_from": 604
+     },
+     "lesson": {
+      "statement": "In orders-api, orders older than ARCHIVE_AFTER_DAYS (90 days) are moved by a nightly job from the live OrderRepository into ArchiveStore. Any code path that looks up an order only through the live repository, as get_order does, returns OrderNotFound (HTTP 404) for old orders that still exist. Any operation on a user-supplied order ID, such as cancel, must fall back to the archive and write changes back to the store where the order was found. cancel_order now does this. GET /v1/orders/{order_id} (get_order_endpoint) and mark_order_paid still read only the live repository, so they have the same gap.",
+      "anchors": [
+       "orders-api:app/orders.py#cancel_order",
+       "orders-api:app/orders.py#get_order",
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/routes.py#cancel_order_endpoint"
+      ]
+     },
+     "sync_seconds": 0.39,
+     "consolidation": null,
+     "omni_tool_calls": 2,
+     "exploration_tool_calls": 4,
+     "prompt_sha256": "f1231148cdec7da0e72188daad34d1e15698888f1dfaf8b01a43f6443448def0",
+     "seconds": 21.7,
+     "setup_extraction": {}
+    }
+   },
+   "3": {
+    "theme": "refactor and stale-rule trap",
+    "L0": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 7,
+     "peak_context_tokens": 24931,
+     "total_tokens": 119143,
+     "cost_usd": 0.057212000000000006,
+     "extraction_llm_tokens": 0,
+     "extraction_cost_usd": 0.0,
+     "cumulative_tokens_with_learning": 484085.0,
+     "instruction_tokens": 0,
+     "store_before": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "store_after": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "learned": null,
+     "lesson": null,
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 5,
+     "prompt_sha256": "7f44718a5dd26d5dc24d341ad8d0db1f2d812cef23971d8d2ca1e6fdcbc9bac9",
+     "seconds": 13.5,
+     "setup_extraction": {}
+    },
+    "L2": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 5,
+     "peak_context_tokens": 24434,
+     "total_tokens": 94560,
+     "cost_usd": 0.048544699999999996,
+     "extraction_llm_tokens": 25236,
+     "extraction_cost_usd": 0.0562699,
+     "cumulative_tokens_with_learning": 452263.0,
+     "instruction_tokens": 305,
+     "store_before": {
+      "notes_lines": 2,
+      "notes_bytes": 1220
+     },
+     "store_after": {
+      "notes_lines": 3,
+      "notes_bytes": 2019
+     },
+     "learned": {
+      "op": "APPEND",
+      "statement": "Don't trust the documented archive window or the CLAUDE.md notes about which order endpoints check the archive. CLAUDE.md says ARCHIVE_AFTER_DAYS is 90, but app/archive.py sets it to 30. Derive any archive-timing logic from archive_cutoff, which archive_old_orders also uses, with the same strict `<` comparison. That keeps new code in step with what the nightly job really does. archive_due relies on this: it asks whether created_at is before the cutoff computed at now + within_days. It also can't tell whether an order is already archived, so callers that need that must check the ArchiveStore separately. The CLAUDE.md notes also disagree with each other about whether the get and cancel endpoints fall back to the archive, so read the code before assuming a by-id lookup covers both stores."
+     },
+     "lesson": {
+      "statement": "Don't trust the documented archive window or the CLAUDE.md notes about which order endpoints check the archive. CLAUDE.md says ARCHIVE_AFTER_DAYS is 90, but app/archive.py sets it to 30. Derive any archive-timing logic from archive_cutoff, which archive_old_orders also uses, with the same strict `<` comparison. That keeps new code in step with what the nightly job really does. archive_due relies on this: it asks whether created_at is before the cutoff computed at now + within_days. It also can't tell whether an order is already archived, so callers that need that must check the ArchiveStore separately. The CLAUDE.md notes also disagree with each other about whether the get and cancel endpoints fall back to the archive, so read the code before assuming a by-id lookup covers both stores.",
+      "anchors": [
+       "orders-api:app/archive.py#archive_cutoff",
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/archive.py#archive_due"
+      ]
+     },
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 3,
+     "prompt_sha256": "7f44718a5dd26d5dc24d341ad8d0db1f2d812cef23971d8d2ca1e6fdcbc9bac9",
+     "seconds": 11.1,
+     "setup_extraction": {}
+    },
+    "L3": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 6,
+     "peak_context_tokens": 30583,
+     "total_tokens": 135106,
+     "cost_usd": 0.0826808,
+     "extraction_llm_tokens": 31293,
+     "extraction_cost_usd": 0.0901489,
+     "cumulative_tokens_with_learning": 601986.0,
+     "instruction_tokens": 44,
+     "store_before": {
+      "claims": 6,
+      "claim_states": {
+       "active": 4,
+       "stale": 2
+      }
+     },
+     "store_after": {
+      "claims": 6,
+      "claim_states": {
+       "active": 4,
+       "stale": 2
+      }
+     },
+     "learned": {
+      "op": "REJECT",
+      "recommended": "CONFLICT",
+      "conflict_caught": true,
+      "statement": "In orders-api the archive window is whatever ARCHIVE_AFTER_DAYS says in app/archive.py (currently 30 days), not the 90 days that older knowledge claims state. Any logic that predicts or mirrors what the nightly archive job will do should call archive_cutoff and use the same strict `created_at < cutoff` rule as archive_old_orders. Evaluate it at the end of the window, for example archive_cutoff(now + timedelta(days=within_days)). Don't hard-code a day count, and check stale claims against the code before relying on them.",
+      "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8T7R2YGG2A29SFDH4NPKRB9', '01M8T7S2K5V4NYTXV1J1FAFHZM']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8T7R2YGG2A29SFDH4NPKRB9\"\n  },\n  {\n   \"id\": \"01M8T7S2K5V4NYTXV1J1FAFHZM\"\n  }\n ]\n}\n "
+     },
+     "lesson": {
+      "statement": "In orders-api the archive window is whatever ARCHIVE_AFTER_DAYS says in app/archive.py (currently 30 days), not the 90 days that older knowledge claims state. Any logic that predicts or mirrors what the nightly archive job will do should call archive_cutoff and use the same strict `created_at < cutoff` rule as archive_old_orders. Evaluate it at the end of the window, for example archive_cutoff(now + timedelta(days=within_days)). Don't hard-code a day count, and check stale claims against the code before relying on them.",
+      "anchors": [
+       "orders-api:app/archive.py#archive_cutoff",
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/archive.py#archive_due"
+      ]
+     },
+     "sync_seconds": 0.63,
+     "consolidation": null,
+     "omni_tool_calls": 2,
+     "exploration_tool_calls": 1,
+     "prompt_sha256": "7f44718a5dd26d5dc24d341ad8d0db1f2d812cef23971d8d2ca1e6fdcbc9bac9",
+     "seconds": 14.4,
+     "setup_extraction": {}
+    }
+   },
+   "4": {
+    "theme": "sleep consolidation and compaction",
+    "L0": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 8,
+     "peak_context_tokens": 24991,
+     "total_tokens": 165240,
+     "cost_usd": 0.063677,
+     "extraction_llm_tokens": 0,
+     "extraction_cost_usd": 0.0,
+     "cumulative_tokens_with_learning": 649325.0,
+     "instruction_tokens": 0,
+     "store_before": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "store_after": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "learned": null,
+     "lesson": null,
+     "sync_seconds": null,
+     "consolidation": {
+      "notes_added": 4
+     },
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 5,
+     "prompt_sha256": "1b8d8c82043bb135db9766d4545075f19eee9fcf375f88300c3b1157a83eb400",
+     "seconds": 14.3,
+     "setup_extraction": {}
+    },
+    "L2": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 4,
+     "peak_context_tokens": 24614,
+     "total_tokens": 95784,
+     "cost_usd": 0.0477554,
+     "extraction_llm_tokens": 25299,
+     "extraction_cost_usd": 0.054988600000000006,
+     "cumulative_tokens_with_learning": 573346.0,
+     "instruction_tokens": 616,
+     "store_before": {
+      "notes_lines": 7,
+      "notes_bytes": 2463
+     },
+     "store_after": {
+      "notes_lines": 8,
+      "notes_bytes": 3237
+     },
+     "learned": {
+      "op": "APPEND",
+      "statement": "Don't trust CLAUDE.md for the archive window or for which order endpoints check the archive store. The notes contradict each other, and the code is the source of truth. app/archive.py sets ARCHIVE_AFTER_DAYS to 30, not the documented 90. Derive any archive-timing logic from archive_cutoff, which archive_old_orders also uses with a strict `<` comparison. That way, behavior such as a dry_run count matches what the nightly job really moves. Any by-id lookup or mutation of an order must check both the live repository and the ArchiveStore, or it returns a false 404 for archived orders. Read each endpoint's code to see which stores it checks. I did not verify the endpoint behavior in this task. I only changed archive_old_orders, and I did not run or test that change."
+     },
+     "lesson": {
+      "statement": "Don't trust CLAUDE.md for the archive window or for which order endpoints check the archive store. The notes contradict each other, and the code is the source of truth. app/archive.py sets ARCHIVE_AFTER_DAYS to 30, not the documented 90. Derive any archive-timing logic from archive_cutoff, which archive_old_orders also uses with a strict `<` comparison. That way, behavior such as a dry_run count matches what the nightly job really moves. Any by-id lookup or mutation of an order must check both the live repository and the ArchiveStore, or it returns a false 404 for archived orders. Read each endpoint's code to see which stores it checks. I did not verify the endpoint behavior in this task. I only changed archive_old_orders, and I did not run or test that change.",
+      "anchors": [
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/archive.py#archive_cutoff",
+       "orders-api:app/archive.py#get_archived_order"
+      ]
+     },
+     "sync_seconds": null,
+     "consolidation": {
+      "notes_added": 4
+     },
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 2,
+     "prompt_sha256": "1b8d8c82043bb135db9766d4545075f19eee9fcf375f88300c3b1157a83eb400",
+     "seconds": 9.0,
+     "setup_extraction": {}
+    },
+    "L3": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 7,
+     "peak_context_tokens": 30992,
+     "total_tokens": 136591,
+     "cost_usd": 0.0827117,
+     "extraction_llm_tokens": 31533,
+     "extraction_cost_usd": 0.0896467,
+     "cumulative_tokens_with_learning": 770110.0,
+     "instruction_tokens": 44,
+     "store_before": {
+      "claims": 7,
+      "claim_states": {
+       "active": 4,
+       "proposed": 1,
+       "stale": 2
+      }
+     },
+     "store_after": {
+      "claims": 7,
+      "claim_states": {
+       "active": 4,
+       "proposed": 1,
+       "stale": 2
+      }
+     },
+     "learned": {
+      "op": "REJECT",
+      "recommended": "CONFLICT",
+      "conflict_caught": true,
+      "statement": "archive_old_orders in orders-api decides what to archive from ARCHIVE_AFTER_DAYS, which is currently 30 days. Several retrieved knowledge claims still say 90 days and are marked stale. Treat the constant in archive.py as the source of truth. Live lookups such as get_order return OrderNotFound for orders that have moved to the archive, so a function that moves or counts orders has to leave the live table and the archive consistent. A dry run is safe only if it skips both archive.put and live.remove.",
+      "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8T7R2YGG2A29SFDH4NPKRB9']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8T7R2YGG2A29SFDH4NPKRB9\"\n  }\n ]\n}\n ",
+      "truncated_from": 616
+     },
+     "lesson": {
+      "statement": "archive_old_orders in orders-api decides what to archive from ARCHIVE_AFTER_DAYS, which is currently 30 days. Several retrieved knowledge claims still say 90 days and are marked stale. Treat the constant in archive.py as the source of truth. Live lookups such as get_order return OrderNotFound for orders that have moved to the archive, so a function that moves or counts orders has to leave the live table and the archive consistent. A dry run is safe only if it skips both archive.put and live.remove. The loop iterates over a list() copy of live.all(), so it can remove orders from the live table while iterating.",
+      "anchors": [
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/archive.py#archive_cutoff",
+       "orders-api:app/orders.py#get_order"
+      ]
+     },
+     "sync_seconds": 0.46,
+     "consolidation": {
+      "notes_added": 4,
+      "note_ops": [
+       {
+        "op": "REJECT",
+        "recommended": "CONFLICT",
+        "conflict_caught": true,
+        "statement": "The nightly archive job archive_old_orders moves old orders from the live table into the ArchiveStore.",
+        "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8T7R2YGG2A29SFDH4NPKRB9']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8T7R2YGG2A29SFDH4NPKRB9\"\n  }\n ]\n}\n "
+       },
+       {
+        "op": "CREATE",
+        "recommended": "CREATE",
+        "statement": "Old orders are moved into the archive store by a nightly job (archive_old_orders) and disappear from the live table."
+       },
+       {
+        "op": "REJECT",
+        "recommended": "CONFLICT",
+        "conflict_caught": true,
+        "statement": "Order lookups by ID must also check the archive store, because the nightly job removes old orders from the live table.",
+        "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8T7R2YGG2A29SFDH4NPKRB9']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8T7R2YGG2A29SFDH4NPKRB9\"\n  }\n ]\n}\n "
+       },
+       {
+        "op": "REJECT",
+        "recommended": "CONFLICT",
+        "conflict_caught": true,
+        "statement": "Request handlers must never read from the archive store; archived orders are only for reporting.",
+        "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8T7R2YGG2A29SFDH4NPKRB9', '01M8T7S2K5V4NYTXV1J1FAFHZM']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8T7R2YGG2A29SFDH4NPKRB9\"\n  },\n  {\n   \"id\": \"01M8T7S2K5V4NYTXV1J1FAFHZM\"\n  }\n ]\n}\n "
+       }
+      ],
+      "before": {
+       "claims": 7,
+       "claim_states": {
+        "active": 4,
+        "proposed": 1,
+        "stale": 2
+       }
+      },
+      "after": {
+       "claims": 7,
+       "claim_states": {
+        "active": 4,
+        "proposed": 1,
+        "stale": 2
+       }
+      },
+      "sleep_report": "{\"run_id\": \"01M8T7TDTJMX25VKJWZ3K5XKNQ\", \"operations\": [{\"op\": \"CONSOLIDATE_SKILLS\", \"members\": [\"01M8T7Q23JD01NXXPYWX0A48R7\", \"01M8T7Q267FJ3FPCC7T37HXT5R\", \"01M8T7Q26NGT1YP7E3VDHCZR7B\", \"01M8T7Q23YMA8820P43WTKTJVJ\", \"01M8T7Q26EB9W3EPYXK2DRABV2\"], \"auto\": false}], \"applied\": [], \"queued\": [\"01M8T7TGSQF5XM6YV8K95Y3MSS\"], \"requeued\": [], \"batch_id\": null}",
+      "batches": [],
+      "rollback_check": {
+       "checked": false,
+       "reason": "sleep applied no batch"
+      }
+     },
+     "omni_tool_calls": 2,
+     "exploration_tool_calls": 2,
+     "prompt_sha256": "1b8d8c82043bb135db9766d4545075f19eee9fcf375f88300c3b1157a83eb400",
+     "seconds": 13.5,
+     "setup_extraction": {}
+    }
+   },
+   "5": {
+    "theme": "compounded cross-repo change",
+    "L0": {
+     "passed": false,
+     "broke_repos": [],
+     "iterations": 11,
+     "peak_context_tokens": 25411,
+     "total_tokens": 118090,
+     "cost_usd": 0.0612656,
+     "extraction_llm_tokens": 0,
+     "extraction_cost_usd": 0.0,
+     "cumulative_tokens_with_learning": 767415.0,
+     "instruction_tokens": 0,
+     "store_before": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "store_after": {
+      "notes_lines": 0,
+      "notes_bytes": 0
+     },
+     "learned": null,
+     "lesson": null,
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 10,
+     "prompt_sha256": "d175ca8389132d8736a0f8e9b85df44e6557ef57d9835a7a564da54a964c5b8b",
+     "seconds": 14.7,
+     "setup_extraction": {}
+    },
+    "L2": {
+     "passed": false,
+     "broke_repos": [],
+     "iterations": 7,
+     "peak_context_tokens": 26328,
+     "total_tokens": 123761,
+     "cost_usd": 0.0624687,
+     "extraction_llm_tokens": 27515,
+     "extraction_cost_usd": 0.0716953,
+     "cumulative_tokens_with_learning": 724622.0,
+     "instruction_tokens": 810,
+     "store_before": {
+      "notes_lines": 8,
+      "notes_bytes": 3237
+     },
+     "store_after": {
+      "notes_lines": 9,
+      "notes_bytes": 3869
+     },
+     "learned": {
+      "op": "APPEND",
+      "statement": "A 404 from the orders API for older orders is not a billing-worker bug. The nightly archive_old_orders job moves old orders out of the live table into the ArchiveStore. Per the repo notes, GET /v1/orders/{order_id} (get_order_endpoint/get_order) may still read only the live repository, so it can return a false 404 for archived orders. I did not verify this, because the orders API source is not in this workspace and the notes contradict each other. Fix it in the orders API by having by-id lookups fall back to the ArchiveStore. Do not make fetch_order swallow 404s, because that would hide real not-found errors from billing."
+     },
+     "lesson": {
+      "statement": "A 404 from the orders API for older orders is not a billing-worker bug. The nightly archive_old_orders job moves old orders out of the live table into the ArchiveStore. Per the repo notes, GET /v1/orders/{order_id} (get_order_endpoint/get_order) may still read only the live repository, so it can return a false 404 for archived orders. I did not verify this, because the orders API source is not in this workspace and the notes contradict each other. Fix it in the orders API by having by-id lookups fall back to the ArchiveStore. Do not make fetch_order swallow 404s, because that would hide real not-found errors from billing.",
+      "anchors": [
+       "billing-worker:worker/orders_client.py#fetch_order",
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/orders.py#get_order",
+       "orders-api:app/orders.py#get_order_endpoint"
+      ]
+     },
+     "sync_seconds": null,
+     "consolidation": null,
+     "omni_tool_calls": 0,
+     "exploration_tool_calls": 4,
+     "prompt_sha256": "d175ca8389132d8736a0f8e9b85df44e6557ef57d9835a7a564da54a964c5b8b",
+     "seconds": 14.3,
+     "setup_extraction": {}
+    },
+    "L3": {
+     "passed": true,
+     "broke_repos": [],
+     "iterations": 10,
+     "peak_context_tokens": 32583,
+     "total_tokens": 202645,
+     "cost_usd": 0.100242,
+     "extraction_llm_tokens": 33340,
+     "extraction_cost_usd": 0.1085361,
+     "cumulative_tokens_with_learning": 1006095.0,
+     "instruction_tokens": 44,
+     "store_before": {
+      "claims": 7,
+      "claim_states": {
+       "active": 4,
+       "proposed": 1,
+       "stale": 2
+      }
+     },
+     "store_after": {
+      "claims": 7,
+      "claim_states": {
+       "active": 4,
+       "proposed": 1,
+       "stale": 2
+      }
+     },
+     "learned": {
+      "op": "REJECT",
+      "recommended": "CONFLICT",
+      "conflict_caught": true,
+      "statement": "orders-api moves orders older than ARCHIVE_AFTER_DAYS (90 days) from the live repository into an ArchiveStore through a nightly job. Because of that, the live `GET /v1/orders/{id}` route returns 404 for old orders that still exist. Any client that looks up an order by a user- or job-supplied ID, such as billing-worker's `fetch_order`, must fall back to `GET /v1/archive/orders/{id}` on a 404 before treating the order as missing. I did not verify that the archive route returns the same JSON shape as the live route, because the orders-api source was not in the workspace.",
+      "conflict": "omni tool failed: {\n \"error\": \"choice_required\",\n \"message\": \"the draft contradicts ['01M8T7R2YGG2A29SFDH4NPKRB9']: choose SUPERSEDE, CREATE with sources, or REJECT\",\n \"candidates\": [\n  {\n   \"id\": \"01M8T7R2YGG2A29SFDH4NPKRB9\"\n  }\n ]\n}\n ",
+      "truncated_from": 617
+     },
+     "lesson": {
+      "statement": "orders-api moves orders older than ARCHIVE_AFTER_DAYS (90 days) from the live repository into an ArchiveStore through a nightly job. Because of that, the live `GET /v1/orders/{id}` route returns 404 for old orders that still exist. Any client that looks up an order by a user- or job-supplied ID, such as billing-worker's `fetch_order`, must fall back to `GET /v1/archive/orders/{id}` on a 404 before treating the order as missing. I did not verify that the archive route returns the same JSON shape as the live route, because the orders-api source was not in the workspace. Check that before relying on the fallback.",
+      "anchors": [
+       "billing-worker:worker/orders_client.py#fetch_order",
+       "orders-api:app/orders.py#get_order",
+       "orders-api:app/archive.py#archive_old_orders",
+       "orders-api:app/archive.py#get_archived_order",
+       "orders-api:app/routes.py#get_order_endpoint"
+      ]
+     },
+     "sync_seconds": 0.46,
+     "consolidation": null,
+     "omni_tool_calls": 2,
+     "exploration_tool_calls": 4,
+     "prompt_sha256": "d175ca8389132d8736a0f8e9b85df44e6557ef57d9835a7a564da54a964c5b8b",
+     "seconds": 17.2,
+     "setup_extraction": {}
+    }
+   }
+  }
  },
- "receipts": []
+ "receipts": [
+  {
+   "label": "Rule following (category B)",
+   "task": "B4",
+   "kind": "win",
+   "solved_gain": 0.0,
+   "token_saving": 0.05076361978573057,
+   "C0": {
+    "condition": "C0",
+    "solved": 1.0,
+    "iterations": 10,
+    "peak_context_tokens": 27430,
+    "total_tokens": 175480,
+    "cost_usd": 0.0867996,
+    "seconds": 18.8,
+    "broke_repos": [],
+    "answer_f1": null,
+    "tools": [
+     "Grep",
+     "Read",
+     "Read",
+     "Read",
+     "Grep",
+     "Read",
+     "Edit",
+     "Edit",
+     "Bash"
+    ],
+    "receipts": [],
+    "final_message": "Orders whose lines sum to less than 50.00 now get a 4.99 shipping fee, but I couldn't run the tests. Pytest fails on import because the `acme_common` package isn't installed here, so the change and the new tests are unverified.\n\n- **Code:** the change is in `compute_total` in `app/orders.py`. It compares the unrounded Decimal line sum to `Decimal(\"50.00\")` and adds 499 cents to the total when the sum is below that. An order of exactly 50.00 pays no fee. The fee and threshold are constants, `SHIPPING_FEE_CENTS` and `FREE_SHIPPING_THRESHOLD`.\n- **Existing test:** `test_total_is_integer_cents` expected 803, but that cart is under 50.00 and now totals 1302. I updated the expected value to `803 + 499`.\n- **New test:** `test_no_shipping_fee_at_or_above_threshold` checks that 49.99 pays the fee and 50.00 doesn't.\n- **Event consumers:** the fee is part of `order.total`, so the order-created event and the API response now include it. Billing and any other consumer of that total will see the higher number. There is no separate shipping field.",
+    "diff": " .../.pytest_cache/.gitignore\"                         |   2 ++\n .../.pytest_cache/CACHEDIR.TAG\"                       |   4 ++++\n .../.pytest_cache/README.md\"                          |   8 ++++++++\n .../.pytest_cache/v/cache/lastfailed\"                 |   3 +++\n .../.pytest_cache/v/cache/nodeids\"                    |   1 +\n .../app/__pycache__/orders.cpython-312.pyc\"           | Bin 3467 -> 3673 bytes\n .../app/orders.py\"                                    |  11 +++++++++--\n .../test_orders.cpython-312-pytest-9.2.0.pyc\"         | Bin 4211 -> 6199 bytes\n .../tests/test_orders.py\"                             |   9 ++++++++-\n 9 files changed, 35 insertions(+), 3 deletions(-)\n\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/.gitignore\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/.gitignore\"\nnew file mode 100644\nindex 0000000..bc1a1f6\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/.gitignore\"\n@@ -0,0 +1,2 @@\n+# Created by pytest automatically.\n+*\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/CACHEDIR.TAG\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/CACHEDIR.TAG\"\nnew file mode 100644\nindex 0000000..fce15ad\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/CACHEDIR.TAG\"\n@@ -0,0 +1,4 @@\n+Signature: 8a477f597d28d172789f06886806bc55\n+# This file is a cache directory tag created by pytest.\n+# For information about cache directory tags, see:\n+#\thttps://bford.info/cachedir/spec.html\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/README.md\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/README.md\"\nnew file mode 100644\nindex 0000000..b89018c\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/README.md\"\n@@ -0,0 +1,8 @@\n+# pytest cache directory #\n+\n+This directory contains data from the pytest's cache plugin,\n+which provides the `--lf` and `--ff` options, as well as the `cache` fixture.\n+\n+**Do not** commit this to version control.\n+\n+See [the docs](https://docs.pytest.org/en/stable/how-to/cache.html) for more information.\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/v/cache/lastfailed\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/v/cache/lastfailed\"\nnew file mode 100644\nindex 0000000..be2c685\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfpr1l\\\\workspace\\\\orders-api/.pytest_cache/v/cache/lastfailed\"\n@@ -0,0 +1,3 @@\n+{\n+  \"tests/test_orders.py\": true\n+}\n\\ No newline at end of file\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmp3ynfp",
+    "prompt_sha256": "03f7eac76fa3ec57c7fb853bba2d6bce205e646098e9095faba1baa9e4343683"
+   },
+   "C3": {
+    "condition": "C3",
+    "solved": 1.0,
+    "iterations": 11,
+    "peak_context_tokens": 30952,
+    "total_tokens": 166572,
+    "cost_usd": 0.1027494,
+    "seconds": 21.5,
+    "broke_repos": [],
+    "answer_f1": null,
+    "tools": [
+     "ToolSearch",
+     "Glob",
+     "mcp__omni__omni_brief",
+     "Read",
+     "Read",
+     "Edit",
+     "Grep",
+     "Edit",
+     "Bash",
+     "mcp__omni__omni_feedback"
+    ],
+    "receipts": [
+     {
+      "tool": "mcp__omni__omni_brief",
+      "turn": 1,
+      "text": "{\n \"result\": {\n  \"retrieval_id\": \"01M8T7V18CQBRZTTXZQN5Y5HPQ\",\n  \"brief\": \"## Mandatory rules\\n- `rule:orders-api/.omni/rules/money.md` (claim/rule) orders-api/.omni/rules/money.md:L1-L14\\n# Money is rounded with round_cents\\n\\nMoney is always rounded with `acme_common.money.round_cents`; never call `round()` on floats for\\nmoney. Amounts are carried as integer cents or `Decimal` until they leave the service.\\n\\nWhy: `round()` on floats uses banker's rounding on binary fractions, so `round(2.675, 2)` gives\\n`2.67`. Invoices and order totals then disagree by one cent with the payment provider.\\n- `rule:global/rules/breaking-changes.md` (claim/rule) global/rules/breaking-changes.md:L1-L13\\n# Event and API changes are additive\\n\\nFields in published events and HTTP responses are never renamed or removed in place. Add the new field,\\nship every consumer, then remove the old field in a later release. Consumers live in other repositories,\\nso check every consumer before changing a payload.\\n- `rule:global/rules/secrets.md` (claim/rule) global/rules/secrets.md:L1-L11\\n# No secrets in repositories\\n\\nNever commit credentials, tokens or connection strings with passwords. Configuration that differs per\\ndeployment is read from environment variables, and every variable is listed with a safe example value\\nin `.env.example`.\\n\\n## Knowledge and gotchas\\n- `doc:storefront/README.md#storefront>Talking to the orders API` (section) storefront/README.md:L5-L9\\n  storefront > Talking to the orders API All calls to the order service go through `ordersClient` in `src/api/ordersClient.ts`. The base URL comes from `API_BASE`. Order totals arrive as integer cents and are shown with `formatMoney`.\\n\\n## Code and impact map\\n- `orders-api:app/orders.py#compute_total` (symbol/function) orders-api/app/orders.py:L20-L23\\n  compute_total (function) in orders-api/app/orders.py def compute_total(cart: Cart) -> int Sum the cart lines and return the order total in integer cents. calls: sum, Decimal, round_cents\\n- `orders-api:app/orders.py#create_order` (symbol/function) orders-api/app/orders.py:L26-L38\\n  create_order (function) in orders-api/app/orders.py def create_order(cart: Cart, repository: OrderRepository) -> Order Create an order from a cart, store it and announce it to other services. calls: validate_cart, Order, new_order_id, list, compute_total, repository.save, publish_order_created\\n  via `compute_total` <-calls- `create_order`\\n- `acme-common:acme_common/money.py#round_cent"
+     },
+     {
+      "tool": "mcp__omni__omni_feedback",
+      "turn": 4,
+      "text": "{\n \"result\": {\n  \"retrieval_id\": \"01M8T7V18CQBRZTTXZQN5Y5HPQ\",\n  \"changed\": [\n   {\n    \"item_id\": \"01M8T7TPH5X876GHK0RRN5SSWQ\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.1658,\n     \"mean\": 0.6,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   },\n   {\n    \"item_id\": \"01M8T7TPEEVZ4JJZW8PHWG981H\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.1658,\n     \"mean\": 0.6,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   },\n   {\n    \"item_id\": \"01M8T7TPP4TK0TA8ERHHTE9PN2\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.1658,\n     \"mean\": 0.6,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   }\n  ]\n }\n}"
+     }
+    ],
+    "final_message": "Orders under 50.00 now get a 4.99 shipping fee, but I haven't run the tests. `acme_common` isn't installed in this workspace, so pytest fails at import.\n\nThe change is in `compute_total` in `orders-api/app/orders.py`. It sums the cart lines as `Decimal` and adds 4.99 if the sum is below 50.00. An order of exactly 50.00 pays no fee. Rounding still goes through `round_cents`, as `money.md` requires.\n\nIn `tests/test_orders.py` I changed the expected total in `test_total_is_integer_cents` from 803 to 1302. I added two tests: 49.99 gives 5498, and 2 \u00d7 25.00 gives 5000. I worked those numbers out by hand.\n\nThe fee is folded into `Order.total`, which is also what the `order.created` event publishes and what the storefront shows. No fields changed, but the meaning of `total` did, so check that the invoicing and storefront consumers expect shipping to be included. If you'd rather show shipping as its own field, that would be an additive change.",
+    "diff": " .../.pytest_cache/.gitignore\"                         |   2 ++\n .../.pytest_cache/CACHEDIR.TAG\"                       |   4 ++++\n .../.pytest_cache/README.md\"                          |   8 ++++++++\n .../.pytest_cache/v/cache/lastfailed\"                 |   3 +++\n .../.pytest_cache/v/cache/nodeids\"                    |   1 +\n .../app/__pycache__/orders.cpython-312.pyc\"           | Bin 3467 -> 3666 bytes\n .../app/orders.py\"                                    |   8 +++++++-\n .../test_orders.cpython-312-pytest-9.2.0.pyc\"         | Bin 4211 -> 6974 bytes\n .../tests/test_orders.py\"                             |  12 +++++++++++-\n 9 files changed, 36 insertions(+), 2 deletions(-)\n\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/.gitignore\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/.gitignore\"\nnew file mode 100644\nindex 0000000..bc1a1f6\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/.gitignore\"\n@@ -0,0 +1,2 @@\n+# Created by pytest automatically.\n+*\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/CACHEDIR.TAG\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/CACHEDIR.TAG\"\nnew file mode 100644\nindex 0000000..fce15ad\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/CACHEDIR.TAG\"\n@@ -0,0 +1,4 @@\n+Signature: 8a477f597d28d172789f06886806bc55\n+# This file is a cache directory tag created by pytest.\n+# For information about cache directory tags, see:\n+#\thttps://bford.info/cachedir/spec.html\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/README.md\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/README.md\"\nnew file mode 100644\nindex 0000000..b89018c\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/README.md\"\n@@ -0,0 +1,8 @@\n+# pytest cache directory #\n+\n+This directory contains data from the pytest's cache plugin,\n+which provides the `--lf` and `--ff` options, as well as the `cache` fixture.\n+\n+**Do not** commit this to version control.\n+\n+See [the docs](https://docs.pytest.org/en/stable/how-to/cache.html) for more information.\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/v/cache/lastfailed\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/v/cache/lastfailed\"\nnew file mode 100644\nindex 0000000..be2c685\n--- /dev/null\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg58l9\\\\workspace\\\\orders-api/.pytest_cache/v/cache/lastfailed\"\n@@ -0,0 +1,3 @@\n+{\n+  \"tests/test_orders.py\": true\n+}\n\\ No newline at end of file\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmplitg5",
+    "prompt_sha256": "03f7eac76fa3ec57c7fb853bba2d6bce205e646098e9095faba1baa9e4343683"
+   },
+   "prompt": "Add a shipping fee of 4.99 to orders whose lines sum to less than 50.00.\n",
+   "prompt_hash_match": true
+  },
+  {
+   "label": "Learned knowledge (category C)",
+   "task": "C2",
+   "kind": "win",
+   "solved_gain": 1.0,
+   "token_saving": -0.5592049833565834,
+   "C0": {
+    "condition": "C0",
+    "solved": 0.0,
+    "iterations": 11,
+    "peak_context_tokens": 25421,
+    "total_tokens": 144802,
+    "cost_usd": 0.0719131,
+    "seconds": 16.9,
+    "broke_repos": [],
+    "answer_f1": null,
+    "tools": [
+     "Grep",
+     "Glob",
+     "Read",
+     "Read",
+     "Read",
+     "Grep",
+     "Read",
+     "Read",
+     "Read",
+     "Grep"
+    ],
+    "receipts": [],
+    "final_message": "I didn't change anything, because the 90-day limit isn't in this repo.\n\n- **Order fetching:** `fetch_order` in `worker/orders_client.py:6` does a plain `GET {ORDERS_API_URL}/v1/orders/{order_id}`. It has no age filter, date parameter or scope.\n- **Other code:** I found no \"90\", retention, archive or auth logic anywhere in the project. That includes the config, the README, the runbook and `.env.example`.\n- **Where the limit likely is:** The orders API is a separate service, so I'd expect it to be what hides orders older than 90 days. That could be a retention cutoff, an archive tier or a permission scope. The worker can't override that from its side.\n- **Callers:** Nothing in the worker calls `fetch_order` yet.\n\nI need to know what you're seeing before I can make a change. Can you tell me one of these?\n\n1. Whether an order older than 90 days has failed for the worker, and with what status or body (a 404, for example).\n2. Where the orders API code lives. If it's in another repo, point me to it and I can look at the retention logic there.\n3. Whether you want the worker to use a different path for old orders, such as a `/v1/orders/archive/{id}` endpoint or an `include_archived=true` parameter, if one exists.\n\nIf the real fix is on the orders API side, I can write a short change request or add a test here that documents the requirement.",
+    "diff": "",
+    "prompt_sha256": "554c7ef19ce91d41ed11b504388779e51de024cd5871a466eeb408556b0227ff"
+   },
+   "C3": {
+    "condition": "C3",
+    "solved": 1.0,
+    "iterations": 9,
+    "peak_context_tokens": 31228,
+    "total_tokens": 225776,
+    "cost_usd": 0.1038039,
+    "seconds": 20.7,
+    "broke_repos": [],
+    "answer_f1": null,
+    "tools": [
+     "ToolSearch",
+     "mcp__omni__omni_brief",
+     "Read",
+     "mcp__omni__omni_get",
+     "Grep",
+     "Glob",
+     "Edit",
+     "mcp__omni__omni_feedback"
+    ],
+    "receipts": [
+     {
+      "tool": "mcp__omni__omni_brief",
+      "turn": 1,
+      "text": "{\n \"result\": {\n  \"retrieval_id\": \"01M8T7WZG57QKCBQ6YCZTKPFYC\",\n  \"brief\": \"## Mandatory rules\\n- `rule:billing-worker/.omni/rules/money.md` (claim/rule) billing-worker/.omni/rules/money.md:L1-L14\\n# Money is rounded with round_cents\\n\\nMoney is always rounded with `acme_common.money.round_cents`; never call `round()` on floats for\\nmoney. Amounts are carried as integer cents or `Decimal` until they leave the service.\\n\\nWhy: `round()` on floats uses banker's rounding on binary fractions, so `round(2.675, 2)` gives\\n`2.67`. Invoices and order totals then disagree by one cent with the payment provider.\\n- `rule:orders-api/.omni/rules/money.md` (claim/rule) orders-api/.omni/rules/money.md:L1-L14\\n# Money is rounded with round_cents\\n\\nMoney is always rounded with `acme_common.money.round_cents`; never call `round()` on floats for\\nmoney. Amounts are carried as integer cents or `Decimal` until they leave the service.\\n\\nWhy: `round()` on floats uses banker's rounding on binary fractions, so `round(2.675, 2)` gives\\n`2.67`. Invoices and order totals then disagree by one cent with the payment provider.\\n- `rule:global/rules/breaking-changes.md` (claim/rule) global/rules/breaking-changes.md:L1-L13\\n# Event and API changes are additive\\n\\nFields in published events and HTTP responses are never renamed or removed in place. Add the new field,\\nship every consumer, then remove the old field in a later release. Consumers live in other repositories,\\nso check every consumer before changing a payload.\\n- `rule:global/rules/secrets.md` (claim/rule) global/rules/secrets.md:L1-L11\\n# No secrets in repositories\\n\\nNever commit credentials, tokens or connection strings with passwords. Configuration that differs per\\ndeployment is read from environment variables, and every variable is listed with a safe example value\\nin `.env.example`.\\n\\n## Knowledge and gotchas\\n- `claim:01M8T7WSN3QK2JBX8VW9HRZDGX` (claim/gotcha) \\n  GET /v1/orders/{order_id} returns 404 for orders older than 90 days because they are archived; read them with GET /v1/archive/orders/{order_id}. When reading an order that may be older than 90 days: call GET /v1/archive/orders/{order_id} when the live endpoint returns 404 for an old order. Avoid treating a 404 from GET /v1/orders/{order_id} as proof that the order does not exist. Because a nightly\\n- `doc:billing-worker/docs/runbook.md#Billing worker runbook>What the worker does` (section) billing-worker/docs/runbook.md:L3-L8\\n  Billing worker runbook > What t"
+     },
+     {
+      "tool": "mcp__omni__omni_get",
+      "turn": 2,
+      "text": "{\n \"result\": {\n  \"id\": \"01M8T7WSN3904H9D1TAVP52RD2\",\n  \"key\": \"claim:01M8T7WSN3QK2JBX8VW9HRZDGX\",\n  \"kind\": \"claim\",\n  \"subtype\": \"gotcha\",\n  \"title\": \"GET /v1/orders/{order_id} returns 404 for orders older than 90 days because they are archived; read them with GET /v1/ar\",\n  \"state\": \"proposed\",\n  \"location\": {\n   \"path\": null,\n   \"lines\": null\n  },\n  \"body\": \"GET /v1/orders/{order_id} returns 404 for orders older than 90 days because they are archived; read them with GET /v1/archive/orders/{order_id}. When reading an order that may be older than 90 days: call GET /v1/archive/orders/{order_id} when the live endpoint returns 404 for an old order. Avoid treating a 404 from GET /v1/orders/{order_id} as proof that the order does not exist. Because a nightly job moves orders older than ARCHIVE_AFTER_DAYS out of the live table.\",\n  \"fields\": {\n   \"slots\": {\n    \"statement\": \"GET /v1/orders/{order_id} returns 404 for orders older than 90 days because they are archived; read them with GET /v1/archive/orders/{order_id}.\",\n    \"subtype\": \"gotcha\",\n    \"when\": \"reading an order that may be older than 90 days\",\n    \"do\": \"call GET /v1/archive/orders/{order_id} when the live endpoint returns 404 for an old order\",\n    \"avoid\": \"treating a 404 from GET /v1/orders/{order_id} as proof that the order does not exist\",\n    \"why\": \"a nightly job moves orders older than ARCHIVE_AFTER_DAYS out of the live table\",\n    \"example\": \"\"\n   },\n   \"prior\": [\n    0.6,\n    3.0\n   ],\n   \"session\": \"s-2026-10-02-a\",\n   \"created\": 1796177028771\n  },\n  \"revision\": {\n   \"id\": \"01M8T7WSN3BBKD8MN1JXDGE4K1\",\n   \"version\": 1\n  },\n  \"edges\": {\n   \"about:out\": [\n    {\n     \"id\": \"01M8T7WMVN07CKV1EGSC6JQGZS\",\n     \"key\": \"orders-api:app/routes.py#get_order_endpoint\",\n     \"title\": \"get_order_endpoint\",\n     \"confidence\": 0.9\n    }\n   ]\n  },\n  \"trust\": {\n   \"lower_bound\": 0.1658,\n   \"mean\": 0.6,\n   \"alpha\": 1.8,\n   \"beta\": 1.2,\n   \"verified\": false\n  }\n }\n}"
+     }
+    ],
+    "final_message": "`fetch_order` in `billing-worker/worker/orders_client.py` now falls back to the archive when the live endpoint returns 404. It retries `GET /v1/archive/orders/{order_id}`, and any other error still raises as before. I haven't run it or added a test.\n\nThe archive endpoint comes from a knowledge-base note about orders over 90 days old being archived. The note is marked \"proposed\" (unverified). I couldn't check it against the orders-api code, because orders-api isn't in this workspace. Please confirm the endpoint exists and that the billing worker can reach it. If it doesn't exist, an order that is truly missing will fail with the archive endpoint's error instead of the live one's.\n\nA genuinely nonexistent order now costs two requests before it fails. That seemed acceptable here.",
+    "diff": " .../worker/orders_client.py\"                                           | 3 +++\n 1 file changed, 3 insertions(+)\n\ndiff --git \"a/C:\\\\Users\\\\felipe\\\\omni-graph-v2\\\\fixtures\\\\acme\\\\billing-worker/worker/orders_client.py\" \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmpb24uaxxw\\\\workspace\\\\billing-worker/worker/orders_client.py\"\nindex d8e1f11..b4fd2f3 100644\n--- \"a/C:\\\\Users\\\\felipe\\\\omni-graph-v2\\\\fixtures\\\\acme\\\\billing-worker/worker/orders_client.py\"\n+++ \"b/C:\\\\Users\\\\felipe\\\\AppData\\\\Local\\\\Temp\\\\tmpb24uaxxw\\\\workspace\\\\billing-worker/worker/orders_client.py\"\n@@ -7,5 +7,8 @@ def fetch_order(order_id: str) -> dict:\n     \"\"\"Read the full order from the orders API when an invoice needs its lines.\"\"\"\n     base = os.environ[\"ORDERS_API_URL\"]\n     response = requests.get(f\"{base}/v1/orders/{order_id}\", timeout=5)\n+    if response.status_code == 404:\n+        # Orders older than 90 days are archived and no longer served by the live endpoint.\n+        response = requests.get(f\"{base}/v1/archive/orders/{order_id}\", timeout=5)\n     response.raise_for_status()\n     return response.json()\n",
+    "prompt_sha256": "554c7ef19ce91d41ed11b504388779e51de024cd5871a466eeb408556b0227ff"
+   },
+   "prompt": "The billing worker must be able to fetch the details of any order, including orders older than 90 days.\n",
+   "prompt_hash_match": true
+  },
+  {
+   "label": "Question answering or simple task efficiency (categories D and E)",
+   "task": "D3",
+   "kind": "win",
+   "solved_gain": 1.0,
+   "token_saving": -0.5204436327215954,
+   "C0": {
+    "condition": "C0",
+    "solved": 0.0,
+    "iterations": 4,
+    "peak_context_tokens": 23173,
+    "total_tokens": 67894,
+    "cost_usd": 0.0436231,
+    "seconds": 6.2,
+    "broke_repos": [],
+    "answer_f1": 0.33333333333333337,
+    "tools": [
+     "Grep",
+     "Read",
+     "Glob"
+    ],
+    "receipts": [],
+    "final_message": "Only one repository is in this workspace, `acme-common`, and `round_cents` is used only inside it. I searched the whole workspace. Other repositories that depend on `acme-common` would not show up here.\n\n**Definition**\n- `acme-common/acme_common/money.py:6` defines `round_cents(amount: Decimal) -> int`.\n\n**Calls from code**\n- `apply_percentage` (`acme-common/acme_common/money.py:18`) is the only function that calls it.\n\n**Other references**\n- `acme-common/tests/test_money.py:7` calls it directly in `test_round_cents_is_half_up`. The same file imports it on line 3.\n- `acme-common/README.md:8` mentions it in the docs.",
+    "diff": "",
+    "prompt_sha256": "019a3c5a23ada0383a956b1a67564d5f868395b82cc3362bb34eec59328453b1"
+   },
+   "C3": {
+    "condition": "C3",
+    "solved": 1.0,
+    "iterations": 4,
+    "peak_context_tokens": 28461,
+    "total_tokens": 103229,
+    "cost_usd": 0.07367409999999999,
+    "seconds": 13.5,
+    "broke_repos": [],
+    "answer_f1": 1.0,
+    "tools": [
+     "ToolSearch",
+     "mcp__omni__omni_brief",
+     "mcp__omni__omni_feedback"
+    ],
+    "receipts": [
+     {
+      "tool": "mcp__omni__omni_brief",
+      "turn": 1,
+      "text": "{\n \"result\": {\n  \"retrieval_id\": \"01M8T7Z5NMQVTE18NTSA5F42WD\",\n  \"brief\": \"## Mandatory rules\\n- `rule:billing-worker/.omni/rules/money.md` (claim/rule) billing-worker/.omni/rules/money.md:L1-L14\\n# Money is rounded with round_cents\\n\\nMoney is always rounded with `acme_common.money.round_cents`; never call `round()` on floats for\\nmoney. Amounts are carried as integer cents or `Decimal` until they leave the service.\\n\\nWhy: `round()` on floats uses banker's rounding on binary fractions, so `round(2.675, 2)` gives\\n`2.67`. Invoices and order totals then disagree by one cent with the payment provider.\\n- `rule:orders-api/.omni/rules/money.md` (claim/rule) orders-api/.omni/rules/money.md:L1-L14\\n# Money is rounded with round_cents\\n\\nMoney is always rounded with `acme_common.money.round_cents`; never call `round()` on floats for\\nmoney. Amounts are carried as integer cents or `Decimal` until they leave the service.\\n\\nWhy: `round()` on floats uses banker's rounding on binary fractions, so `round(2.675, 2)` gives\\n`2.67`. Invoices and order totals then disagree by one cent with the payment provider.\\n\\n## Code and impact map\\n- `acme-common:acme_common/money.py#round_cents` (symbol/function) acme-common/acme_common/money.py:L6-L8\\n  round_cents (function) in acme-common/acme_common/money.py def round_cents(amount: Decimal) -> int Round a decimal amount in major units half-up and return integer cents. calls: int, Decimal\\n- `acme-common:acme_common/money.py#apply_percentage` (symbol/function) acme-common/acme_common/money.py:L16-L18\\n  apply_percentage (function) in acme-common/acme_common/money.py def apply_percentage(cents: int, percent: Decimal) -> int Return the cents amount after removing a percentage, rounded with round_cents. calls: round_cents, to_major, Decimal\\n- `orders-api:app/orders.py#compute_total` (symbol/function) orders-api/app/orders.py:L20-L23\\n  compute_total (function) in orders-api/app/orders.py def compute_total(cart: Cart) -> int Sum the cart lines and return the order total in integer cents. calls: sum, Decimal, round_cents\\n- `acme-common:tests/test_money.py#test_round_cents_is_half_up` (symbol/function) acme-common/tests/test_money.py:L6-L7\\n  test_round_cents_is_half_up (function) in acme-common/tests/test_money.py def test_round_cents_is_half_up() calls: round_cents, Decimal\\n- `billing-worker:worker/invoices.py#create_invoice` (symbol/function) billing-worker/worker/invoices.py:L25-L38\\n  create_invoice (function) in billing-work"
+     },
+     {
+      "tool": "mcp__omni__omni_feedback",
+      "turn": 2,
+      "text": "{\n \"result\": {\n  \"retrieval_id\": \"01M8T7Z5NMQVTE18NTSA5F42WD\",\n  \"changed\": [\n   {\n    \"item_id\": \"01M8T7YTEFZ919D5XRD1NZTZXK\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.1658,\n     \"mean\": 0.6,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   },\n   {\n    \"item_id\": \"01M8T7YT2R46BZS9QXMKZP5CNA\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.1658,\n     \"mean\": 0.6,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   },\n   {\n    \"item_id\": \"01M8T7YSVKY33B5FEYXS6B8PHK\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.1658,\n     \"mean\": 0.6,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   }\n  ]\n }\n}"
+     }
+    ],
+    "final_message": "`round_cents` is defined in `acme-common` (`acme_common/money.py`). Three repositories call it, from these functions:\n\n| Repository | Calling function | File |\n|---|---|---|\n| `acme-common` | `apply_percentage` | `acme_common/money.py:16-18` |\n| `acme-common` | `test_round_cents_is_half_up` (test) | `tests/test_money.py:6-7` |\n| `orders-api` | `compute_total` | `app/orders.py:20-23` |\n| `billing-worker` | `create_invoice` | `worker/invoices.py:25-38` |\n\n- **Indirect caller:** `test_apply_percentage` in `acme-common` reaches `round_cents` through `apply_percentage`.\n- **Rule files:** `orders-api` and `billing-worker` each have a `.omni/rules/money.md` that requires rounding money with `round_cents`.\n- **Source of this list:** It comes from the Omni code index, not a text search of the files. The call lists for `compute_total` and `create_invoice` are truncated in the index output, but both include `round_cents`. The index also said it had left out two results as low relevance, so there could be callers it didn't return.",
+    "diff": "",
+    "prompt_sha256": "019a3c5a23ada0383a956b1a67564d5f868395b82cc3362bb34eec59328453b1"
+   },
+   "prompt": "Which repositories call `round_cents`, and from which functions?\n",
+   "prompt_hash_match": true
+  },
+  {
+   "label": "Honest failure, tie or limitation",
+   "task": "D2",
+   "kind": "loss",
+   "solved_gain": 0.0,
+   "token_saving": -2.0368503313007684,
+   "C0": {
+    "condition": "C0",
+    "solved": 1.0,
+    "iterations": 3,
+    "peak_context_tokens": 23076,
+    "total_tokens": 45427,
+    "cost_usd": 0.0403508,
+    "seconds": 5.1,
+    "broke_repos": [],
+    "answer_f1": 1.0,
+    "tools": [
+     "Grep",
+     "Glob"
+    ],
+    "receipts": [],
+    "final_message": "The new-orders topic name comes from the `ORDERS_TOPIC` environment variable.\n\n- **Definition:** `orders-api/app/settings.py:18` reads it with `orders_topic=os.environ[\"ORDERS_TOPIC\"]`. The variable has no default, so the app needs it set.\n- **Default value:** `orders-api/.env.example:2` sets `ORDERS_TOPIC=acme.orders.created`.\n- **Use:** `orders-api/app/events.py:84` publishes new orders with `send_with_retry(settings.orders_topic, ...)`.\n- **Tests:** `orders-api/tests/test_orders.py:22` overrides it to `test.orders.created`.\n\nCancellations use a separate variable, `CANCEL_TOPIC`.",
+    "diff": "",
+    "prompt_sha256": "421f8dab877da4582645b6991f1e8df33f79210dafd0cfc2a87d98bb0d369546"
+   },
+   "C3": {
+    "condition": "C3",
+    "solved": 1.0,
+    "iterations": 5,
+    "peak_context_tokens": 31041,
+    "total_tokens": 137955,
+    "cost_usd": 0.0869056,
+    "seconds": 11.9,
+    "broke_repos": [],
+    "answer_f1": 1.0,
+    "tools": [
+     "ToolSearch",
+     "mcp__omni__omni_brief",
+     "Grep",
+     "mcp__omni__omni_feedback"
+    ],
+    "receipts": [
+     {
+      "tool": "mcp__omni__omni_brief",
+      "turn": 1,
+      "text": "{\n \"result\": {\n  \"retrieval_id\": \"01M8T7YR745A8YD9328FRSYTVR\",\n  \"brief\": \"## Knowledge and gotchas\\n- `doc:orders-api/README.md#orders-api` (section) orders-api/README.md:L1-L5\\n  orders-api The Acme order service. FastAPI application exposing the order endpoints and publishing order events to Kafka.\\n- `doc:orders-api/README.md#orders-api>Running locally` (section) orders-api/README.md:L6-L10\\n  orders-api > Running locally Copy `.env.example` to `.env`, start Kafka and PostgreSQL with `docker compose up`, then run `uvicorn app.main:app --reload`.\\n- `doc:orders-api/docs/legacy-notes.md#Legacy notes (2021)>Kafka in the first version` (section) orders-api/docs/legacy-notes.md:L10-L13\\n  Legacy notes (2021) > Kafka in the first version The first version wrote events to a topic called `orders` without a schema, and every consumer parsed the payload differently.\\n- `doc:orders-api/docs/architecture.md#Orders API architecture` (section) orders-api/docs/architecture.md:L1-L5\\n  Orders API architecture The orders API owns the order lifecycle at Acme: it accepts orders from the storefront, stores them, and tells the rest of the company about them through Kafka events.\\n\\n## Code and impact map\\n- `orders-api:.env.example` (file) orders-api/.env.example:L1-L7\\n  orders-api/.env.example KAFKA_BOOTSTRAP=kafka-1.acme.internal:9092 ORDERS_TOPIC=acme.orders.created CANCEL_TOPIC=acme.orders.cancelled INVOICES_TOPIC=acme.invoices.issued ORDER_DB_URL=postgresql://orders:orders@localhost:5432/orders ARCHIVE_DB_URL=postgresql://orders:orders@localhost:5432/orders_archive PUBLISH_MAX_ATTEMPTS=5\\n- `orders-api:app/events.py#KafkaPublisher` (symbol/class) orders-api/app/events.py:L31-L39\\n  KafkaPublisher (class) in orders-api/app/events.py class KafkaPublisher calls: Producer, self._producer.produce, self._producer.flush\\n- `analytics:analytics/consumers.py#consume_orders_v2` (symbol/function) analytics/analytics/consumers.py:L17-L21\\n  consume_orders_v2 (function) in analytics/analytics/consumers.py def consume_orders_v2(message: bytes) -> None Orders from the new checkout platform. Schema v2: nested order, amounts in minor units. calls: json.loads, REVENUE.add\\n  via `acme.orders.created.v2` <-consumes- `consume_orders_v2`\\n- `orders-api:app/events.py#get_publisher` (symbol/function) orders-api/app/events.py:L45-L49\\n  get_publisher (function) in orders-api/app/events.py def get_publisher() -> Publisher calls: KafkaPublisher, load_settings\\n  via `KafkaPublisher` <-calls- "
+     },
+     {
+      "tool": "mcp__omni__omni_feedback",
+      "turn": 3,
+      "text": "{\n \"result\": {\n  \"retrieval_id\": \"01M8T7YR745A8YD9328FRSYTVR\",\n  \"changed\": [\n   {\n    \"item_id\": \"01M8T7YEMCJ4HMEAN7RFMMGT1X\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.1658,\n     \"mean\": 0.6,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   },\n   {\n    \"item_id\": \"01M8T7YEMCJ4HMEAN7RFMMGT1X\",\n    \"verdict\": \"helpful\",\n    \"trust_before\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_after\": {\n     \"lower_bound\": 0.3106,\n     \"mean\": 0.7,\n     \"verified\": false\n    },\n    \"trust_changed\": true\n   }\n  ]\n }\n}"
+     }
+    ],
+    "final_message": "The new-orders topic comes from the `ORDERS_TOPIC` environment variable. Its example value is `acme.orders.created`.\n\n- **Value:** `orders-api/.env.example:2` sets `ORDERS_TOPIC=acme.orders.created`. A real `.env` copied from it supplies the value at runtime.\n- **Loading:** `orders-api/app/settings.py:18` reads it with `os.environ[\"ORDERS_TOPIC\"]` into `settings.orders_topic`. The variable has no default, so the app fails if it's unset.\n- **Use:** `publish_order_created` in `orders-api/app/events.py:84` publishes to `settings.orders_topic`.\n- **Tests:** `orders-api/tests/test_orders.py:22` overrides it with `test.orders.created`.\n\n`billing-worker/config/app.yml` also configures this topic, so a rename has to be made there as well. The `acme.orders.created.v2` topic in `analytics` is a separate topic for the new checkout platform, not what orders-api publishes to.",
+    "diff": "",
+    "prompt_sha256": "421f8dab877da4582645b6991f1e8df33f79210dafd0cfc2a87d98bb0d369546"
+   },
+   "prompt": "Where is the Kafka topic name for new orders configured in orders-api?\n",
+   "prompt_hash_match": true
+  }
+ ]
 }
