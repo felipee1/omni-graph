@@ -148,8 +148,10 @@ class Service:
         registry = self.registry()
         db = self.db(env)
         for root in roots:
-            registry[normal_root(root)] = {"name": root.resolve().name, "env": env, "path": str(root.resolve())}
-            if db.execute("SELECT 1 FROM projects WHERE name = ?", (root.resolve().name,)).fetchone() is None:
+            name = root.resolve().name
+            registry = {k: v for k, v in registry.items() if not (v["name"] == name and v["env"] == env)}
+            registry[normal_root(root)] = {"name": name, "env": env, "path": str(root.resolve())}
+            if db.execute("SELECT 1 FROM projects WHERE name = ?", (name,)).fetchone() is None:
                 self.create_project(db, root.resolve())
         self.save_registry(registry)
         return self.sync(env)

@@ -88,6 +88,19 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 — Fixes for the day-5 failure: moved repositories, brief budgets, unverified rules
+
+- `omni_read_symbol` resolved a repository through the first registry entry while sync used the last; re-adding a
+  repository at a new path left both. `add` now keeps one registry entry per project, `omni_read_symbol` resolves through
+  the same sources as sync, and a missing file raises `not_found` (test UC15, moved repository). `projects.root_path`
+  was not used: it goes stale when a home is copied (the UC15 edit test failed with it).
+- Brief budgets by intent raised to recall 1500, understand 2000, edit/debug/explore 2500 (human decision). Q6
+  0.730/0.483 and P4 1654 unchanged.
+- A proposed (unconfirmed) rule no longer lands under Mandatory rules; it shows under Knowledge with a
+  `[proposed, unverified]` badge (test UC03). Including rules in write-time conflict checks was tried and reverted by
+  human decision: it made UC24 misread paraphrase pair pp15 as a conflict, and a probe showed it would not have caught
+  the day-4 rule anyway (the NLI model classified it as neutral against every archive gotcha).
+
 ### 2026-12-02 — Workweek L3 rerun with the smaller brief; plain-language summary in the reports
 
 L3 rerun on the current harness (L0 and L2 rows kept; old L3 rows marked `superseded`); spend $0.79. Days 1–4 pass;

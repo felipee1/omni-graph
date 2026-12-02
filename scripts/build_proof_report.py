@@ -100,7 +100,7 @@ def plain_html(evidence: dict[str, Any]) -> str:
     head, rows = plain_rows(evidence)
     changes = "".join(f"<li><b>{escape(a)}.</b> {escape(b)}</li>" for a, b in LATEST_CHANGES)
     missing = "".join(f"<li>{escape(x)}</li>" for x in not_tested(evidence)) or "<li>Nothing open.</li>"
-    return (f"<div class='card plain'><h3>In plain terms</h3><p class='muted'>What changed in the latest round (commit 38531ba):</p><ol>{changes}</ol>"
+    return (f"<div class='card plain'><h3>In plain terms</h3><p class='muted'>What changed in the latest rounds:</p><ol>{changes}</ol>"
             f"<p>{escape(TESTS_NOTE)}</p><p>Real agent runs (Claude Sonnet doing actual coding tasks, judged by hidden tests), same tasks in every column:</p>"
             f"{table(head, [[escape(c) for c in r] for r in rows])}<p><b>In plain words:</b> {escape(plain_words(evidence))}</p>"
             f"<p class='muted'>Not tested yet:</p><ul>{missing}</ul></div>")
@@ -158,7 +158,7 @@ def plain_md(evidence: dict[str, Any]) -> str:
     head, rows = plain_rows(evidence)
     changes = "\n".join(f"{i}. **{a}.** {b}" for i, (a, b) in enumerate(LATEST_CHANGES, 1))
     missing = "\n".join(f"- {x}" for x in not_tested(evidence)) or "- Nothing open."
-    return (f"## In plain terms\n\nWhat changed in the latest round (commit 38531ba):\n\n{changes}\n\n{TESTS_NOTE}\n\n"
+    return (f"## In plain terms\n\nWhat changed in the latest rounds:\n\n{changes}\n\n{TESTS_NOTE}\n\n"
             "Real agent runs (Claude Sonnet doing actual coding tasks, judged by hidden tests), same tasks in every column:\n\n"
             f"{table_md(head, rows)}\n**In plain words:** {plain_words(evidence)}\n\n**Not tested yet:**\n\n{missing}\n")
 

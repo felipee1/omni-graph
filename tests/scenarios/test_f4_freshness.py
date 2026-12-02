@@ -1,6 +1,9 @@
+import shutil
+
 import pytest
 
 from omni.envs import ToolError
+from omni.tools import dispatch
 from tests.conftest import KEYS, Env
 
 
@@ -16,6 +19,20 @@ def test_UC15_edited_body_is_served_with_the_same_id(acme_copy: Env) -> None:
     after = acme_copy.tool("omni_get", id=key["symbol"])
     assert after["id"] == before["id"]
     assert key["marker"] in after["body"] or after["revision"]["version"] > before["revision"]["version"]
+
+
+def test_UC15_a_repository_added_again_at_a_new_path_serves_code_from_there(acme_copy: Env) -> None:
+    key = KEYS["UC15"]
+    old, new = acme_copy.base / "repos" / "orders-api", acme_copy.base / "moved" / "orders-api"
+    shutil.copytree(old, new)
+    acme_copy.cli("add", str(new), "--env", "acme")
+    shutil.rmtree(old)
+    arguments = {"workspace_path": str(new), "id": key["symbol"]}
+    assert "def create_order" in dispatch(acme_copy.service, "omni_read_symbol", arguments)["code"]
+    (new / key["path"].split("/", 1)[1]).unlink()
+    with pytest.raises(ToolError) as error:
+        dispatch(acme_copy.service, "omni_read_symbol", arguments)
+    assert error.value.code == "not_found"
 
 
 def test_UC16_deleted_file_disappears_from_every_tool(acme_copy: Env) -> None:

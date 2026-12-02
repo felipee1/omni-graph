@@ -258,13 +258,17 @@ def callouts(evidence: dict[str, Any]) -> dict[str, str]:
 LATEST_CHANGES = [
     ("Smaller briefs", "When the agent asks OmniGraph for a brief, it used to get the brief twice: once as readable text and once as a long "
                        "list of structured fields. It now gets only the readable text, so each brief takes up much less of the agent's context."),
-    ("Brief size by task type", "A quick lookup gets a short brief (about 1,200 tokens), an edit a larger one (2,100), and an exploration the largest (2,500)."),
+    ("Brief size by task type", "A quick lookup gets a short brief (about 1,500 tokens), an explanation 2,000, and edits, debugging and exploration 2,500."),
     ("One extra hint", "The agent's instruction now says to read just the lines it needs instead of whole files."),
     ("Fixed task A3", "Its check required renaming a field in place, which Acme's own rule forbids. It now accepts the safe change: add the new field "
                       "and keep the old one for a while."),
+    ("Unverified rules are no longer mandatory", "A rule the agent or a teammate proposed, but nobody confirmed, now appears as knowledge marked "
+                                                 "[proposed, unverified] instead of under Mandatory rules, so it cannot block the agent."),
+    ("Moved repositories", "Reading a function from a repository that was registered again at a new path now uses the new path, and a missing "
+                           "file returns a clear not-found answer instead of a server error."),
 ]
-TESTS_NOTE = ("Automated tests: the test files touched by these changes, run locally on commit 38531ba: 18 passed; the 1 failure is UC06, "
-              "which was already a known limitation. Search and brief quality: the built-in benchmark confirmed the smaller briefs do not hurt quality.")
+TESTS_NOTE = ("Automated tests: the brief, freshness, knowledge, install and isolation tests pass, apart from UC06 and UC24, which were already "
+              "known limitations. Search and brief quality: the built-in benchmark is unchanged (Q6 coverage 0.730, precision 0.483; brief size P95 1,654 tokens).")
 PLAIN_NAMES = {"C0": "No OmniGraph", "C2": "Static notes file", "C3": "With OmniGraph"}
 
 

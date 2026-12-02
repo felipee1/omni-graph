@@ -18,7 +18,7 @@ MMR_LAMBDA = 0.75
 def slot_of(candidate: Candidate) -> str:
     kind, subtype = candidate.row.get("kind"), candidate.row.get("subtype")
     if kind == "claim" and subtype == "rule":
-        return "rules"
+        return "rules" if candidate.row.get("state") in {"active", "stale"} else "knowledge"
     if kind == "skill":
         return "skills"
     if kind in {"claim", "section", "mode", "document"}:
@@ -51,6 +51,8 @@ def stale_routes(candidate: Candidate, routes: set[str]) -> list[str]:
 def render(candidate: Candidate, slot: str, stale: list[str]) -> str:
     row = candidate.row
     badge = " [stale]" if row.get("state") == "stale" or stale else ""
+    if row.get("subtype") == "rule" and row.get("state") == "proposed":
+        badge += " [proposed, unverified]"
     head = f"- `{row['canonical_key']}` ({row['kind']}{'/' + row['subtype'] if row.get('subtype') else ''}) {location(candidate)}{badge}"
     if slot == "rules":
         return f"{head}\n{row.get('body', '').strip()}"

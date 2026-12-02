@@ -13,7 +13,7 @@ from omni.schemas import BriefInput, SearchInput
 from omni.store import epoch
 
 IMPACT_LIMIT = 6
-BUDGETS = {"recall": 1200, "debug": 1200, "understand": 1800, "edit": 2100, "explore": 2500}
+BUDGETS = {"recall": 1500, "understand": 2000, "edit": 2500, "debug": 2500, "explore": 2500}
 ROUTES: dict[tuple[str, str], tuple[int, set[str]]] = {}
 
 

@@ -1,6 +1,5 @@
 import json
 import sqlite3
-from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
@@ -107,12 +106,13 @@ def omni_read_symbol(service: Service, args: ReadSymbolInput) -> dict[str, Any]:
     node = resolve_node(db, ref) if "%" not in ref else resolve_node(db, ref.split("%")[-1].lstrip("#"))
     rev = revision(db, node)
     fields = json.loads(rev["fields"])
-    project = db.execute("SELECT name FROM projects WHERE id = ?", (node["project_id"],)).fetchone()
-    root = next((Path(e["path"]) for e in service.registry().values() if project and e["name"] == project[0] and e["env"] == env), None)
+    root = next((s.root for s in service.sources(env) if s.project_id and s.project_id == node["project_id"]), None)
     if root is None or "lines" not in fields:
         raise ToolError("not_found", f"{node['canonical_key']} has no source span")
-    relative = node["canonical_key"].split(":", 1)[1].split("#")[0]
-    lines = (root / relative).read_text(encoding="utf-8", errors="replace").splitlines()
+    path = root / node["canonical_key"].split(":", 1)[1].split("#")[0]
+    if not path.is_file():
+        raise ToolError("not_found", f"{path} is not on disk; run omni sync")
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     start, end = fields["lines"]
     first, last = max(1, start - args.context_lines), min(len(lines), end + args.context_lines)
     drift = sha("\n".join(lines[start - 1 : end]).strip()) != rev["content_hash"]

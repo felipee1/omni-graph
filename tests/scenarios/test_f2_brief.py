@@ -27,6 +27,14 @@ def test_UC03_a_folder_holding_the_repositories_gets_their_environment(acme: Env
     assert any(i["key"] == key["symbol"] for i in brief["items"]), brief["brief"][:400]
 
 
+def test_UC03_an_unconfirmed_learned_rule_is_never_mandatory(acme_copy: Env) -> None:
+    statement = "Request handlers must never call archive_old_orders; archiving runs only in the nightly job."
+    acme_copy.learn(statement, "orders-api:app/archive.py#archive_old_orders", subtype="rule")
+    brief = acme_copy.tool("omni_brief", query="can a request handler call archive_old_orders", intent="edit")["brief"]
+    assert statement not in slot(brief, "Mandatory rules")
+    assert statement in slot(brief, "Knowledge and gotchas") and "[proposed, unverified]" in slot(brief, "Knowledge and gotchas")
+
+
 def test_UC04_exact_identifier_is_first(acme: Env) -> None:
     key = KEYS["UC04"]
     found = acme.tool("omni_search", query=key["query"])
