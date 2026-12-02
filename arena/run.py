@@ -32,6 +32,7 @@ MODELS = Path(os.environ.get("OMNI_MODELS", Path.home() / ".omni-graph" / "model
 AGENT_TIMEOUT, OMNI_TIMEOUT, SUITE_TIMEOUT, DIFF_TIMEOUT, BUILD_TIMEOUT = 15 * 60, 300, 180, 60, 300
 PER_RUN_USD = 3.0
 LOCK = threading.Lock()
+LIMITED = threading.Event()
 OMNI_INSTRUCTION = (
     "Before each task call omni_brief with workspace_path and an intent. Follow returned rules. "
     "Fetch skills with omni_get only when they apply. Report outcomes with omni_feedback.\n"
@@ -275,6 +276,9 @@ def run_one(task: Path, condition: str, attempt: int, args: argparse.Namespace) 
             budget = max(0.05, min(PER_RUN_USD, args.max_cost_usd - spent_usd()))
             empty = {"final_message": "", "tokens": 0, "seconds": 0.0, "turn_context_tokens": []}
             outcome = empty if args.dry_run else agent(workspace, Path(temp), prompt, args.model, budget)
+            if usage_limited(outcome):
+                LIMITED.set()
+                raise RuntimeError(f"usage limit: {str(outcome.get('final_message', ''))[:200]}")
             record |= outcome | {"tokens": outcome.get("total_tokens", 0), "diff": final_diff(workspace)}
             record |= judge(task, workspace, str(outcome.get("final_message", "")))
         except Exception as error:
@@ -300,7 +304,14 @@ def completed(out: Path) -> set[tuple[str, str, int]]:
     return done
 
 
+def usage_limited(outcome: dict[str, Any]) -> bool:
+    message = str(outcome.get("final_message", "")).lower()
+    return bool(outcome.get("is_error")) and "limit" in message and ("hit your" in message or "usage" in message)
+
+
 def stop_reason(args: argparse.Namespace, started: float) -> str:
+    if LIMITED.is_set():
+        return "the account usage limit was reached"
     if not args.dry_run and spent_usd() >= args.max_cost_usd:
         return f"cost cap reached ({spent_usd():.2f} >= {args.max_cost_usd})"
     if (time.time() - started) / 60 >= args.max_minutes:

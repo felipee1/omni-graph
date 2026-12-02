@@ -12,8 +12,8 @@ W, H, LEFT, RIGHT, TOP, BOTTOM = 760, 340, 64, 24, 48, 64
 def nice_max(value: float) -> float:
     if value <= 0:
         return 1.0
-    for step in (1, 2, 2.5, 5, 10):
-        for power in range(-3, 9):
+    for power in range(-3, 10):
+        for step in (1, 2, 2.5, 5):
             top = float(step * 10.0**power)
             if top >= value:
                 return top
@@ -25,6 +25,8 @@ def fmt_value(value: float, kind: str) -> str:
         return f"{value * 100:.0f}%"
     if kind == "usd":
         return f"${value:.2f}"
+    if kind == "count":
+        return f"{value:.1f}"
     if kind == "int":
         return f"{value / 1000:.1f}k" if abs(value) >= 10_000 else f"{value:.0f}"
     return f"{value:.3f}" if abs(value) < 10 else f"{value:.0f}"
@@ -63,7 +65,7 @@ def grouped_bars(title: str, groups: list[str], series: list[str], values: dict[
         return empty(title, "No data yet for this chart.")
     colors = colors or CONDITION_COLORS
     highs = [max(v[0], v[2] if v[2] is not None else v[0]) for v in present]
-    top = nice_max(max(highs) * 1.08)
+    top = 1.0 if kind == "pct" and max(highs) <= 1.0 else nice_max(max(highs) * 1.08)
     plot_h, plot_w = H - TOP - BOTTOM, W - LEFT - RIGHT
     group_w = plot_w / max(1, len(groups))
     bar_w = min(36.0, (group_w - 16) / max(1, len(series)) - 2)
@@ -79,8 +81,12 @@ def grouped_bars(title: str, groups: list[str], series: list[str], values: dict[
             height = plot_h * max(0.0, mean) / top
             x, y = start + s * (bar_w + 2), TOP + plot_h - height
             tip = f"{group} · {name}: {fmt_value(mean, kind)}" + (f" (95% CI {fmt_value(low, kind)}–{fmt_value(high, kind)})" if low is not None else "")
-            body.append(f'<g><title>{escape(tip)}</title><path d="M{x:.1f},{TOP + plot_h} V{y + min(4, height):.1f} q0,-4 4,-4 h{bar_w - 8:.1f} '
-                        f'q4,0 4,4 V{TOP + plot_h} Z" fill="{colors.get(name, "#257de0")}"/></g>')
+            if height >= 4:
+                body.append(f'<g><title>{escape(tip)}</title><path d="M{x:.1f},{TOP + plot_h} V{y + 4:.1f} q0,-4 4,-4 h{bar_w - 8:.1f} '
+                            f'q4,0 4,4 V{TOP + plot_h} Z" fill="{colors.get(name, "#257de0")}"/></g>')
+            elif height > 0:
+                body.append(f'<g><title>{escape(tip)}</title><rect x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{height:.1f}" '
+                            f'fill="{colors.get(name, "#257de0")}"/></g>')
             if low is not None and high is not None:
                 y1, y2 = TOP + plot_h - plot_h * low / top, TOP + plot_h - plot_h * high / top
                 cx = x + bar_w / 2

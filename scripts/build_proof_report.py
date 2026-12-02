@@ -79,7 +79,7 @@ def charts(evidence: dict[str, Any]) -> dict[str, str]:
                ("omni_* calls", "omni_tool_calls", "mean")]
     found["iterations"] = grouped_bars("4. Iterations and exploration per run", [m[0] for m in metrics], conditions,
                                        {(label, c): (arena["by_condition"][c][key][stat] or 0.0, None, None) for label, key, stat in metrics for c in conditions
-                                        if arena["by_condition"][c][key]["n"]}, "num", "count per run")
+                                        if arena["by_condition"][c][key]["n"]}, "count", "count per run")
     curves = arena.get("context_curves", {})
     found["context"] = lines("5. Context window per turn (mean tokens sent on turn N; curves stop below 3 runs)",
                              {c: [(p["turn"], p["mean"]) for p in curves[c]] for c in conditions if curves.get(c)}, "int", "tokens in context", "turn")

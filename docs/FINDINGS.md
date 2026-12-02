@@ -4,7 +4,7 @@ Newest entries first.
 
 ## Needs human
 
-1. **R2 scope per milestone (PLAN 9.5 vs 10).** R2 says "INV01â€“INV22, M2 onward", but M2 lists only the
+1. **R2 scope per milestone (PLAN 9.5 vs 10).** R2 says "INV01–INV22, M2 onward", but M2 lists only the
    "INV storage set" and M7 lists "all INV"; many invariants need claims (M5), sleep (M6) or environments (M7).
    Taken (conservative, keeps every invariant gated): `goals.toml` assigns each invariant to the milestone that
    builds its feature, and R2 at milestone Mx requires every invariant assigned to M0..Mx to pass.
@@ -22,14 +22,14 @@ Newest entries first.
    install WSL. The driver's output parsing is unverified because v0.8 could not be run.
    **Blocks:** M1.baselines; the N3 comparison inside Q1.
 4. **Brief quality Q6 (resolved by the fourth decision).** Train-fitted F2 cut on real `omni_brief` calls (0.55 `en`,
-   0.60 `multilingual`); `goals.toml` locks Q6.coverage â‰¥ 0.72 and Q6.precision â‰¥ 0.45. Bench: 0.735 / 0.481 (pass).
+   0.60 `multilingual`); `goals.toml` locks Q6.coverage ≥ 0.72 and Q6.precision ≥ 0.45. Bench: 0.735 / 0.481 (pass).
 
-5. **Docâ†”code linking (L1) below threshold after three attempts.** Test split (17 pairs): precision 1.00 (pass),
+5. **Doc↔code linking (L1) below threshold after three attempts.** Test split (17 pairs): precision 1.00 (pass),
    recall 0.67 (need 0.70), ECE 0.137 (need 0.05). Attempts: cross-encoder Platt only (recall 0.44, ECE 0.137);
    cross-encoder logit + dense cosine in one logistic model fitted on the training split (recall 0.67, ECE 0.137;
    kept); + identifier-overlap feature (recall 0.44, ECE 0.132; removed). Deterministic anchors added: routes in
    Markdown tables, and a documented contract links to the symbols of the section's project that expose, produce
-   or consume it. With 17 test pairs, ECE â‰¤ 0.05 needs near-certain probabilities. Deviation from RFC 8.1: the
+   or consume it. With 17 test pairs, ECE ≤ 0.05 needs near-certain probabilities. Deviation from RFC 8.1: the
    score combines the cross-encoder logit with dense cosine (still a trained classifier, never cosine alone).
    Options: a code-aware cross-encoder; more labelled pairs (seed set is 58); accept ECE on a larger set.
    **Blocks:** L1.recall, L1.ece.
@@ -53,20 +53,20 @@ Newest entries first.
    budget: ~80 ms). The human chose to always rerank the top 15 (RFC 17.1: "the brief degrades to reranking the top
    15"), for P1 latency and deterministic results across machines, not from test-set numbers. In-process at scale:
    p50 99 ms / p95 211 ms. To confirm through the daemon in the human's perf re-run.
-9. **Q7 and Q8 measured on small test slices.** Q7 multi-hop (9 test queries): +0.013, lower bound âˆ’0.037.
-   Q8: reranker +0.034 (lower bound âˆ’0.019, needs > 0.02); trust +0.006 (lower bound 0.000); lexical +0.000.
-   PLAN 6.2 gates slices only at â‰¥ 50 queries but Q7/Q8 name slices explicitly; with 9 and 7 test queries the
+9. **Q7 and Q8 measured on small test slices.** Q7 multi-hop (9 test queries): +0.013, lower bound −0.037.
+   Q8: reranker +0.034 (lower bound −0.019, needs > 0.02); trust +0.006 (lower bound 0.000); lexical +0.000.
+   PLAN 6.2 gates slices only at ≥ 50 queries but Q7/Q8 name slices explicitly; with 9 and 7 test queries the
    bootstrap cannot show a positive lower bound. See item 6 for the removal question; nothing was removed.
 
    **Blocks:** Q7 (and supports item 6 for Q8).
 10. **Per-slice gates follow PLAN 6.2 (interpretation to confirm).** PLAN 6.2: per-slice results are reported always
-   but gated only once a slice has â‰¥ 50 queries. `omni goals` now reports a failing per-slice goal on a smaller slice
+   but gated only once a slice has ≥ 50 queries. `omni goals` now reports a failing per-slice goal on a smaller slice
    as `pending` with the measured value: Q7 (multi-hop, 9 test queries), Q8.trust (knowledge, 6), Q8.lexical (exact,
-   7). Overall-set goals (Q1â€“Q3, Q6, Q8.reranker) stay gated. Options: keep (follows 6.2); or gate the named
+   7). Overall-set goals (Q1–Q3, Q6, Q8.reranker) stay gated. Options: keep (follows 6.2); or gate the named
    slices now (they then FAIL, see items 6 and 9). Growing these slices to 50 test queries needs new labels.
    **Blocks:** Q7, Q8.trust, Q8.lexical (reported, not gated).
 
-11. **Deduplication (resolved by the fourth decision).** UC22 accepts ADJUDICATE (P5 â†’ paraphrase entails at 0.976,
+11. **Deduplication (resolved by the fourth decision).** UC22 accepts ADJUDICATE (P5 → paraphrase entails at 0.976,
    below the fitted cut 0.981, so the agent decides; the test then commits NOOP and still finds one claim). UC24 is a
    known limitation for pp17 (neutral both ways). K2 1.00 / 0.75.
 
@@ -126,56 +126,56 @@ so they are not the M8 A1 evidence.
 - Reports: `scripts/collect_evidence.py` -> `reports/evidence.json`; `scripts/build_proof_report.py` ->
   `reports/omni-empirical-proof.html`, `reports/EXECUTIVE_REPORT.md`, `reports/charts/*.svg`.
 
-### 2026-12-01 â€” Rerank depth 15 (human decision, FINDINGS item 8 option a)
+### 2026-12-01 — Rerank depth 15 (human decision, FINDINGS item 8 option a)
 
-`RERANK_LIMIT` 25 â†’ 15. Rationale (human): P1 latency budget (RFC 17.1 names the top-15 rerank as the degraded mode)
+`RERANK_LIMIT` 25 → 15. Rationale (human): P1 latency budget (RFC 17.1 names the top-15 rerank as the degraded mode)
 and deterministic results on every machine; the alternative of switching depth by measured speed would make results
 machine-dependent. Not chosen from test-split numbers. Correction: the earlier entry cited this rule as "RFC 18.2" and
 the reranker budget as "RFC 9.4"; they are RFC 17.1 and the model-profiles table in RFC 4.
-- Train split (95 retrieval queries), 25 â†’ 15: nDCG@10 0.719 â†’ 0.717, Recall@20 0.896 â†’ 0.898, MRR 0.797 â†’ 0.798,
-  reranker gain over A2 +0.115 â†’ +0.111, out-of-scope silence 1.00 both: neutral.
+- Train split (95 retrieval queries), 25 → 15: nDCG@10 0.719 → 0.717, Recall@20 0.896 → 0.898, MRR 0.797 → 0.798,
+  reranker gain over A2 +0.115 → +0.111, out-of-scope silence 1.00 both: neutral.
 - Goals at 15 (test split): Q1 0.744, Q2 0.869, Q3 0.847, Q4 1.00, Q5 1.00, Q6.coverage 0.730 (min 0.72; was 0.735,
   the closest margin), Q6.precision 0.483, P4 1,658 tokens, Q8.reranker lower bound +0.030: all pass. The reranker
   calibration and the brief cut keep their train-fitted values (fitted with 25 candidates; not refit).
 - Scale cache digest unchanged (`retrieve.py` is not an indexing module): `5dafa0046602017d`.
 
-### 2026-12-01 â€” Scale perf analysed: brief, memory and sync fixes; P1 needs a decision (item 8)
+### 2026-12-01 — Scale perf analysed: brief, memory and sync fixes; P1 needs a decision (item 8)
 
 Profiled on the human's scale build (`scale-en-f440d7e69c610ff9`, 256k chunks).
-- Brief (1,468 â†’ ~170 ms p50): `known_routes` scanned every node body with regexes on each brief (1.27 s of 1.62 s);
+- Brief (1,468 → ~170 ms p50): `known_routes` scanned every node body with regexes on each brief (1.27 s of 1.62 s);
   now cached per environment until `vector_epoch` changes (every revision write or tombstone bumps it).
   `mmr` built a vector dict over all 256k rows per brief; now only for the candidates. Lexical search ranks the
-  full-text matches first (pool 1,000) and joins only those (33 â†’ 18 ms; identical results on all 154 queries at
+  full-text matches first (pool 1,000) and joins only those (33 → 18 ms; identical results on all 154 queries at
   scale). Exact-name seeds used `canonical_key LIKE '%#token'` (full scan); now `title = ? OR canonical_key = ?`
   (every key ending in `#suffix` has that suffix as title, except nested doc headings, whose suffix contains `>` and
   cannot match an identifier token; checked on all 256k keys). The workspace project is looked up by its folder
-  and parents in the registry instead of resolving every registered path (13 â†’ 1 ms).
-- Daemon memory (794 â†’ 582 MB): ONNX Runtime's CPU arena grew with every new reranker input shape (+240 MB over 100
+  and parents in the registry instead of resolving every registered path (13 → 1 ms).
+- Daemon memory (794 → 582 MB): ONNX Runtime's CPU arena grew with every new reranker input shape (+240 MB over 100
   briefs). The reranker now uses the same-as-requested arena strategy and shrinks the arena after each run; cost
-  ~7 ms per brief on Acme, ~3 ms at scale. Storing the matrix as f16 was measured and rejected (14Ã— slower search,
+  ~7 ms per brief on Acme, ~3 ms at scale. Storing the matrix as f16 was measured and rejected (14× slower search,
   scores not bit-identical).
-- Sync after 10 changed files (10.8 â†’ 1.27 s): contract linking re-parsed every code unit's refs (5.8 s of JSON) and
+- Sync after 10 changed files (10.8 → 1.27 s): contract linking re-parsed every code unit's refs (5.8 s of JSON) and
   re-derived all mentions on each sync. New table `unit_mentions` (schema migration 3) caches each unit's mentions
   and read keys, valid while the unit's content hash, extractor version and its project's config values are
   unchanged; pairing and scoring still run over all mentions. The first sync after a full build fills it.
 - Unchanged results: retrieval, linking, contracts and impact bench suites identical to the M7 run; brief per-query
   items identical (`tokens_p95` moves by a few tokens between any two runs because the footer's random ULID
-  retrieval id tokenizes to 21â€“30 tokens).
+  retrieval id tokenizes to 21–30 tokens).
 - Full suite: 56 passed, 2 known limitations (UC06, UC24), 290 s (E8 limit 300 s); INV18 144 s. Unrelated tests were
-  also 10â€“30% slower than in the morning run, so part of it is the machine.
+  also 10–30% slower than in the morning run, so part of it is the machine.
 - Rerank depth: see item 8 (decision needed).
 
-### 2026-12-01 â€” Join order pinned with CROSS JOIN after the new kind/state index misled the planner
+### 2026-12-01 — Join order pinned with CROSS JOIN after the new kind/state index misled the planner
 
 The human checked the scale database (`scale-en-e266808c615e586e`) with EXPLAIN QUERY PLAN: with `ix_nodes_kind_state`
 the planner started `candidate_cards` from the 201k symbols (2,689 ms per section) instead of the 80 chunk rows
-(0.05 ms); `related_projects` 334 ms â†’ 22 ms when started from the project. Fixed with `CROSS JOIN` (SQLite keeps the
+(0.05 ms); `related_projects` 334 ms → 22 ms when started from the project. Fixed with `CROSS JOIN` (SQLite keeps the
 written order) in `link/docs.py` (`candidate_cards`, `related_projects`) and in the two chunk-driven joins of
 `retrieve.py` (lexical, dense). Plans checked on a fresh database: chunk primary key, then `ix_nodes_current_rev`.
 Retrieval and linking bench results are identical to the M7 run; full suite 56 passed, 2 known limitations, 254 s.
 New scale-cache digest `f440d7e69c610ff9` (the human reuses the extracted build by renaming the cache directory).
 
-### 2026-12-01 â€” Missing node indexes found by the human perf run; doc linking batched
+### 2026-12-01 — Missing node indexes found by the human perf run; doc linking batched
 
 The human stopped the scale perf run after more than two hours in `link_docs`: `nodes(current_rev)` had no index, so
 every `chunks JOIN nodes ON n.current_rev = c.revision_id` scanned the 261k nodes (2.7 s per call, measured by the human
@@ -196,7 +196,7 @@ with EXPLAIN QUERY PLAN), which hits doc linking once per section and `retrieve.
   the test measures inside the session.
 - The scale cache digest covers `schema.sql`, `reconcile.py` and `link/*.py`, so the next perf run rebuilds it once.
 
-### 2026-12-01 â€” M7 gaps and M8 preparation written; not yet run (human perf run in progress)
+### 2026-12-01 — M7 gaps and M8 preparation written; not yet run (human perf run in progress)
 
 Written while the human runs the scale perf suite; no tests or benchmarks were run, and no module in the scale-cache
 digest was touched (the cached scale build stays valid). To verify after the perf run: the full test suite and
@@ -215,13 +215,13 @@ digest was touched (the cached scale build stays valid). To verify after the per
   with P5 learned through the write path, passes it with `--strict-mcp-config --mcp-config` (no user MCP servers in
   any condition), records tokens, turns and tool calls from `stream-json`, the final message, the final diff, other
   Python repositories whose suites break, and category D answer F1; `--dry-run` and `--model`; `ARENA_ROOT` for Zeta.
-  `arena/analyze.py` computes H1â€“H8 with the bootstrap over tasks and a Wilcoxon signed-rank test (numpy only) into
+  `arena/analyze.py` computes H1–H8 with the bootstrap over tasks and a Wilcoxon signed-rank test (numpy only) into
   `arena/report.md`. `omni bench --root` runs the bench on a Zeta directory laid out like this repository;
   `scripts/holdout_report.py` applies the X1 rule. Assumptions to confirm in the pilot: the `claude` flags
   `--strict-mcp-config` and `--output-format stream-json --verbose`, and the stream event format.
-- Not built: blind judging of category D explanations and code quality (PLAN 7.3); H1â€“H8 do not depend on it.
+- Not built: blind judging of category D explanations and code quality (PLAN 7.3); H1–H8 do not depend on it.
 
-### 2026-12-01 â€” Ready for the scale perf run: per-phase memory sampler, stable cache digest
+### 2026-12-01 — Ready for the scale perf run: per-phase memory sampler, stable cache digest
 
 - The scale build now records peak memory per indexing phase: the indexer writes phase markers (`extract`,
   `resolve_calls`, `link_contracts`, `link_docs`, `done`) to the file named by `OMNI_PHASE_LOG`; the harness samples
@@ -233,7 +233,7 @@ digest was touched (the cached scale build stays valid). To verify after the per
   index will not force a rebuild. `calibration.json` is not included (affects doc links only).
 - The indexer's stderr goes to `index.err` in the scale home instead of a pipe that could fill and hang the run.
 
-### 2026-12-01 â€” M7 built (isolation, global sources, operations); goals M7: 31 pass, 0 fail
+### 2026-12-01 — M7 built (isolation, global sources, operations); goals M7: 31 pass, 0 fail
 
 - Fourth decision applied: Q6 locked at 0.72 / 0.45; UC22 key accepts ADJUDICATE; G3 flags with `override`;
   `omni_review_queue` lists merges by default; the daemon unloads the FP32 NLI model after 5 idle minutes
@@ -243,14 +243,14 @@ digest was touched (the cached scale build stays valid). To verify after the per
   front matter; reconciliation supersedes the original in its source environment and aliases it to the copy);
   doctor checks for global copies against their files and for cycles in acyclic predicates; bench `doctor` suite (R3);
   `omni-graph` entry point and a UC01 test that builds the wheel and runs it through `uvx`; `omni tools --markdown`
-  and `TOOLS.md` (UC02 checks it matches); README for the M5â€“M7 commands; nightly CI job for mutation testing.
+  and `TOOLS.md` (UC02 checks it matches); README for the M5–M7 commands; nightly CI job for mutation testing.
 - Tests: UC01, UC33, UC34, INV08, INV09, INV10, INV21 pass. Full suite 54 passed, 2 failed (UC06 and UC24, both known
   limitations) in 293 s: close to the E8 limit of 300 s.
 - `omni goals --milestone M7` (bench `bench/results/raw/goals-m7.json`): passed 31, failed 0, pending 7, blocked 6.
-  R1 34/34 (known limitations UC06, UC24), R2 22/22, R3 0 findings, K1â€“K4 pass, C2 blocked (item 14).
+  R1 34/34 (known limitations UC06, UC24), R2 22/22, R3 0 findings, K1–K4 pass, C2 blocked (item 14).
 - Memory: full bench 3.88 GB peak tree RSS (largest process 3.85 GB; free fell to 0.72 GB).
 
-### 2026-12-01 â€” Third decisions applied; M6 tests pass; memory measured
+### 2026-12-01 — Third decisions applied; M6 tests pass; memory measured
 
 - Fixed a deadlock found in the first M6 test run: the pre-batch backup ran on the writer's own connection inside
   `BEGIN IMMEDIATE` and waited forever for its own lock. It now reads through a separate read-only connection (WAL
@@ -267,19 +267,19 @@ digest was touched (the cached scale build stays valid). To verify after the per
   M5 tests 1.72 GB; full suite 4.04 GB (largest 2.76 GB; free system memory fell to 0.45 GB); full bench with fit
   4.06 GB (largest 3.81 GB; free fell to 0.43 GB). The machine has 15.6 GB with about 4 GB free at rest.
 
-### 2026-12-01 â€” M6 started (sleep, consolidation, rollback); tests not yet run
+### 2026-12-01 — M6 started (sleep, consolidation, rollback); tests not yet run
 
 - Built, lint and mypy clean, **not yet tested**: the first run of the M6 tests was stopped by Claude Code because the
   machine ran low on memory; per the notice it was not restarted.
 - `omni sleep [--prepare | --apply RUN] --env E`: online-backup snapshot (deleted in `finally`), skill consolidation
-  (complete-link over 0.5 manifest cosine + 0.5 section overlap, cut 0.67: inside the P7 cluster â‰¥ 0.694, other
-  pairs â‰¤ 0.651; `clusters.json` has no split, so the cut was chosen on the only labelled set), claim dedup (dense
+  (complete-link over 0.5 manifest cosine + 0.5 section overlap, cut 0.67: inside the P7 cluster ≥ 0.694, other
+  pairs ≤ 0.651; `clusters.json` has no split, so the cut was chosen on the only labelled set), claim dedup (dense
   neighbours + mutual NLI entailment, complete-link), operations carry `base` (revision, state) per node.
-  Apply is compare-and-set: changed base â†’ re-queued with reason `base_changed`; only near-exact merges of
+  Apply is compare-and-set: changed base → re-queued with reason `base_changed`; only near-exact merges of
   `proposed` claims with identical anchors auto-apply (quarantined `sleep_diff` batch); everything else, including
   every skill consolidation, goes to the review queue (`merges`).
 - Gates (`gates.py`): G4 grounding rejects identifiers absent from sources and graph; G1 coverage and G2 faithfulness
-  flag (verbatim check, then NLI â‰¥ 0.75 on the 3 nearest premises; G2 never concatenates sources); G5 reports
+  flag (verbatim check, then NLI ≥ 0.75 on the 3 nearest premises; G2 never concatenates sources); G5 reports
   `no_history` below 5 positive retrievals; G6 size ratio. G3 (consistency with verified claims and rules) is not
   built yet.
 - Approval: `omni_commit_knowledge` with `ops=[{"op": "APPROVE", "content"?}]` on a review item; skill consolidation
@@ -287,20 +287,20 @@ digest was touched (the cached scale build stays valid). To verify after the per
 - `omni rollback BATCH`: restores the files byte for byte (with mtimes) and the graph tables from a backup taken
   inside the writer lock before the batch; refuses if a later batch is applied (roll back in order).
   Shortcut: one database backup per batch; purge after 30 days is not built.
-- New tests UC29â€“UC32 and INV15, INV20; bench suites `compaction` (K3) and `rollback` (K4).
+- New tests UC29–UC32 and INV15, INV20; bench suites `compaction` (K3) and `rollback` (K4).
 
-### 2026-12-01 â€” Second human decisions applied (items 4, 6, 7, 11)
+### 2026-12-01 — Second human decisions applied (items 4, 6, 7, 11)
 
-- `goals.toml` (frozen set refreshed with a note in `docs/FREEZE.md`): Q1 margin over N2 0.10 â†’ 0.05; Q2 Recall@20
-  0.90 â†’ 0.85; Q8.reranker margin 0.02 â†’ 0.0; `settings.known_limitations = { UC06 = ... }`. The goals evaluator reports
+- `goals.toml` (frozen set refreshed with a note in `docs/FREEZE.md`): Q1 margin over N2 0.10 → 0.05; Q2 Recall@20
+  0.90 → 0.85; Q8.reranker margin 0.02 → 0.0; `settings.known_limitations = { UC06 = ... }`. The goals evaluator reports
   a known limitation as "known limitation UC06" in R1 and leaves its test out of E9; the test still runs.
 - Item 11: the English profile now uses `cross-encoder/nli-deberta-v3-base` in FP32 (`onnx/model.onnx`, 739 MB,
   pinned revision and SHA-256). Changes that came with it:
-  - an `uncertain` class (best direction entails at â‰¥ 0.50 but below the fitted cut) recommends `ADJUDICATE` with
+  - an `uncertain` class (best direction entails at ≥ 0.50 but below the fitted cut) recommends `ADJUDICATE` with
     choices NOOP / CREATE for the IDE agent (RFC D20) instead of deciding;
-  - contradiction now also requires relatedness (embedding cosine â‰¥ `related`, fitted on the training contradictions:
-    0.68). The base model labels unrelated claims as contradictions (84 of 231 unrelated cross pairs at â‰¥ 0.9 in both
-    directions), while every labelled contradiction has cosine â‰¥ 0.71 and unrelated cross pairs have median 0.52;
+  - contradiction now also requires relatedness (embedding cosine ≥ `related`, fitted on the training contradictions:
+    0.68). The base model labels unrelated claims as contradictions (84 of 231 unrelated cross pairs at ≥ 0.9 in both
+    directions), while every labelled contradiction has cosine ≥ 0.71 and unrelated cross pairs have median 0.52;
   - a draft equivalent to or weaker than an existing claim recommends NOOP before CONFLICT: a contradiction with a third
     claim is then already in the store;
   - K2 scores the same decision the proposal makes (merge = NOOP or ENHANCE) on equivalent vs distinct pairs, as UC24
@@ -324,11 +324,11 @@ digest was touched (the cached scale build stays valid). To verify after the per
 
   No ratio reaches 0.85 and 0.70 together; precision tops out near 0.62 because queries have few relevant items. Best
   clean setting is the train-fitted F1 ratio (bench: coverage 0.677, precision 0.517); a coverage-first setting would
-  be ratio â‰ˆ 0.45 (about 0.84 / 0.42). Threshold to be locked by the human.
+  be ratio ≈ 0.45 (about 0.84 / 0.42). Threshold to be locked by the human.
 - `omni goals --milestone M4`: passed 20, failed 3 (C1 via E9: UC22 and UC24, which are M5 tests; Q6.coverage;
   Q6.precision), pending 7, blocked 5. `--milestone M5`: passed 23, failed 4 (adds R1: UC22, UC24).
 
-### 2026-12-01 â€” Item 4 follow-up: stronger rerankers evaluated after M5 (no change)
+### 2026-12-01 — Item 4 follow-up: stronger rerankers evaluated after M5 (no change)
 
 Same harness for all (bge-small embedder, learned seeds, calibration and brief cut fitted on the English training
 queries; test split reported). nDCG@10 / Recall@20 / MRR, latency for 25 long pairs on the Ryzen 5 7600X:
@@ -344,7 +344,7 @@ No candidate beats the current model on the training split, so the profile is un
 Q1 (lower bound vs N2 +0.075, need > 0.10), Q2 (0.851) and Q6 (0.674 / 0.521) remain open under item 4; the
 remaining options are a code-tuned reranker or a threshold decision.
 
-### 2026-12-01 â€” M5 built (knowledge and trust), measured
+### 2026-12-01 — M5 built (knowledge and trust), measured
 
 - Built: structured claims (statement, when/do/avoid/why, subtype, anchors), `omni_propose_knowledge` (blocking by dense
   neighbours and shared anchors, bidirectional NLI on the 5 closest, proposals persisted for 30 minutes with candidate
@@ -354,7 +354,7 @@ remaining options are a code-tuned reranker or a threshold decision.
   through the writer queue, `omni_review_queue` (stale, conflicts, links, jobs), staleness through anchors (AST hash
   drift or removal marks claims stale and queues re-verification), `specifies` edges from OpenAPI operations,
   claims anchored to the code behind brief items are attached to the brief, NLI models pinned per profile.
-- The bench learns the seed claims (P5, L2â€“L5, including L5's `incorrect` feedback) through the write path before
+- The bench learns the seed claims (P5, L2–L5, including L5's `incorrect` feedback) through the write path before
   measuring, so keys that point at learned knowledge are now reachable.
 - `omni goals --milestone M5` (bench `bench/results/raw/goals-m5.json`): passed 17, failed 10, pending 7, blocked 5
   before the INV01 fix below. Q1 0.727 (beats N2 by +0.173, lower bound +0.075, need > 0.10), Q2 0.851, Q3 0.853,
@@ -362,12 +362,12 @@ remaining options are a code-tuned reranker or a threshold decision.
   K1 logic 1.00 / reformat 0.00 (pass), K2 0 / 0 (item 11). R1 fails on UC06, UC22, UC24. INV01 regression
   (contract rows lacked the new `rev_ast` column) fixed; all 16 invariants pass.
 
-### 2026-12-01 â€” Items 7 and 8 done as decided
+### 2026-12-01 — Items 7 and 8 done as decided
 
 - Item 7 (UC06) inspected: `publish_order_created` is not among the 53 recall candidates, so there is no direct
   cross-encoder score overriding the expanded one. Expansion mass was being absorbed by structural parents
   (`project:` and `document` nodes, never returned); they are now excluded from the expansion subgraph (target score
-  0.25 â†’ 0.31; train nDCG@10 0.601 â†’ 0.623). The remaining gap: the three contract seeds get near-equal relevance
+  0.25 → 0.31; train nDCG@10 0.601 → 0.623). The remaining gap: the three contract seeds get near-equal relevance
   (0.556 / 0.497 / 0.497), so producers and consumers of all three compete; the target ranks about 9th. Symbol cards
   were not changed. Portuguese queries are now measured on the `multilingual` profile in the bench.
 - Item 8: scale indexing resumes: a partial cache is kept and `omni add` continues from the committed units; a
@@ -375,10 +375,10 @@ remaining options are a code-tuned reranker or a threshold decision.
   it). Every 200 files the indexer runs `PRAGMA wal_checkpoint(TRUNCATE)` and `gc.collect()`; unit lists no longer
   load `refs`; the vector matrix is filled in place instead of through a list of arrays.
 - `omni goals --milestone M4` (bench `bench/results/raw/goals-m4b.json`): passed 15, failed 7, pending 8, blocked 5.
-  Failing: C1 and R1 (UC06), Q1 0.699, Q2 0.813, Q6 0.609 / 0.567, Q8.reranker (lower bound âˆ’0.011).
+  Failing: C1 and R1 (UC06), Q1 0.699, Q2 0.813, Q6 0.609 / 0.567, Q8.reranker (lower bound −0.011).
   Per item 4, M3/M4 are accepted provisionally and work moves to M5.
 
-### 2026-12-01 â€” Human decisions on items 1â€“10
+### 2026-12-01 — Human decisions on items 1–10
 
 - Items 1, 2, 10: approved as taken.
 - Item 3: N3 (v0.8) is no longer a gate. `goals.toml` now lists N0, N1, N2 for M1.baselines and Q1 beats only N2.
@@ -391,13 +391,13 @@ remaining options are a code-tuned reranker or a threshold decision.
 - Item 7: investigate why a 1-hop `produces` neighbour of the top contract ranks 11th before any model or card change.
 - Item 8: make scale indexing resumable and memory-capped; the human runs `omni bench --suites perf` outside Claude Code.
 
-### 2026-12-01 â€” goals after applying PLAN 6.2 slice gating
+### 2026-12-01 — goals after applying PLAN 6.2 slice gating
 
 `omni goals --milestone M4` (same bench file): passed 14, failed 9, pending 6, blocked 6. Failing: C1 (E9, UC06),
 R1 (UC06), Q1, Q2, Q6.coverage, Q6.precision, Q8.reranker, L1.recall, L1.ece. Pending: C1.platforms, M1.review,
 M4.holdout, Q7, Q8.trust, Q8.lexical (item 10). Blocked: M1.baselines, P1.p50, P1.p95, P2.sync10, P2.sync0, P3.
 
-### 2026-12-01 â€” `omni goals --milestone M4` (bench file `bench/results/raw/goals-m4.json`)
+### 2026-12-01 — `omni goals --milestone M4` (bench file `bench/results/raw/goals-m4.json`)
 
 ```
 | C1 | FAIL | E9: win32: 28/29 tests pass |
@@ -434,20 +434,20 @@ passed 14, failed 12, pending 3, blocked 6
 
 Scenario suite 180 s; benchmark 108 s (E8 within limits).
 
-### 2026-12-01 â€” M2 to M4 built (engine), measurements and deviations
+### 2026-12-01 — M2 to M4 built (engine), measurements and deviations
 
 - Built: schema and store (STRICT tables, FTS5 in the chunk transaction, explicit tombstones, vector epoch),
   ontology table, tree-sitter extractors (Python, TypeScript), Markdown (docs, rules, skills, modes), configs and
   OpenAPI, reconciliation by content hash with renames and zero-write re-runs, tiered call/import resolver,
   `omni doctor` (RFC 14.4 subset), daemon (localhost HTTP + token) and stdio MCP proxy (MCP SDK 2.3), 11 tool
   schemas (7 implemented; propose, commit, feedback, review queue and ingest return `not_implemented` until
-  M5â€“M7), retrieval (FTS5 + dense, RRF, Platt-calibrated rerank, trust factor), bounded PPR expansion with
-  best-first explanation paths, brief packing with slots and token budget, Fellegiâ€“Sunter contract linking,
-  docâ†”code linker, `omni_impact`, `omni_trace` (Yen K-shortest), bench suites (retrieval, brief, linking,
+  M5–M7), retrieval (FTS5 + dense, RRF, Platt-calibrated rerank, trust factor), bounded PPR expansion with
+  best-first explanation paths, brief packing with slots and token budget, Fellegi–Sunter contract linking,
+  doc↔code linker, `omni_impact`, `omni_trace` (Yen K-shortest), bench suites (retrieval, brief, linking,
   contracts, impact, perf) and fits on training splits (`--fit`).
 - Deviations, all deliberate and small: embeddings are computed inline in the unit's reconciliation transaction
   (no background job; vectors and chunks can never diverge); symbol canonical keys omit the signature unless
-  overloads exist; class fields are symbols (subtype `field`) but excluded from recall; Fellegiâ€“Sunter m/u are a
+  overloads exist; class fields are symbols (subtype `field`) but excluded from recall; Fellegi–Sunter m/u are a
   MAP estimate from labelled training pairs with Beta priors of strength 20 (no EM over unlabelled pairs yet);
   `omni_trace` without an end node is not built yet; `governs` is evaluated at query time from rule globs rather
   than stored as edges.
@@ -457,15 +457,15 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
 - Scenario and invariant suite: 28 of 29 pass on Windows (UC06 fails, item 7 above). The suite took 378 s while
   the scale index was building in parallel; E8 is re-measured in the final goals run.
 - Scale fixture: indexing is compute-bound on the bi-encoder (~260 texts/s at 71 tokens for bge-small INT8 on
-  the Ryzen 5 7600X); a full index of 201k symbols and 51k sections takes about 1â€“2 hours and is cached by a digest
+  the Ryzen 5 7600X); a full index of 201k symbols and 51k sections takes about 1–2 hours and is cached by a digest
   of the indexing modules (`~/.omni-graph/bench/scale-<profile>-<digest>`), outside the repository. Its build time
   is reported as `scale_index_s` and excluded from the E8 benchmark time.
 - Test reads use a `query_only` connection: a read-only URI cannot recover a WAL left by a killed writer.
 - Tests use `jsonschema` (installed with `mcp`) to validate skill-file tool calls; it is not a runtime import.
 
-### 2026-12-01 â€” M1 closed except human gates (tags `m1-freeze`, `m1`)
+### 2026-12-01 — M1 closed except human gates (tags `m1-freeze`, `m1`)
 
-- Fixture Acme (P1â€“P10), `bench/keys/` (retrieval 154 queries in 8 slices with a seeded 70/30 split
+- Fixture Acme (P1–P10), `bench/keys/` (retrieval 154 queries in 8 slices with a seeded 70/30 split
   stratified by slice; impact 10 targets; use-case keys), `bench/sets/` (linking 58, contracts 43,
   paraphrase 50 + clusters, compaction 15, staleness 20, learned seeds for acme and team).
 - Model profiles: `en` = bge-small-en-v1.5 + ms-marco-MiniLM-L-6-v2; `multilingual` =
@@ -473,7 +473,7 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
   Measured: 25-pair rerank 12 ms (en) and 59 ms (multilingual) on the Ryzen 5 7600X.
 - Key matching: an item matches a key entry by canonical key (route parameters normalised to `{}`), or by
   path and line overlap; a file-level item gets credit for one entry in its file (PLAN 5.1).
-  Recall@20, MRR and hit@1 count entries of grade â‰¥ 2; nDCG uses all grades.
+  Recall@20, MRR and hit@1 count entries of grade ≥ 2; nDCG uses all grades.
 - Baselines, golden test split: N0 grep nDCG@10 0.622, Recall@20 0.717, MRR 0.745, exact hit@1 0.571,
   OOD silence 0.333; N1 BM25 files 0.521 / 0.725 / 0.628 / 0.429 / 0.500; N2 naive RAG (en) 0.533 / 0.669 /
   0.558 / 0.429 / 0.000. N3 blocked (Needs human 3).
@@ -490,7 +490,7 @@ Scenario suite 180 s; benchmark 108 s (E8 within limits).
 | M1.review | pending | needs human |
 ```
 
-### 2026-11-30 22:50 â€” M0 foundations
+### 2026-11-30 22:50 — M0 foundations
 
 - Repository, `pyproject.toml` (uv, `src/` layout, package `omni`, Python 3.12), `.gitattributes` forcing LF so
   frozen-file hashes are identical on every OS.
@@ -523,7 +523,7 @@ blocked 6. Tags: `m0`, `m1`, `m1-freeze` (no later milestone is closed while its
 | C2 | blocked: nightly Linux CI job (mutmut) | 14 |
 | L1.recall, L1.ece | pending: deferred until 100 linking pairs | 5 |
 | Q8.trust, Q8.lexical | pending: slices < 50 queries (PLAN 6.2) | 10 |
-| M1.review, M4.holdout, C1.platforms | human-only gates | â€” |
+| M1.review, M4.holdout, C1.platforms | human-only gates | — |
 
 Open decision: item 13 (`omni migrate --from v0.8`, not gated). Known limitations recorded in `goals.toml`: UC06,
 UC24. Watch: the full test suite takes 293 s against the 300 s E8 limit. To do by the human: run the scale perf
