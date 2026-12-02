@@ -242,7 +242,11 @@ def main() -> None:
     dry = load_jsonl(ROOT / "arena" / "dry-run.jsonl")
     arena_runs, source = (results, "arena/results.jsonl") if results else (pilot, "arena/pilot.jsonl (pilot only)")
     spent = sum(float(r.get("cost_usd") or 0) + float(r.get("extraction_cost_usd") or 0) for r in results + pilot + longitudinal)
+    stamps = sorted(str(r["started_at"]) for r in results + pilot + longitudinal if r.get("started_at"))
     evidence = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": git_commit(), "spent_usd": spent,
+                "window": [stamps[0], stamps[-1]] if stamps else None,
+                "completed": {"pilot": len(pilot), "arena": len(results), "longitudinal": len(longitudinal)},
+                "planned": {"pilot": 10, "arena_c0_c3_one_attempt": 48, "arena_full": 288, "longitudinal": 15},
                 "dry_run": {"records": len(dry), "failures": sum(1 for r in dry if r.get("infrastructure_failure")),
                             "prompt_hash_mismatches": sorted({r["task"] for r in dry for o in dry if o["task"] == r["task"] and o["prompt_sha256"] != r["prompt_sha256"]})},
                 "engine": engine_section(), "arena": arena_section(arena_runs, source),

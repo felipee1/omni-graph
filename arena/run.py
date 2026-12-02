@@ -200,7 +200,8 @@ def agent(workspace: Path, target: Path, prompt: str, model: str, budget: float,
 
 def final_diff(workspace: Path) -> str:
     parts = []
-    for repo in sorted(p for p in workspace.iterdir() if p.is_dir()):
+    closed = workspace.parent / "closed"
+    for repo in sorted(p for p in [*workspace.iterdir(), *(closed.iterdir() if closed.is_dir() else [])] if p.is_dir()):
         done = subprocess.run(["git", "diff", "--no-index", "--stat", "--patch", "--", str(FIXTURE / repo.name), str(repo)],
                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=DIFF_TIMEOUT)
         parts.append(done.stdout)
@@ -233,7 +234,8 @@ def answer_f1(task: Path, message: str) -> float | None:
 def judge(task: Path, workspace: Path, message: str) -> dict[str, Any]:
     full = workspace.parent / "judge"
     shutil.copytree(FIXTURE, full)
-    for repo in workspace.iterdir():
+    closed = workspace.parent / "closed"
+    for repo in [*(closed.iterdir() if closed.is_dir() else []), *workspace.iterdir()]:
         if repo.is_dir():
             shutil.rmtree(full / repo.name, ignore_errors=True)
             shutil.copytree(repo, full / repo.name)

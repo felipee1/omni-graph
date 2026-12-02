@@ -285,6 +285,26 @@ def markdown(evidence: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def brief(evidence: dict[str, Any]) -> str:
+    arena, week = evidence["arena"], evidence["longitudinal"]
+    done, planned = evidence.get("completed", {}), evidence.get("planned", {})
+    final_day = max((int(d) for d in week.get("days", {})), default=0)
+    day5 = week.get("days", {}).get(str(final_day), {})
+    outcome = ", ".join(f"{c} {'pass' if day5[c]['passed'] else 'fail'} ({fmt(day5[c].get('cumulative_tokens_with_learning'), 'int')} cumulative tokens)"
+                        for c in ("L0", "L2", "L3") if c in day5) or "not run"
+    return "\n".join([
+        "# Morning brief", "",
+        f"- Commit: `{evidence['commit']}`; models: {', '.join(arena.get('models', [])) or 'n/a'}; run window: {evidence.get('window')}.",
+        f"- API spend: ${evidence['spent_usd']:.2f} of the $25.00 cap.",
+        f"- Runs completed: pilot {done.get('pilot', 0)}/{planned.get('pilot')}, workweek {done.get('longitudinal', 0)}/{planned.get('longitudinal')}, "
+        f"arena {done.get('arena', 0)} (C0+C3 one attempt: {planned.get('arena_c0_c3_one_attempt')}; full design: {planned.get('arena_full')}).", "",
+        "## Scorecard (C3 with OmniGraph vs C0 without)", "", table_md(["Measure", "Value", "Note"], [list(k) for k in kpis(evidence)]),
+        f"Five-day workweek, day {final_day}: {outcome}.", "",
+        "## Open", "", "- `reports/omni-empirical-proof.html` (interactive report)", "- `reports/EXECUTIVE_REPORT.md`", "- `arena/report.md` (H1–H8)", "",
+        "## Resume", "", "```powershell", "uv run python arena/run.py --model claude-sonnet-5-5 --conditions C0,C3 --attempts 1 --jobs 3 --out arena/results.jsonl",
+        "```", "", "Already completed runs are skipped; the global cost cap counts every `arena/*.jsonl` file.", ""])
+
+
 def main() -> None:
     evidence = json.loads((REPORTS / "evidence.json").read_text(encoding="utf-8"))
     svgs = charts(evidence)
@@ -293,6 +313,7 @@ def main() -> None:
         (REPORTS / "charts" / f"{name}.svg").write_text(svg, encoding="utf-8")
     (REPORTS / "omni-empirical-proof.html").write_text(html(evidence, svgs), encoding="utf-8")
     (REPORTS / "EXECUTIVE_REPORT.md").write_text(markdown(evidence), encoding="utf-8")
+    (REPORTS / "MORNING_BRIEF.md").write_text(brief(evidence), encoding="utf-8")
     print(REPORTS / "omni-empirical-proof.html")
 
 
