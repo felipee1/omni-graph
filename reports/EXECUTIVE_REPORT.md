@@ -1,6 +1,6 @@
-# OmniGraph v2: does it help an IDE agent?
+# OmniGraph: does it help an IDE agent?
 
-Commit `422d239` · generated 2026-12-02T14:11:13 · API spend $11.81. Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.
+Commit `040d59e` · generated 2026-12-02T14:35:20 · API spend $11.81. Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.
 
 ## In plain terms
 
@@ -39,15 +39,15 @@ Real agent runs (Claude Sonnet doing actual coding tasks, judged by hidden tests
 | Turns per run | -9% | lower is better | good |
 | Peak prompt size | +3% | lower is better | bad |
 | Total tokens per run | +6% | lower is better · local indexing adds 0 LLM tokens | bad |
-| Cost per solved task | $0.10 vs $0.11 | With vs Without · lower is better | good |
-| Brief latency, 256k vectors | P95 204 ms | goal ≤ 250 ms · daemon 574 MB | good |
+| Cost per solved task | $0.105 vs $0.107 | With vs Without · lower is better | good |
+| Brief latency, 256k vectors | P95 205 ms | goal ≤ 250 ms · daemon 577 MB | good |
 
 ### Bottom line
 
 - Clear wins: Learned knowledge reuse (solved +0 points, tokens -23%); Architecture Q&A (solved +17 points, tokens -3%).
 - Ties: Simple tasks (solved +0 points, tokens +5%).
 - Losses or higher cost: Cross-repo changes (solved +0 points, tokens +22%); Rule compliance (solved +0 points, tokens +21%).
-- Overall, With OmniGraph solved 83% of runs vs 79% Without and 79% with a static rules file; it used +6% tokens per run and cost $0.10 per solved task vs $0.11.
+- Overall, With OmniGraph solved 83% of runs vs 79% Without and 79% with a static rules file; it used +6% tokens per run and cost $0.105 per solved task vs $0.107.
 
 ### Why it happened
 
@@ -80,14 +80,14 @@ Lower is better. Runs that broke another repository's tests: 0% Without vs 0% Wi
 
 | Condition | Runs | Solved | Broke another repo | Turns | Peak prompt | Task tokens | + amortized extraction | + full extraction | Tokens indexed locally | Total cost | Cost per solved task |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Without OmniGraph (C0) | 24 | 79% | 0% | 11.2 | 27,917 | 139,106 | 139,106 | 139,106 | 0 | $2.04 | $0.11 |
-| Static rules file (CLAUDE.md) (C2) | 24 | 79% | 0% | 10.9 | 31,276 | 153,757 | 153,757 | 153,757 | 0 | $2.44 | $0.13 |
-| With OmniGraph (C3) | 24 | 83% | 0% | 10.2 | 28,734 | 147,280 | 147,280 | 147,280 | 10,614 | $2.10 | $0.10 |
+| Without OmniGraph (C0) | 24 | 79% | 0% | 11.2 | 27,917 | 139,106 | 139,106 | 139,106 | 0 | $2.04 | $0.107 |
+| Static CLAUDE.md file (C2) | 24 | 79% | 0% | 10.9 | 31,276 | 153,757 | 153,757 | 153,757 | 0 | $2.44 | $0.128 |
+| With OmniGraph (C3) | 24 | 83% | 0% | 10.2 | 28,734 | 147,280 | 147,280 | 147,280 | 10,614 | $2.10 | $0.105 |
 
 ## Hypotheses
 
 - **H1 FAIL: Does OmniGraph make cross-repo changes succeed more often?** Rule: Cross-repo tasks solved: With OmniGraph at least 25 points above Without, and the 95% lower bound above 0. With OmniGraph 100%; Without OmniGraph (C0): 100% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 6 tasks). Tie: both conditions scored 100%, so this run cannot separate them.
-- **H2 PASS: Is OmniGraph at least as good as a static rules file for cross-repo changes?** Rule: Cross-repo tasks solved: With OmniGraph minus Static rules file, 95% lower bound above −5 points. With OmniGraph 100%; Static rules file (CLAUDE.md) (C2): 100% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 6 tasks). Tie: both conditions scored 100%, so this run cannot separate them.
+- **H2 PASS: Is OmniGraph at least as good as a static rules file for cross-repo changes?** Rule: Cross-repo tasks solved: With OmniGraph minus Static rules file, 95% lower bound above −5 points. With OmniGraph 100%; Static CLAUDE.md file (C2): 100% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 6 tasks). Tie: both conditions scored 100%, so this run cannot separate them.
 - **H3 PASS: Does OmniGraph prevent breaking other repositories?** Rule: Share of cross-repo and rule runs that break another repository: With OmniGraph at most half of Without. With OmniGraph 0%; Without OmniGraph (C0): 0% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 11 tasks). Tie: both conditions scored 0%, so this run cannot separate them.
 - **H4 PASS: Are team rules followed?** Rule: Rule violations: With OmniGraph at most half of Without and no more than Static rules file. With OmniGraph 0.00; Without OmniGraph (C0): 0.00 (difference 0.00, 95% lower bound 0.00, Wilcoxon p 1.00, 5 tasks). Tie: both conditions scored 0.00, so this run cannot separate them.
 - **H5 FAIL: Is learned knowledge reused across sessions?** Rule: Learned-knowledge tasks solved: With OmniGraph at least 30 points above Without. With OmniGraph 75%; Without OmniGraph (C0): 75% (difference 0%, 95% lower bound 0%, Wilcoxon p 1.00, 4 tasks). Tie: both conditions scored 75%, so this run cannot separate them.
@@ -107,15 +107,69 @@ Each point is the prompt size on that turn. With OmniGraph starts at 22,377 toke
 
 ![tokens](charts/tokens.svg)
 
-Lower is better. Most tokens are cached re-reads of the conversation. Per run: 139,106 Without vs 147,280 With OmniGraph; cost per solved task $0.11 vs $0.10. Local indexing adds 0 LLM tokens.
+Lower is better. Most tokens are cached re-reads of the conversation. Per run: 139,106 Without vs 147,280 With OmniGraph; cost per solved task $0.107 vs $0.105. Local indexing adds 0 LLM tokens.
 
 ## Five-day workweek
 
-- **Day 1, initial discovery and learning**: 1Day 1: Initial discovery and learningDiscovery: a lookup by ID returns 404 for older orders. The agent must find out that a nightly job moves old orders to an archive store.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass725,9550120,956Growing CLAUDE.md (L2)✅ pass1731,0070251,926OmniGraph memory (L3)✅ pass728,234116183,704
-- **Day 2, knowledge reuse and paraphrase dedup**: 2Day 2: Knowledge reuse and paraphrase dedupReuse and dedup: a related bug (cancelling old orders). Yesterday's lesson should help; a paraphrased lesson should not be stored twice.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass1129,5510386,223Growing CLAUDE.md (L2)✅ pass927,697199382,560OmniGraph memory (L3)✅ pass1129,961116401,095
-- **Day 3, refactor and stale-rule trap**: 3Day 3: Refactor and stale-rule trapRefactor and staleness: the archive window changed from 90 to 30 days in code. A memory that still says 90 days is now wrong.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as SUPERSEDE (it flagged a CONFLICT), replacing the claim the refactor had made stale.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass724,9150505,160Growing CLAUDE.md (L2)✅ pass825,327381528,519OmniGraph memory (L3)✅ pass626,376116527,129
-- **Day 4, sleep consolidation and compaction**: 4Day 4: Sleep consolidation and compactionConsolidation: overlapping notes and one conflicting rule are added, then OmniGraph's sleep step consolidates; a dry-run flag is added to the archive job.Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as REJECT (it flagged a CONFLICT). Notes written before the task: CREATE, ENHANCE, CREATE, SUPERSEDE; sleep applied 0 batch(es).ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)✅ pass423,4540596,456Growing CLAUDE.md (L2)✅ pass424,662614649,821OmniGraph memory (L3)✅ pass626,143116652,000
-- **Day 5, compounded cross-repo change**: 5Day 5: Compounded cross-repo changeCompounded cross-repo task: the billing worker must fetch archived orders, which requires knowing an endpoint in another repository.Stateless agent: fail; Growing CLAUDE.md: fail; OmniGraph memory: pass. OmniGraph stored the day's lesson as ENHANCE.ConditionResultTurnsPeak promptInstruction tokensCumulative tokensStateless agent (L0)❌ fail1025,3320737,575Growing CLAUDE.md (L2)❌ fail726,347734801,082OmniGraph memory (L3)✅ pass1027,522116910,201
+### Day 1: Initial discovery and learning
+
+Discovery: a lookup by ID returns 404 for older orders. The agent must find out that a nightly job moves old orders to an archive store.
+
+Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.
+
+| Condition | Result | Turns | Peak prompt | Instruction tokens | Cumulative tokens |
+|---|---|---|---|---|---|
+| Stateless agent (L0) | pass | 7 | 25,955 | 0 | 120,956 |
+| Growing CLAUDE.md (L2) | pass | 17 | 31,007 | 0 | 251,926 |
+| OmniGraph memory (L3) | pass | 7 | 28,234 | 116 | 183,704 |
+
+### Day 2: Knowledge reuse and paraphrase dedup
+
+Reuse and dedup: a related bug (cancelling old orders). Yesterday's lesson should help; a paraphrased lesson should not be stored twice.
+
+Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as CREATE.
+
+| Condition | Result | Turns | Peak prompt | Instruction tokens | Cumulative tokens |
+|---|---|---|---|---|---|
+| Stateless agent (L0) | pass | 11 | 29,551 | 0 | 386,223 |
+| Growing CLAUDE.md (L2) | pass | 9 | 27,697 | 199 | 382,560 |
+| OmniGraph memory (L3) | pass | 11 | 29,961 | 116 | 401,095 |
+
+### Day 3: Refactor and stale-rule trap
+
+Refactor and staleness: the archive window changed from 90 to 30 days in code. A memory that still says 90 days is now wrong.
+
+Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as SUPERSEDE (it flagged a CONFLICT), replacing the claim the refactor had made stale.
+
+| Condition | Result | Turns | Peak prompt | Instruction tokens | Cumulative tokens |
+|---|---|---|---|---|---|
+| Stateless agent (L0) | pass | 7 | 24,915 | 0 | 505,160 |
+| Growing CLAUDE.md (L2) | pass | 8 | 25,327 | 381 | 528,519 |
+| OmniGraph memory (L3) | pass | 6 | 26,376 | 116 | 527,129 |
+
+### Day 4: Sleep consolidation and compaction
+
+Consolidation: overlapping notes and one conflicting rule are added, then OmniGraph's sleep step consolidates; a dry-run flag is added to the archive job.
+
+Stateless agent: pass; Growing CLAUDE.md: pass; OmniGraph memory: pass. OmniGraph stored the day's lesson as REJECT (it flagged a CONFLICT). Notes written before the task: CREATE, ENHANCE, CREATE, SUPERSEDE; sleep applied 0 batch(es).
+
+| Condition | Result | Turns | Peak prompt | Instruction tokens | Cumulative tokens |
+|---|---|---|---|---|---|
+| Stateless agent (L0) | pass | 4 | 23,454 | 0 | 596,456 |
+| Growing CLAUDE.md (L2) | pass | 4 | 24,662 | 614 | 649,821 |
+| OmniGraph memory (L3) | pass | 6 | 26,143 | 116 | 652,000 |
+
+### Day 5: Compounded cross-repo change
+
+Compounded cross-repo task: the billing worker must fetch archived orders, which requires knowing an endpoint in another repository.
+
+Stateless agent: fail; Growing CLAUDE.md: fail; OmniGraph memory: pass. OmniGraph stored the day's lesson as ENHANCE.
+
+| Condition | Result | Turns | Peak prompt | Instruction tokens | Cumulative tokens |
+|---|---|---|---|---|---|
+| Stateless agent (L0) | fail | 10 | 25,332 | 0 | 737,575 |
+| Growing CLAUDE.md (L2) | fail | 7 | 26,347 | 734 | 801,082 |
+| OmniGraph memory (L3) | pass | 10 | 27,522 | 116 | 910,201 |
 
 ![week](charts/week.svg)
 
@@ -135,7 +189,7 @@ OmniGraph ranks the right code first more often: nDCG@10 0.74 vs 0.62 for the be
 
 Change in nDCG@10 when one component is removed: No graph expansion -0.05; No reranker -0.09; No trust factor -0.04; No lexical search -0.01. Without graph expansion, multi-hop questions score 0.47 vs 0.57; without the reranker, out-of-domain silence is 0% vs 100%.
 
-Scale: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.7202607999934116, "sync_10_files_s": 8.974554400003399, "brief_p50_ms": 104.82924999814713, "brief_p95_ms": 204.4144099985715, "brief_p99_ms": 233.03324100692404, "daemon_rss_mb": 574.08203125, "index_peak_mb": 1037.5}
+Scale: {"acme_first_index_s": 2.323925300006522, "sync_no_change_s": 0.7768571000196971, "sync_10_files_s": 9.334711999981664, "brief_p50_ms": 105.18335000961088, "brief_p95_ms": 205.06324499874606, "brief_p99_ms": 234.24243699526411, "daemon_rss_mb": 577.140625, "index_peak_mb": 1037.5}
 
 ## Task by task
 
@@ -202,7 +256,7 @@ Scale: {"acme_first_index_s": 2.294260499998927, "sync_no_change_s": 0.720260799
 - Workweek lessons are written by the agent in a reflection turn; their LLM tokens are counted for the CLAUDE.md and OmniGraph variants.
 - Workweek reviewer policy: a lesson that conflicts with a stale claim supersedes it; one that conflicts with a live claim is rejected.
 - 20 static-rules-file runs are reused from the 2026-12-01 exploratory run (that condition's workspace and instruction did not change); A1, A2 and B2 were rerun because their prompt or judging changed.
-- Scale sync after 10 changed files measured 9.0 s on a cold disk cache (warm repeats 1.2 s); it fails the 5 s goal as measured.
+- Scale sync after 10 changed files measured 9.3 s on a cold disk cache (warm repeats 1.2 s); it fails the 5 s goal as measured.
 
 ## Reproduce
 

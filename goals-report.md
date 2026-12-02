@@ -9,9 +9,9 @@
 | M1.review | pending | needs human | Fixture, keys and labelled sets reviewed by a human |
 | R1 | pass | 34/34 pass; known limitation UC06, UC24 | Scenario suite for the milestone's use cases |
 | R2 | pass | 22/22 pass | Invariant suite for the milestone's invariants |
-| P2.sync10 | FAIL | 8.975 | Sync after 10 changed files (scale) |
-| P2.sync0 | pass | 0.720 | Sync with no change (scale) |
-| P2.first | pass | 2.294 | Acme first index |
+| P2.sync10 | FAIL | 9.335 | Sync after 10 changed files (scale) |
+| P2.sync0 | pass | 0.777 | Sync with no change (scale) |
+| P2.first | pass | 2.324 | Acme first index |
 | Q1 | pass | 0.744; vs N2: diff +0.190, lower bound +0.090 (need > 0.05) | nDCG@10 on the golden set |
 | Q2 | pass | 0.869 | Recall@20 |
 | Q3 | pass | 0.847 | MRR |
@@ -19,7 +19,7 @@
 | Q5 | pass | 1.000 | Out-of-domain silence |
 | Q6.coverage | pass | 0.730 | Brief coverage at the default budget |
 | Q6.precision | pass | 0.483 | Brief precision at the default budget |
-| P4 | pass | 1655.800 | Brief size P95 within the default token budget |
+| P4 | pass | 1659.450 | Brief size P95 within the default token budget |
 | Q7 | pass | vs A1: diff +0.097, lower bound +0.017 (need > 0.0) | Graph expansion gain on the multi-hop subset |
 | Q8.reranker | pass | vs A2: diff +0.091, lower bound +0.030 (need > 0.0) | Simplicity gate: reranker |
 | Q8.trust | pending | vs A3: diff +0.007, lower bound +0.000 (need > 0.0); not gated: slice has 6 queries < 50 (PLAN 6.2) | Simplicity gate: trust factor |
@@ -33,9 +33,9 @@
 | L3.recall | pass | 1.000 | Impact recall on statically resolvable dependents |
 | L3.precision | pass | 1.000 | Impact precision |
 | L3.dynamic | pass | 1.000 | Dynamic sites listed under unknown coverage |
-| P1.p50 | pass | 104.829 | omni_brief latency P50 (scale) |
-| P1.p95 | pass | 204.414 | omni_brief latency P95 (scale) |
-| P3 | pass | 574.082 | Daemon memory after 1,000 briefs (scale) |
+| P1.p50 | pass | 105.183 | omni_brief latency P50 (scale) |
+| P1.p95 | pass | 205.063 | omni_brief latency P95 (scale) |
+| P3 | pass | 577.141 | Daemon memory after 1,000 briefs (scale) |
 | M4.holdout | pending | needs human | Holdout (Zeta) run by a human at M4 |
 | K1.logic | pass | 1.000 | Seeded logic edits stale their claims |
 | K1.reformat | pass | 0.000 | Seeded reformat-only edits do not stale claims |

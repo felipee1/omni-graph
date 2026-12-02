@@ -732,7 +732,7 @@ wheels = [
 
 [[package]]
 name = "omni-graph"
-version = "2.0.0.dev0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "filelock" },

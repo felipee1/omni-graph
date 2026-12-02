@@ -64,7 +64,7 @@ def arena_charts(arena: dict[str, Any]) -> dict[str, str]:
     kinds = (("input", "input_tokens"), ("cache write", "cache_creation_input_tokens"), ("cache read", "cache_read_input_tokens"),
              ("output", "output_tokens"), ("extraction LLM", "extraction_llm_tokens"))
     token_bars = [(cond(c), [(n, mean_of(arena["by_condition"][c], k)) for n, k in kinds],
-                   f"· {fmt(arena['by_condition'][c].get('cost_per_solved_usd'), 'usd')}/solved") for c in conditions]
+                   f"· {fmt(arena['by_condition'][c].get('cost_per_solved_usd'), 'usd3')}/solved") for c in conditions]
     return {"pass": grouped_bars("Share of runs solved, by task type (95% bootstrap interval)", groups, list(colors), passed, "pct", "solved", colors),
             "broke": grouped_bars("Runs that broke another repository's tests", groups, list(colors), broke, "pct", "runs with breakage", colors),
             "iterations": grouped_bars("Turns and tool calls per run", [m[0] for m in metrics], list(colors), turns, "count", "per run", colors),
@@ -110,7 +110,7 @@ def kpis(evidence: dict[str, Any]) -> list[tuple[str, str, str, str]]:
             delta_card(delta, "iterations", "Turns per run", "rel", False, "lower is better"),
             delta_card(delta, "peak_context_tokens", "Peak prompt size", "rel", False, "lower is better"),
             delta_card(delta, "total_tokens", "Total tokens per run", "rel", False, "lower is better · local indexing adds 0 LLM tokens"),
-            ("Cost per solved task", f"{fmt(cps[1], 'usd')} vs {fmt(cps[0], 'usd')}", "With vs Without · lower is better", cost_state),
+            ("Cost per solved task", f"{fmt(cps[1], 'usd3')} vs {fmt(cps[0], 'usd3')}", "With vs Without · lower is better", cost_state),
             ("Brief latency, 256k vectors", f"P95 {fmt(p95, 'int')} ms", f"goal ≤ 250 ms · daemon {fmt(perf.get('daemon_rss_mb'), 'int')} MB",
              "neutral" if p95 is None else "good" if p95 <= 250 else "bad")]
 
@@ -134,7 +134,7 @@ def condition_rows(arena: dict[str, Any]) -> list[list[str]]:
         rows.append([escape(cond(c)), str(s["runs"]), fmt(s["pass_rate"], "pct"), fmt(s["broke_rate"], "pct"), f"{mean_of(s, 'iterations'):.1f}",
                      fmt(mean_of(s, "peak_context_tokens"), "int"), fmt(tt["task_tokens_mean"], "int"), fmt(tt["task_plus_amortized_extraction_mean"], "int"),
                      fmt(tt["task_plus_full_extraction_mean"], "int"), fmt(mean_of(s, "extraction_local_tokens_indexed"), "int"),
-                     fmt(s["cost_total_usd"], "usd"), fmt(s["cost_per_solved_usd"], "usd")])
+                     fmt(s["cost_total_usd"], "usd"), fmt(s["cost_per_solved_usd"], "usd3")])
     return rows
 
 

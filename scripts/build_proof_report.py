@@ -24,12 +24,16 @@ from report_sections import (
     week_charts,
 )
 from report_text import (
+    DAY_TEXT,
     LATEST_CHANGES,
     TESTS_NOTE,
     bottom_line,
     callouts,
+    cond,
+    day_outcome,
     diagnosis,
     drivers,
+    fmt,
     hypothesis_card,
     not_tested,
     payoff,
@@ -139,8 +143,8 @@ def html(evidence: dict[str, Any], svgs: dict[str, str]) -> str:
     meta = (f"Commit {escape(evidence['commit'])} · generated {escape(evidence['generated_at'])} · API spend for these runs ${evidence['spent_usd']:.2f} · "
             f"engine results {escape(str(evidence['engine'].get('commit')))} · every number is computed from JSON/JSONL produced on this machine")
     return (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>OmniGraph v2: does it help an IDE agent?</title><style>{CSS}</style></head><body><nav>{nav}</nav><main>"
-            f"<h1>OmniGraph v2: does it help an IDE agent?</h1><p class='muted'>{meta}</p>{body}</main><script>{SCRIPT}</script></body></html>")
+            f"<title>OmniGraph: does it help an IDE agent?</title><style>{CSS}</style></head><body><nav>{nav}</nav><main>"
+            f"<h1>OmniGraph: does it help an IDE agent?</h1><p class='muted'>{meta}</p>{body}</main><script>{SCRIPT}</script></body></html>")
 
 
 def table_md(head: list[str], rows: list[list[str]]) -> str:
@@ -163,15 +167,22 @@ def plain_md(evidence: dict[str, Any]) -> str:
             f"{table_md(head, rows)}\n**In plain words:** {plain_words(evidence)}\n\n**Not tested yet:**\n\n{missing}\n")
 
 
+def week_day_md(day: str, entry: dict[str, Any]) -> str:
+    rows = [[cond(c), "pass" if entry[c]["passed"] else "fail", fmt(entry[c].get("iterations"), "int"), fmt(entry[c].get("peak_context_tokens"), "int"),
+             fmt(entry[c].get("instruction_tokens"), "int"), fmt(entry[c].get("cumulative_tokens_with_learning"), "int")] for c in ("L0", "L2", "L3") if c in entry]
+    return (f"### Day {day}: {str(entry.get('theme', '')).capitalize()}\n\n{DAY_TEXT.get(day, '')}\n\n{day_outcome(day, entry)}\n\n"
+            + table_md(["Condition", "Result", "Turns", "Peak prompt", "Instruction tokens", "Cumulative tokens"], rows))
+
+
 def markdown(evidence: dict[str, Any]) -> str:
     arena, week, notes = evidence["arena"], evidence["longitudinal"], callouts(evidence)
     rows, _ = task_rows(arena)
     hyp = [f"- **{h['id']} {'PASS' if h['pass'] else 'FAIL'}: {c['question']}** Rule: {c['rule']} With OmniGraph {c['c3']}; {c['baseline']} ({c['interval']}). {c['takeaway']}"
            for h in arena.get("hypotheses", []) for c in [hypothesis_card(h)]]
     days = week.get("days", {})
-    story = [f"- **Day {d}, {days[d].get('theme')}**: " + " ".join(strip_tags(storyboard({'days': {d: days[d]}})).split()) for d in sorted(days, key=int)]
+    story = [week_day_md(d, days[d]) for d in sorted(days, key=int)]
     cases = [f"- **{i['label']}, task {i['task']}**: {diagnosis(i)}" for i in evidence["receipts"]]
-    out = [f"# OmniGraph v2: does it help an IDE agent?\n\nCommit `{evidence['commit']}` · generated {evidence['generated_at']} · API spend ${evidence['spent_usd']:.2f}. "
+    out = [f"# OmniGraph: does it help an IDE agent?\n\nCommit `{evidence['commit']}` · generated {evidence['generated_at']} · API spend ${evidence['spent_usd']:.2f}. "
            "Every number is computed by `scripts/collect_evidence.py` from files produced on this machine; the interactive version is `reports/omni-empirical-proof.html`.\n",
            plain_md(evidence),
            "## Verdict\n\n" + table_md(["Measure", "Value", "Note", "Direction"], [list(k) for k in kpis(evidence)]),
@@ -182,7 +193,7 @@ def markdown(evidence: dict[str, Any]) -> str:
            + table_md(CONDITION_HEAD, [[strip_tags(c) for c in r] for r in condition_rows(arena)]),
            "## Hypotheses\n\n" + "\n".join(hyp),
            "\n## Tokens and context\n\n" + "\n\n".join(f"![{n}](charts/{n}.svg)\n\n{notes.get(n, '')}" for n in ("iterations", "context", "tokens")),
-           "\n## Five-day workweek\n\n" + "\n".join(story) + "\n\n" + "\n\n".join(f"![{n}](charts/{n}.svg)\n\n{notes.get(n, '')}" for n in ("week", "week_context")),
+           "\n## Five-day workweek\n\n" + "\n".join(story) + "\n" + "\n\n".join(f"![{n}](charts/{n}.svg)\n\n{notes.get(n, '')}" for n in ("week", "week_context")),
            "\n## Engine and scale\n\n" + "\n\n".join(f"![{n}](charts/{n}.svg)\n\n{notes.get(n, '')}" for n in ("retrieval", "ablation"))
            + "\n\nScale: " + json.dumps(evidence["engine"].get("perf")),
            "\n## Task by task\n\n" + table_md(TASK_HEAD, [[strip_tags(c) for c in r] for r in rows]),

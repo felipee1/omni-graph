@@ -1,51 +1,136 @@
-# OmniGraph v2
+# OmniGraph
 
-A local-first knowledge engine for IDE agents, served over MCP. It indexes code, cross-repo
-contracts, documents and learned knowledge into one SQLite file per environment and answers a
-budgeted pre-task brief. No API key is needed.
+**A local knowledge graph that gives IDE agents the right code, rules and team knowledge in one call.**
 
-Design: `docs/RFC.md`. Definition of done: `docs/PLAN.md`. Measurements and open questions:
-`docs/FINDINGS.md`.
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Local-first](https://img.shields.io/badge/runs-100%25%20local-6a4ce2)
+![MCP](https://img.shields.io/badge/protocol-MCP-black)
 
-## Install
+## The problem
 
-```powershell
-uvx omni-graph init              # downloads pinned models to ~/.omni-graph/models, checksums verified
-uvx --from omni-graph omni add path\to\repo-a path\to\repo-b --env work
+Coding agents are good at reading code, but they work blind across repository boundaries and forget everything
+between sessions:
+
+- They spend turns grepping for the producer of an event, the consumer of an API or the one rule that applies.
+- The gotcha a teammate (or the agent itself) learned yesterday is gone today.
+- The usual fix, a hand-written `CLAUDE.md`, grows every week, is pasted into every prompt, and is never checked
+  against the code it describes.
+
+## What OmniGraph does
+
+OmniGraph indexes your repositories, docs and team rules into a typed, versioned graph in one SQLite file per
+environment, and serves it to the agent over the Model Context Protocol (MCP). Before a task the agent calls
+`omni_brief` and gets a short Markdown brief: the rules that apply, the code locations, the contracts between services
+and the gotchas learned in earlier sessions. Everything runs on your CPU: no API key, no Docker, no cloud.
+
+## How it works
+
+```mermaid
+flowchart LR
+    R[Repos, docs, rules] --> X[Tree-sitter extraction<br/>+ local ONNX embeddings]
+    X --> G[(SQLite graph<br/>one file per environment)]
+    G --> L[Contracts and doc links<br/>Fellegi–Sunter, calibrated cross-encoder]
+    L --> G
+    G --> M[MCP tools<br/>omni_brief · omni_impact · omni_trace · omni_propose_knowledge]
+    M --> A[IDE agent]
+    A -- learned lessons, feedback --> G
 ```
 
-Or install the commands once with `uv tool install omni-graph`, then use `omni` directly.
+- **Hybrid retrieval.** BM25 and dense search fused with reciprocal rank fusion, a calibrated cross-encoder that
+  drops irrelevant items, and bounded personalised PageRank to reach callers, consumers and docs two hops away,
+  each with the exact path that explains why it is there.
+- **Knowledge that stays true.** Learned facts are anchored to code. When the anchored function's syntax tree changes,
+  the fact is marked stale instead of being served as current truth. Paraphrases are deduplicated with an NLI model.
+- **Sleep consolidation.** An offline pass merges duplicates and consolidates skills behind six gates (coverage,
+  faithfulness, consistency, grounding, history, size); every applied batch can be rolled back exactly.
+- **Isolation.** Each environment is its own SQLite file; nothing crosses environments, and `omni sql` is read-only.
 
-## Connect an IDE
+## Results
+
+All numbers were measured on one Windows machine with the benchmark in this repository. Details, methods and
+limitations are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) and the
+[full report](reports/EXECUTIVE_REPORT.md) (interactive version: `reports/omni-empirical-proof.html`, open it locally).
+
+| What | OmniGraph | Comparison |
+| --- | --- | --- |
+| Retrieval quality, nDCG@10 (golden set, test split) | **0.744** | Grep 0.622 · BM25 0.521 · naive RAG 0.554 |
+| Silence on questions the code cannot answer | **100%** | Grep 33% · BM25 50% · naive RAG 0% |
+| Brief latency at scale (30 repos, 2.2M lines of code, 256k vectors) | **P95 205 ms**, P50 105 ms | goal ≤ 250 ms |
+| Daemon memory at that scale | **577 MB** | goal ≤ 700 MB |
+| LLM tokens spent on indexing | **0** | tree-sitter and ONNX run locally |
+| Agent tasks solved (24 tasks, Claude Sonnet, same prompt and repos) | **83%** | no OmniGraph 79% · static `CLAUDE.md` 79% |
+| Model turns per task | **10.2** | 11.2 · 10.9 |
+| Cost per solved task | **$0.105** | $0.107 · $0.128 |
+| 5-day workweek (related tasks, knowledge carried between sessions) | **5 of 5 days** | stateless 4 of 5 · growing `CLAUDE.md` 4 of 5 |
+
+The agent runs are exploratory: one attempt per task, so the 4-point difference in tasks solved may be chance. The
+pre-registered three-attempt run is the next step ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
+
+## Quick start
+
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv tool install git+https://github.com/<your-username>/omni-graph   # installs the `omni` command
+omni init                                                            # writes config, downloads the local models
+omni add ~/code/orders-api ~/code/billing-worker --env work          # index repositories into one environment
+```
+
+Then point your IDE agent at the MCP server.
+
+**Claude Code**
+
+```bash
+claude mcp add omni -- omni mcp
+```
+
+**Cursor / VS Code** (`.cursor/mcp.json` or `.vscode/mcp.json`)
 
 ```json
-{"mcpServers": {"omni": {"command": "omni", "args": ["mcp"]}}}
+{ "mcpServers": { "omni": { "command": "omni", "args": ["mcp"] } } }
 ```
 
-The proxy starts the daemon on first use. Agents call `omni_brief` first, with the workspace path. The 11 tools and
-their parameters are listed in `TOOLS.md`, generated from the same models the daemon validates against.
+Add one line to your agent instructions so it asks first:
 
-## Commands
+> For cross-repo, multi-file, or unfamiliar tasks, call `omni_brief` once at the start with the workspace path.
 
-| Command | What it does |
+Keep the index fresh with `omni sync --env work` (unchanged files are skipped in about a second).
+
+## Instant team onboarding
+
+A senior developer (or a nightly CI job) exports the environment once; a newcomer imports it and is productive
+without re-indexing:
+
+```bash
+omni export --env work --out work.omni.db                      # snapshot; personal logs removed
+omni import work.omni.db --env work --repos-root ~/code         # remaps every project to the newcomer's clones
+```
+
+Projects the newcomer has not cloned stay queryable through the graph. `omni export --knowledge-only` writes a small
+JSONL pack of confirmed team knowledge instead. See [docs/TEAM_SHARING.md](docs/TEAM_SHARING.md).
+
+## Tools
+
+| Tool | Use |
 | --- | --- |
-| `omni sync --env work` | reconcile changed, renamed and deleted files |
-| `omni doctor --env work` | check the environment database |
-| `omni sql "SELECT ..." --env work` | read-only SQL for debugging (writes, `ATTACH` and `PRAGMA` writes are refused) |
-| `omni sleep --env work` | snapshot the database, propose merges and skill consolidations, apply only safe ones |
-| `omni rollback <batch> --env work` | restore the files and rows a batch changed |
-| `omni promote <id> --env work` | copy a claim, rule, skill or mode to `global/sources/` for every environment |
-| `omni tool omni_impact '{"target": "...", "workspace_path": "..."}'` | call any tool from the shell |
-| `omni bench --suites retrieval,brief` | run the benchmark |
-| `omni goals --milestone M7` | evaluate `goals.toml` |
+| `omni_brief` | Rules, skills, knowledge and code for a task, packed to a token budget |
+| `omni_search`, `omni_get`, `omni_read_symbol` | Find and read items and exact code spans |
+| `omni_impact`, `omni_trace` | Who breaks if this changes; how two things are connected |
+| `omni_propose_knowledge`, `omni_commit_knowledge` | Learn a fact with deduplication and conflict checks |
+| `omni_feedback`, `omni_review_queue` | Report wrong or missing items; review proposed merges |
 
-Each environment is one SQLite file under `~/.omni-graph/envs/`; nothing crosses between environments except files
-in `~/.omni-graph/global/sources/`.
+Full schemas: [docs/TOOLS.md](docs/TOOLS.md).
 
-## Develop
+## Documentation
 
-```powershell
-uv sync
-uv run pytest
-uv run omni goals --milestone M7
-```
+- [Architecture](docs/ARCHITECTURE.md): storage, ontology, extraction, linking, retrieval, knowledge and sleep.
+- [Algorithms and references](docs/ALGORITHMS_AND_REFERENCES.md): every formula, with the papers behind it.
+- [Experiments](docs/EXPERIMENTS.md): benchmark, baselines, ablations, scale, agent arena, workweek, reproduction.
+- [Team sharing](docs/TEAM_SHARING.md): export and import, shared rules and skills, privacy.
+- [Tools](docs/TOOLS.md): MCP tool schemas.
+- Engineering record: [design RFC](docs/RFC.md), [build plan](docs/PLAN.md), [findings log](docs/FINDINGS.md).
+
+## Contributing and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Released under the [MIT License](LICENSE).

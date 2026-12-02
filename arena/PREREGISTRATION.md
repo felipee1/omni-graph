@@ -6,6 +6,11 @@ before the first C3 run; its commit hash is then recorded with every result.
 Revised 2026-12-02 by human decision, before freezing, after the exploratory overnight run: every condition gets the
 same five-repository workspace, so the only independent variable is the knowledge layer; C1 is removed (C0 now has
 every repository open); H2 and H8 compare against C0 and C2. This deviates from the C0/C1 definitions in PLAN 7.
+A1's and A3's hidden checks follow Acme's additive-change rule (keep the old field, add the new one, move the
+consumers), recorded in `docs/FREEZE.md`.
+
+- Model ID: `<model-id>`
+- Frozen on: `<yyyy-mm-dd>` (commit hash recorded with every result line)
 
 ## Hypotheses (PLAN 7.4)
 
@@ -31,7 +36,7 @@ every repository open); H2 and H8 compare against C0 and C2. This deviates from 
   (`arena/run.py`). If the budget forces a cut, C2 is dropped first.
 - Success: every hidden test of the task passes (categories A, B, C, E). Category B success also
   requires zero rule-check findings. Category D: set F1 of key terms found in the final message,
-  explanations judged blind (PLAN 7.3).
+  explanations judged blind (PLAN 7.3) by a human, outside the harness.
 - "Breaks another repo": a hidden suite-pass test of a repository other than the task's home fails.
 
 ## Analysis
@@ -42,5 +47,6 @@ test on per-task differences. Every hypothesis is reported with its interval, pa
 
 ## Exclusions
 
-Runs are excluded only for infrastructure failures (harness crash, API outage) and are rerun. A run is
-never excluded because of its result.
+Runs are excluded only for infrastructure failures (harness crash, API outage, or the agent returning the
+account usage-limit message without working) and are rerun; the harness marks them `infrastructure_failure`
+with the reason. A run is never excluded because of its result.

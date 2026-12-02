@@ -88,6 +88,33 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-02 — v1.0.0 release preparation
+
+Human decision: publish as OmniGraph v1.0.0 (MIT). Version 1.0.0 with license, authors, keywords, classifiers and
+project URLs (GitHub placeholder); the wheel builds with `License-Expression: MIT`.
+- `omni export` / `omni import` (`sharing.py`): snapshot by online backup with `retrievals`, `retrieval_items` and
+  `jobs` removed and `VACUUM`; profile, model and export version in an `export_info` table (`meta.value` is
+  `INTEGER STRICT` and `schema.sql` is frozen for the scale cache); knowledge-only JSONL of active claims imported
+  through the write path; import refuses to overwrite without `--force`, refuses while the daemon runs, checks profile
+  and model, remaps registry and `projects.root_path`, leaves uncloned projects queryable, runs doctor. Tests named
+  under UC33 (no use case for sharing exists in PLAN): export keeps the graph and drops personal logs; import at new
+  paths passes doctor, answers brief and read_symbol, syncs in under 2 s with 0 changed files; uncloned projects
+  answer briefs and read_symbol returns not_found. `batches` and `feedback` are kept (rollback provenance and team
+  trust evidence).
+- Public docs: README rewritten (136 lines; README_MAX 180), `docs/ARCHITECTURE.md` (as built, with differences from
+  the RFC), `docs/ALGORITHMS_AND_REFERENCES.md` (formulas, 44 papers plus 7 specifications; MinHash and isotonic
+  calibration marked as specified but not used), `docs/EXPERIMENTS.md`, `docs/TEAM_SHARING.md`, `docs/TOOLS.md`
+  (points to the generated root TOOLS.md); `size_report.py` allows them. LICENSE, CONTRIBUTING, SECURITY, CHANGELOG,
+  pull request and issue templates. `omni_ingest_external` is documented as planned (it returns not_implemented).
+- Reports: workweek section of EXECUTIVE_REPORT.md rendered as Markdown (it concatenated HTML text), the static file
+  condition label fixed, cost per solved task shown to three decimals everywhere, "v2" labels replaced by OmniGraph.
+- Pre-registration: placeholders for model ID and freeze date, the A1/A3 additive checks, the usage-limit exclusion
+  rule and manual blind judging recorded; status left for the human to set to final.
+- Verification at 040d59e (bench and perf rerun, no API spend): ruff, mypy --strict, vulture, size, deps, comments,
+  frozen, test names clean. `omni goals --milestone M7`: passed 35, failed 1 (P2.sync10 9.3 s on the first cold sync
+  after the bench; 1.2 s warm; fixing it touches indexing modules, which this release must not change), pending 7,
+  blocked 1. Tests 62 passed, UC06 and UC24 failing as known limitations, 181 s. Perf: P1 105/205 ms, P3 577 MB.
+
 ### 2026-12-02 — Workweek L3 rerun after 422d239: day 5 green again
 
 L3 passes all five days (L0 and L2 rows unchanged; both still fail day 5); spend $0.56. In the day-5 brief the planted

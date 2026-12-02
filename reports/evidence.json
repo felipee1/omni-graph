@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-02T14:11:13",
- "commit": "422d239",
+ "generated_at": "2026-12-02T14:35:20",
+ "commit": "040d59e",
  "spent_usd": 11.808253,
  "window": [
   "2026-12-02T08:42:29",
@@ -25,8 +25,8 @@
  },
  "engine": {
   "source": "goals-m7-perf.json",
-  "commit": "8c540f7",
-  "date": "2026-12-02T01:36:14.219365+00:00",
+  "commit": "040d59e",
+  "date": "2026-12-02T17:27:57.815814+00:00",
   "machine": {
    "platform": "Windows-11-10.0.26300-SP0",
    "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
@@ -491,7 +491,7 @@
    }
   },
   "brief": {
-   "tokens_p95": 1655.8
+   "tokens_p95": 1659.45
   },
   "subsystems": {
    "linking": {
@@ -538,13 +538,13 @@
    }
   },
   "perf": {
-   "acme_first_index_s": 2.294260499998927,
-   "sync_no_change_s": 0.7202607999934116,
-   "sync_10_files_s": 8.974554400003399,
-   "brief_p50_ms": 104.82924999814713,
-   "brief_p95_ms": 204.4144099985715,
-   "brief_p99_ms": 233.03324100692404,
-   "daemon_rss_mb": 574.08203125,
+   "acme_first_index_s": 2.323925300006522,
+   "sync_no_change_s": 0.7768571000196971,
+   "sync_10_files_s": 9.334711999981664,
+   "brief_p50_ms": 105.18335000961088,
+   "brief_p95_ms": 205.06324499874606,
+   "brief_p99_ms": 234.24243699526411,
+   "daemon_rss_mb": 577.140625,
    "index_peak_mb": 1037.5
   },
   "index_memory_mb": {

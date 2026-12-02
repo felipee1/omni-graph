@@ -2,10 +2,10 @@ import json
 from typing import Any
 
 CATEGORIES = {"A": "Cross-repo changes", "B": "Rule compliance", "C": "Learned knowledge reuse", "D": "Architecture Q&A", "E": "Simple tasks"}
-CONDITIONS = {"C0": "Without OmniGraph", "C1": "All repos open (old design)", "C2": "Static rules file (CLAUDE.md)", "C3": "With OmniGraph"}
+CONDITIONS = {"C0": "Without OmniGraph", "C1": "All repos open (old design)", "C2": "Static CLAUDE.md file", "C3": "With OmniGraph"}
 WEEK = {"L0": "Stateless agent", "L2": "Growing CLAUDE.md", "L3": "OmniGraph memory"}
-SYSTEMS = {"N0": "N0 (Grep)", "N1": "N1 (BM25)", "N2": "N2 (Naive RAG)", "v2": "v2 (OmniGraph)"}
-ABLATIONS = {"v2": "Full v2", "A1": "No graph expansion", "A2": "No reranker", "A3": "No trust factor", "A4": "No lexical search"}
+SYSTEMS = {"N0": "N0 (Grep)", "N1": "N1 (BM25)", "N2": "N2 (Naive RAG)", "v2": "OmniGraph"}
+ABLATIONS = {"v2": "Full OmniGraph", "A1": "No graph expansion", "A2": "No reranker", "A3": "No trust factor", "A4": "No lexical search"}
 HYPOTHESES = {
     "H1": ("Does OmniGraph make cross-repo changes succeed more often?", "Cross-repo tasks solved: With OmniGraph at least 25 points above Without, and the 95% lower bound above 0.", "pct"),
     "H2": ("Is OmniGraph at least as good as a static rules file for cross-repo changes?", "Cross-repo tasks solved: With OmniGraph minus Static rules file, 95% lower bound above −5 points.", "pct"),
@@ -33,6 +33,8 @@ def fmt(value: Any, kind: str = "num") -> str:
         return f"{value * 100:.0f}%"
     if kind == "pp":
         return f"{value * 100:+.0f} points"
+    if kind == "usd3":
+        return f"${value:.3f}"
     if kind == "usd":
         return f"${value:.2f}"
     if kind == "rel":
@@ -83,7 +85,7 @@ def bottom_line(evidence: dict[str, Any]) -> list[str]:
     lines.append(f"Overall, With OmniGraph solved {fmt(b['pass_rate'], 'pct')} of runs vs {fmt(a['pass_rate'], 'pct')} Without"
                  + (f" and {fmt(static['pass_rate'], 'pct')} with a static rules file" if static else "")
                  + f"; it used {fmt(mean_of(b, 'total_tokens') / max(1.0, mean_of(a, 'total_tokens')) - 1, 'rel')} tokens per run and cost "
-                 f"{fmt(b.get('cost_per_solved_usd'), 'usd')} per solved task vs {fmt(a.get('cost_per_solved_usd'), 'usd')}.")
+                 f"{fmt(b.get('cost_per_solved_usd'), 'usd3')} per solved task vs {fmt(a.get('cost_per_solved_usd'), 'usd3')}.")
     return lines
 
 
@@ -230,8 +232,8 @@ def arena_callouts(evidence: dict[str, Any]) -> dict[str, str]:
             "iterations": f"Lower is better. With OmniGraph the agent took {mean_of(b, 'iterations'):.1f} turns per run (Without {mean_of(a, 'iterations'):.1f}) and "
                           f"made {mean_of(b, 'exploration_tool_calls'):.1f} Grep/Glob/Read calls (Without {mean_of(a, 'exploration_tool_calls'):.1f}).",
             "tokens": f"Lower is better. Most tokens are cached re-reads of the conversation. Per run: {mean_of(a, 'total_tokens'):,.0f} Without vs "
-                      f"{mean_of(b, 'total_tokens'):,.0f} With OmniGraph; cost per solved task {fmt(a.get('cost_per_solved_usd'), 'usd')} vs "
-                      f"{fmt(b.get('cost_per_solved_usd'), 'usd')}. Local indexing adds 0 LLM tokens."}
+                      f"{mean_of(b, 'total_tokens'):,.0f} With OmniGraph; cost per solved task {fmt(a.get('cost_per_solved_usd'), 'usd3')} vs "
+                      f"{fmt(b.get('cost_per_solved_usd'), 'usd3')}. Local indexing adds 0 LLM tokens."}
     curves = arena.get("context_curves", {})
     if curves.get("C0") and curves.get("C3"):
         text["context"] = (f"Each point is the prompt size on that turn. With OmniGraph starts at {curves['C3'][0]['mean']:,.0f} tokens vs "
