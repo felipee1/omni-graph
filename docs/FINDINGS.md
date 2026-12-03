@@ -109,6 +109,32 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-03 — v1.2 scale rebuild and verification (4E)
+
+One cold rebuild of the 256k scale build at 589c04b (`scale-en-4760fd5842f6b130`, extractor version 3, migration 4),
+then every bench suite (mutation blocked: nightly) and `omni goals --milestone M7`.
+
+| Measure (256k chunks, 30 repos, this machine) | Before | After | Target |
+| --- | --- | --- | --- |
+| Cold extract + embed | ~29 min | 17.9 min (1.6×) | ≥ 2.5×: missed |
+| Cold `link_docs` | ~20 min (1,219 s) | 1.9 min (116.5 s, 10.5×) | ≥ 4×: met |
+| Total cold index | ~49 min | 20.8 min (1,251 s, 2.35×) | — |
+| Peak RAM while indexing | 1,037 MB | 944 MB | ≤ 1,050 MB: met |
+| `sync_no_change` | 0.72 s | 0.62–0.67 s | — |
+| `sync_10_files` | 8.97–9.3 s first, 1.2 s repeated | 1.11–1.66 s first after build; 83 MB read (was 347 MB) | ≤ 5.0 s: met |
+| `omni_brief` P50 / P95 / P99 | 105 / 204 / – ms | 115 / 212–214 / 242–245 ms | P95 ≤ 250 ms: met |
+| Daemon RSS after 1,000 briefs | 574 MB | 578–579 MB | ≤ 600 MB: met |
+
+Extract plus embed missed the 2.5× target: the embedder is about 95% of that phase and batch 8 gave 1.6× end to end
+(1.8× in isolation). Further gains need a smaller or quantised embedding model, which changes retrieval quality and
+is a human decision. The `sync_10_files` figures are the first changed sync right after the build, not a forced cold
+OS cache (not possible from here on Windows); the bytes read fell 4×, which is what a cold cache pays for.
+`omni goals --milestone M7`: passed 36, failed 0, pending 7 (C1.platforms, M1.review, Q8.trust, Q8.lexical, L1.recall,
+L1.ece, M4.holdout), blocked 1 (C2 mutation, nightly). P2.sync10 passes for the first time. R1 34/34 with the known
+UC06 and UC24; tests 88 passed, 2 known failures. Q1 0.747, Q2 0.869, Q3 0.847, Q4 1.00, Q5 1.00, L1 precision 1.00,
+L2 1.00 / 1.00 / 0 decoys, K1–K4 pass. Pending for the human: macOS and Linux CI (grammar wheels unverified there),
+the existing review and holdout items, and whether to try a smaller embedder for the remaining cold-index target.
+
 ### 2026-12-03 — v1.2 step 6: six languages through one LangSpec extractor, gRPC contracts
 
 - `tree-sitter-language-pack` 1.28.1 resolves with `tree-sitter` 0.27.0 but ships no grammars: it downloads native

@@ -21,6 +21,19 @@ All notable changes to this project are documented here. The format follows
   projects once per project (6x faster at 256k chunks); schema migration 4 adds covering indexes so a changed sync
   reads 83 MB instead of 347 MB at 30 repositories. Extractor version 3: existing environments re-extract on the next sync.
 
+### Performance
+
+| Measure (256k chunks, 30 repos, this machine) | Before | After | Target |
+| --- | --- | --- | --- |
+| Cold extract + embed | ~29 min | 17.9 min (1.6×) | ≥ 2.5×: missed |
+| Cold `link_docs` | ~20 min (1,219 s) | 1.9 min (116.5 s, 10.5×) | ≥ 4×: met |
+| Total cold index | ~49 min | 20.8 min (1,251 s, 2.35×) | — |
+| Peak RAM while indexing | 1,037 MB | 944 MB | ≤ 1,050 MB: met |
+| `sync_no_change` | 0.72 s | 0.62–0.67 s | — |
+| `sync_10_files` | 8.97–9.3 s first, 1.2 s repeated | 1.11–1.66 s first after build; 83 MB read (was 347 MB) | ≤ 5.0 s: met |
+| `omni_brief` P50 / P95 / P99 | 105 / 204 / – ms | 115 / 212–214 / 242–245 ms | P95 ≤ 250 ms: met |
+| Daemon RSS after 1,000 briefs | 574 MB | 578–579 MB | ≤ 600 MB: met |
+
 ### Known limitations
 
 - gRPC message-field containment is not scored yet: gRPC links use service and method.
