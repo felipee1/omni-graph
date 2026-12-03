@@ -1,6 +1,6 @@
 [project]
 name = "omni-graph"
-version = "1.1.0.dev0"
+version = "1.2.0.dev0"
 description = "Local-first knowledge graph for IDE agents, served over MCP."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -33,6 +33,22 @@ dependencies = [
     "tree-sitter>=0.27.0",
     "tree-sitter-python>=0.25.0",
     "tree-sitter-typescript>=0.23.2",
+]
+
+[project.optional-dependencies]
+go = ["tree-sitter-go>=0.25.0"]
+java = ["tree-sitter-java>=0.23.5"]
+kotlin = ["tree-sitter-kotlin>=1.1.0"]
+csharp = ["tree-sitter-c-sharp>=0.24.0"]
+cpp = ["tree-sitter-cpp>=0.23.4"]
+rust = ["tree-sitter-rust>=0.24.2"]
+langs = [
+    "tree-sitter-go>=0.25.0",
+    "tree-sitter-java>=0.23.5",
+    "tree-sitter-kotlin>=1.1.0",
+    "tree-sitter-c-sharp>=0.24.0",
+    "tree-sitter-cpp>=0.23.4",
+    "tree-sitter-rust>=0.24.2",
 ]
 
 [project.urls]

@@ -69,8 +69,12 @@ Predicates (each with domain, range, direction and per-intent weights): `contain
 
 - **Scan.** Each sync walks the registered roots; a file whose size and mtime are unchanged is skipped, otherwise its
   content hash decides.
-- **Extractors.** Python and TypeScript through tree-sitter (symbols, calls, imports, decorators, routes, env reads);
-  Markdown (sections, front matter, rules, skills, claims); configuration (YAML, `.env`, JSON, OpenAPI operations).
+- **Extractors.** Python and TypeScript/JavaScript through tree-sitter (symbols, calls, imports, decorators, routes,
+  env reads). Go, Java, Kotlin, C#, C++ and Rust through one table-driven extractor (`extract/generic.py`, one
+  `LangSpec` per language in `extract/langs.py`): symbols, spans, calls, imports, annotations, base types and a
+  comment-insensitive AST hash. Their grammars are optional extras loaded lazily; a missing or ABI-incompatible
+  grammar skips those files and `omni doctor` reports it under `grammars`. Markdown (sections, front matter, rules,
+  skills, claims); configuration (YAML, `.env`, JSON, OpenAPI operations in JSON or YAML); `.proto` services.
 - **Reconciliation** (`reconcile.py`) diffs each unit's new extraction against stored nodes by canonical key: unchanged
   nodes keep their revision, changed ones get a new revision, missing ones are tombstoned, renames are detected by
   content hash. Each node keeps an AST hash; a change in the AST hash of an anchored symbol marks the claims about it
@@ -103,7 +107,10 @@ Predicates (each with domain, range, direction and per-intent weights): `contain
 
 ## 5. Linking
 
-**Cross-repo contracts.** HTTP routes and clients, and Kafka producers and consumers, become mentions. A provider and a
+**Cross-repo contracts.** HTTP routes and clients, Kafka producers and consumers, and gRPC servers and stubs become
+mentions (`grpc:<package.Service>/<Method>`, named from the `.proto`; gRPC mentions that match no rpc of a spec and no
+other side are dropped). Every operation of an active OpenAPI spec and every rpc of a `.proto` is a contract with a
+`specifies` edge from its section, kept while the spec is active. A provider and a
 consumer are matched with Fellegi–Sunter log-odds over value, broker, schema, method and naming features, fitted by
 MAP-EM on the labelled set, with κ = 0.85 damping when the broker is unresolved. Link at P ≥ 0.80, candidate between
 0.40 and 0.80. Mentions are cached per file in `unit_mentions`.

@@ -3,6 +3,28 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - Unreleased
+
+### Added
+
+- Go, Java, Kotlin, C#, C++ and Rust: symbols, calls, imports (Go packages, JVM packages, C++ local includes, Rust
+  `crate::` paths), annotations, base types and comment-insensitive AST hashes through one table-driven extractor.
+  Grammars are optional extras (`langs`, or `go`, `java`, `kotlin`, `csharp`, `cpp`, `rust`); `omni doctor` reports them.
+- JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`) through the TypeScript extractor; minified `*.min.*` files are skipped.
+- gRPC contracts from `.proto` files: servers and stubs in every supported language link to `grpc:<pkg.Service>/<Method>`.
+- HTTP routes and clients in the new languages (Spring, ASP.NET, Ktor, net/http, gin/chi/echo, axum, actix).
+- OpenAPI operations (local or external, JSON or YAML) are `http:` contracts with `specifies` edges.
+
+### Changed
+
+- Faster indexing: embedder batch 8 (1.8x the throughput of 32 on a 6-core CPU); `link_docs` computes related
+  projects once per project (6x faster at 256k chunks); schema migration 4 adds covering indexes so a changed sync
+  reads 83 MB instead of 347 MB at 30 repositories. Extractor version 3: existing environments re-extract on the next sync.
+
+### Known limitations
+
+- gRPC message-field containment is not scored yet: gRPC links use service and method.
+
 ## [1.1.0] - Unreleased
 
 ### Added
@@ -56,5 +78,6 @@ First public release.
 - At 30 repositories, the first sync after 10 changed files can take about 9 s on a cold disk cache (1.2 s warm).
 - Ingesting external documents and URLs (`omni_ingest_external` in the RFC) is deferred to v1.1.
 
-[1.1.0]: https://github.com/<your-username>/omni-graph/compare/v1.0.0...HEAD
+[1.2.0]: https://github.com/<your-username>/omni-graph/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/<your-username>/omni-graph/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/<your-username>/omni-graph/releases/tag/v1.0.0

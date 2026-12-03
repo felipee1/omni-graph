@@ -19,6 +19,7 @@ from omni.link.mentions import (
     registry_topics,
     resolve_expression,
 )
+from omni.link.polyglot import GENERIC, canonical_grpc, grpc_mentions, http_mentions
 from omni.records import EdgeDraft, NodeDraft
 from omni.store import tombstone
 
@@ -100,7 +101,9 @@ def unit_mentions(unit: str, locator: str, project: str, refs: dict[str, Any], v
         found += [Mention(side, "kafka", key, unit, project, topic, source=source) for topic, source in topics]
         for topic, source, handler in registry_topics(symbol.get("entries", {}), values):
             found.append(Mention("consumer", "kafka", handler_key(project, locator, refs, handler), unit, project, topic, source=source))
-    return found
+    if refs.get("language") in GENERIC:
+        found += http_mentions(unit, locator, project, refs)
+    return found + grpc_mentions(unit, locator, project, refs)
 
 
 def handler_key(project: str, locator: str, refs: dict[str, Any], handler: str) -> str:
@@ -174,7 +177,7 @@ def consumer_reads(db: sqlite3.Connection, mention: Mention, refs_by_key: dict[s
 
 
 def contract_key(mention: Mention) -> str:
-    return f"http:{mention.method}:{mention.value}" if mention.family == "http" else f"kafka:{mention.value}"
+    return f"http:{mention.method}:{mention.value}" if mention.family == "http" else f"{mention.family}:{mention.value}"
 
 
 def score(db: sqlite3.Connection, mentions: list[Mention], reads: dict[str, list[str]]) -> list[dict[str, Any]]:
@@ -208,13 +211,15 @@ def contract_draft(key: str, providers: list[Mention], consumers: list[Mention],
 
 def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[EdgeDraft]], list[dict[str, Any]], list[tuple[str, ...]]]:
     mentions, reads, fresh = collect(db)
+    operations = spec_operations(db)
+    mentions = canonical_grpc(mentions, {key for _, _, key in operations})
     pairs = score(db, mentions, reads)
     edges: dict[str, list[EdgeDraft]] = {}
     members: dict[str, tuple[list[Mention], list[Mention]]] = {}
     for provider in (m for m in mentions if m.side == "provider"):
         key = contract_key(provider)
         members.setdefault(key, ([], []))[0].append(provider)
-        predicate = "exposes" if provider.family == "http" else "produces"
+        predicate = "exposes" if provider.family in {"http", "grpc"} else "produces"
         edges.setdefault(provider.unit, []).append(EdgeDraft(src=provider.symbol, dst=key, predicate=predicate, method="contracts:extract",
                                                              producer="contracts", p=0.95, detail={"source": provider.source}))
     candidates = []
@@ -231,7 +236,7 @@ def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[E
         edges.setdefault(consumer.unit, []).append(EdgeDraft(src=consumer.symbol, dst=key, predicate="consumes", method=method,
                                                              producer="contracts", p=p, detail=detail | {"source": consumer.source}))
     specs: dict[str, list[str]] = {}
-    for _, section, key in spec_operations(db):
+    for _, section, key in operations:
         specs.setdefault(key, []).append(section)
         members.setdefault(key, ([], []))
     drafts = {key: contract_draft(key, providers, consumers, specs.get(key, [])) for key, (providers, consumers) in members.items()}
@@ -240,7 +245,8 @@ def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[E
 
 def spec_operations(db: sqlite3.Connection) -> list[tuple[str, str, str]]:
     rows = db.execute("SELECT id, refs FROM extraction_units WHERE state = 'active' AND role = 'config' AND refs LIKE '%operations%'")
-    return [(unit, op["section"], f"http:{op['method']}:{normal_route(op['route'])}") for unit, refs in rows for op in json.loads(refs).get("operations", [])]
+    return [(unit, op["section"], op.get("contract") or f"http:{op['method']}:{normal_route(op['route'])}")
+            for unit, refs in rows for op in json.loads(refs).get("operations", [])]
 
 
 def spec_edges(db: sqlite3.Connection) -> dict[str, list[EdgeDraft]]:

@@ -1,12 +1,15 @@
 import posixpath
 import sqlite3
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 from omni.records import EdgeDraft
 
 PRECISION = {"resolver:import": 0.95, "resolver:local": 0.93, "resolver:member": 0.80, "resolver:unique_name": 0.65}
+JVM = {"java", "kotlin"}
+GENERIC = JVM | {"go", "csharp", "cpp", "rust"}
 TS_SUFFIXES = ("", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", "/index.ts", "/index.tsx", "/index.js", "/index.jsx")
 
 
@@ -16,9 +19,15 @@ class SymbolTable:
     files: dict[tuple[str, str], dict[str, str]] = field(default_factory=lambda: defaultdict(dict))
     modules: dict[str, tuple[str, str]] = field(default_factory=dict)
     short: dict[str, dict[str, list[str]]] = field(default_factory=lambda: defaultdict(lambda: defaultdict(list)))
+    names: dict[str, list[tuple[str, str]]] = field(default_factory=lambda: defaultdict(list))
 
 
 def module_names(path: str) -> list[str]:
+    if path.endswith((".java", ".kt")):
+        stem = path.rsplit(".", 1)[0]
+        for root in ("/java/", "/kotlin/"):
+            stem = stem.split(root, 1)[-1]
+        return [stem.replace("/", ".")]
     if not path.endswith(".py"):
         return []
     dotted = path[:-3].replace("/", ".").removesuffix(".__init__")
@@ -35,6 +44,9 @@ def load_table(db: sqlite3.Connection) -> SymbolTable:
         if kind == "file":
             for name in module_names(path):
                 table.modules[name] = (project, path)
+            table.names[posixpath.basename(path)].append((project, path))
+            if path.endswith(".go"):
+                table.names[posixpath.basename(posixpath.dirname(path)) + "/"].append((project, path))
             continue
         table.files[(project, path)][qualified] = subtype
         if subtype in {"function", "method", "class"}:
@@ -52,13 +64,33 @@ class FileResolver:
         found = f"{project}:{path}#{qualified}"
         return found if found in self.table.keys else None
 
+    def located(self, name: str, match: Callable[[str], bool]) -> list[tuple[str, str]]:
+        return sorted(((p, f) for p, f in self.table.names.get(name, []) if match(f)), key=lambda item: item[0] != self.project)
+
+    def package(self, module: str) -> list[tuple[str, str]]:
+        return self.located(module.rsplit("/", 1)[-1] + "/", lambda f: module == posixpath.dirname(f) or module.endswith("/" + posixpath.dirname(f)))
+
+    def rust_file(self, module: str) -> tuple[str, str] | None:
+        head, *parts = module.split(".")
+        roots = {"crate": self.path.split("src/", 1)[0] + "src" if "src/" in self.path else posixpath.dirname(self.path),
+                 "self": posixpath.dirname(self.path), "super": posixpath.dirname(posixpath.dirname(self.path))}
+        base = posixpath.join(roots[head], *parts) if head in roots and parts else ""
+        return next(((self.project, base + s) for s in (".rs", "/mod.rs") if base and f"{self.project}:{base}{s}" in self.table.keys), None)
+
     def module_file(self, module: str) -> tuple[str, str] | None:
-        if self.refs.get("language") == "typescript":
+        language = self.refs.get("language")
+        if language == "typescript":
             base = posixpath.normpath(posixpath.join(posixpath.dirname(self.path), module))
             for suffix in TS_SUFFIXES:
                 if (self.project, base + suffix) in self.table.files or f"{self.project}:{base + suffix}" in self.table.keys:
                     return self.project, base + suffix
             return None
+        if language == "cpp":
+            return next(iter(self.located(posixpath.basename(module), lambda f: f == module or f.endswith("/" + module))), None)
+        if language == "rust":
+            return self.rust_file(module)
+        if language == "go":
+            return next(iter(self.package(module)), None)
         return self.table.modules.get(module)
 
     def imported(self, name: str, rest: str) -> str | None:
@@ -66,14 +98,23 @@ class FileResolver:
         if target is None:
             return None
         module, _, original = target.partition(":")
+        language = self.refs.get("language")
         if original in {"", "*"}:
+            if language == "go":
+                return next((k for p, f in self.package(module) if (k := self.key(p, f, rest))), None) if rest else None
             where = self.module_file(module)
             return self.key(*where, rest) if where and rest else None
         where = self.module_file(module)
-        if where is None and self.refs.get("language") == "python":
+        if where is None and language == "python":
             where = self.table.modules.get(f"{module}.{original}")
             return self.key(*where, rest) if where and rest else None
+        where = where or (self.table.modules.get(f"{module}.{original}") if language in JVM else None)
         return self.key(*where, f"{original}.{rest}" if rest else original) if where else None
+
+    def sibling(self, kind: str, rest: str) -> str | None:
+        classes = [k for k in self.table.short[self.project].get(kind, []) if k.endswith("#" + kind)]
+        project, _, path = classes[0].split("#")[0].partition(":") if len(classes) == 1 else ("", "", "")
+        return self.key(project, path, f"{kind}.{rest}") if project else None
 
     def typed(self, symbol: dict[str, Any], name: str, rest: str) -> str | None:
         kind = symbol.get("params", {}).get(name) or self.refs.get("assigns", {}).get(name)
@@ -82,7 +123,8 @@ class FileResolver:
         kind = kind.split("[")[0].split("|")[0].strip()
         if kind in self.local:
             return self.key(self.project, self.path, f"{kind}.{rest}")
-        return self.imported(kind, rest)
+        found = self.imported(kind, rest)
+        return self.sibling(kind, rest) if found is None and self.refs.get("language") in GENERIC else found
 
     def resolve(self, symbol_name: str, symbol: dict[str, Any], callee: str) -> tuple[list[str], str]:
         head, _, rest = callee.removeprefix("this.").removeprefix("self.").partition(".")

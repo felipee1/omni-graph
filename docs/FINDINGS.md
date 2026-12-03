@@ -109,6 +109,30 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-03 — v1.2 step 6: six languages through one LangSpec extractor, gRPC contracts
+
+- `tree-sitter-language-pack` 1.28.1 resolves with `tree-sitter` 0.27.0 but ships no grammars: it downloads native
+  parsers into `%LOCALAPPDATA%` on first use (`DownloadManager`, `downloaded_languages()` empty after install). That
+  breaks offline indexing and pulls unpinned native code at run time, so the fallback was taken: individual wheels,
+  all of which install and load on Python 3.12 / Windows (go 0.25.0, java 0.23.5, kotlin 1.1.0, c-sharp 0.24.0,
+  cpp 0.23.4, rust 0.24.2; ABI 14–15). Extras `go`, `java`, `kotlin`, `csharp`, `cpp`, `rust` and `langs`; CI runs
+  `uv sync --all-extras`. Loading catches `ImportError`, `ValueError` and `AttributeError`; UC37 hides one grammar in a
+  real CLI subprocess and checks the files are skipped and `omni doctor` reports it.
+- `extract/langs.py` (one `LangSpec` per language) and `extract/generic.py`; `python.py` and `typescript.py` untouched.
+  `.proto` is parsed without a grammar (`extract/proto.py`): each rpc is a spec operation like an OpenAPI operation.
+  Resolver: JVM class files as modules, C++ includes by path suffix, Go packages by directory, Rust `crate::`/`self::`/
+  `super::` paths, same-project classes for typed fields; Python and TypeScript resolution unchanged.
+- Contracts (`link/polyglot.py`): HTTP routes and clients for the new languages only (Python/TS mentions unchanged);
+  gRPC servers (generated base classes) and stubs (generated constructors) in every language, kept only when they
+  match a spec rpc or the other side, then scored by the same Fellegi–Sunter tables. Not done: message-field
+  containment for gRPC (needs generated-accessor reads); queues (cut by decision).
+- `SRC_MAX` not raised: src is 6,795 lines, under 7,000. EXTRACTOR_VERSION 2 → 3.
+- Polyglot fixture: 4 gRPC consumers and 2 servers across Go, Java, Kotlin, C#, C++, Rust; 7 HTTP providers;
+  decoys (`stub.withDeadlineAfter`, an unprovided `/v1/orders/archive`, a Go helper method) link nothing.
+  Staleness: formatting and comment edits keep claims in all six languages; logic edits stale all six.
+- Acme bench identical to step 5 (every goal value unchanged). Tests 88 passed, 2 known failures (UC06, UC24).
+  ruff, mypy --strict, vulture, size, deps (26 declared), frozen, no-comments, fixture names, test names: clean.
+
 ### 2026-12-03 — v1.2 steps 4–5: JavaScript, OpenAPI specs as contracts (item 17)
 
 - JavaScript `.js`, `.jsx`, `.mjs`, `.cjs` go through the unchanged TypeScript extractor with the TSX grammar (JSX

@@ -77,6 +77,13 @@ omni init                                                            # writes co
 omni add ~/code/orders-api ~/code/billing-worker --env work          # index repositories into one environment
 ```
 
+Python, TypeScript and JavaScript work out of the box. For Go, Java, Kotlin, C#, C++ and Rust install the grammars
+with the `langs` extra (or one extra per language: `go`, `java`, `kotlin`, `csharp`, `cpp`, `rust`):
+
+```bash
+uv tool install "omni-graph[langs] @ git+https://github.com/<your-username>/omni-graph"
+```
+
 Then point your IDE agent at the MCP server.
 
 **Claude Code**

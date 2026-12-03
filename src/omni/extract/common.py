@@ -6,7 +6,7 @@ from tree_sitter import Node
 from omni.records import EdgeDraft, NodeDraft
 
 Counter = Callable[[str], int]
-COMMENTS = {"comment", "line_comment", "block_comment"}
+COMMENTS = {"comment", "line_comment", "block_comment", "multiline_comment"}
 SYMBOL_PRIOR = (0.99, 50.0)
 
 

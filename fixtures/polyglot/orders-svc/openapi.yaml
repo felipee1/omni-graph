@@ -19,3 +19,7 @@ paths:
               properties:
                 amount_cents: {type: integer}
                 reason: {type: string}
+  /v1/orders/{orderId}/notes:
+    get:
+      operationId: listOrderNotes
+      summary: Internal notes attached to an order

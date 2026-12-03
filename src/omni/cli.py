@@ -109,9 +109,10 @@ def promote_command(service: Any, args: argparse.Namespace) -> Any:
 def doctor_command(service: Any, args: argparse.Namespace) -> Any:
     from omni.autosync import pending_embed
     from omni.doctor import run_doctor
+    from omni.extract.langs import grammars
 
     missing, queued = pending_embed(service.db(args.env), service.model_id)
-    return {"env": args.env, "findings": run_doctor(service, args.env), "pending_embed": missing if queued else 0}
+    return {"env": args.env, "findings": run_doctor(service, args.env), "pending_embed": missing if queued else 0, "grammars": grammars()}
 
 
 def export_command(service: Any, args: argparse.Namespace) -> Any:
