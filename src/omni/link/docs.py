@@ -160,7 +160,8 @@ class Linker:
         if hits is None:
             return found
         linked = {e.dst for e in found}
-        self.related.setdefault(project, related_projects(self.db, project))
+        if project not in self.related:
+            self.related[project] = related_projects(self.db, project)
         cards = candidate_cards(self.db, hits, self.related[project])
         for target, p in score_section(section, [c for c in cards if c[0] not in linked], self.scorer, self.params):
             if p >= self.params["tau_hi"]:

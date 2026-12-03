@@ -109,6 +109,23 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-03 — v1.2 steps 2–3: embedder batch 8, `related_projects` cached, schema migration 4
+
+Human decisions: no windowed rewrite of `reconcile.py` (per-file resumability kept); no cross-encoder batching or
+cosine floor.
+- Embedder default batch 32 → 8. Vectors depend slightly on batch composition at every batch size (the quantised
+  model): mean cosine to unbatched vectors 0.99766 at batch 8, 0.99756 at batch 32, so stored vectors stay valid.
+- `Linker.section` computes `related_projects` once per project (was once per section). `link_docs` on the 1/25
+  slice: 58.6 s → 9.6 s (27.9 → 4.6 ms per section; about 3.9 min for all 51,000 sections).
+- Migration 4: covering indexes `edge_evidence(producer, unit_id)` and
+  `nodes(kind, state, project_id, subtype, canonical_key)`. Changed 10-file sync on the 256k build: bytes read
+  347 → 83 MB (`link_contracts` 238 → 32 MB, `load_table` 80 → 22 MB), warm 0.90 → 0.63 s in process. The remaining
+  ~50 MB are `resolve_changes` reading the active code units and their refs. Cold timing waits for the final rebuild.
+- Bench on Acme, before → after: Q1 nDCG@10 0.744 → 0.743 (265 per-query values moved both ways, 122 up and 143 down),
+  Q2 0.869 and Q3 0.847 unchanged, L1 precision 1.00 and recall 0.667 unchanged (ECE 0.137 → 0.136), L2 1.00 / 1.00 /
+  0 decoys unchanged; every goal keeps its status. Tests: 81 passed, 2 failed (known UC06 and UC24), 184 s (was 257 s).
+  ruff, mypy --strict, vulture, size (6,361), deps, frozen, no-comments, test names: clean.
+
 ### 2026-12-03 — v1.2 step 1 (4A): cold indexing and sync profile, before any change
 
 Human decisions for v1.2: order 4A profile → 4B windowed indexing → 4C `link_docs` → JS through the TypeScript

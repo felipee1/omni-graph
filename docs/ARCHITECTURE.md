@@ -46,8 +46,10 @@ One SQLite file per environment (`~/.omni-graph/envs/<env>/omni.db`) in WAL mode
 | `meta`, `schema_migrations` | `vector_epoch` (bumped on every revision write) and schema version |
 
 - **Migrations.** 1: initial schema. 2: indexes on `nodes(current_rev)`, `nodes(kind, state)`, `nodes(title)`,
-  `edges(predicate, state)`, `feedback(target_id, verdict)`. 3: `unit_mentions`. The schema file is idempotent, so a
-  migration re-runs it and records its version.
+  `edges(predicate, state)`, `feedback(target_id, verdict)`. 3: `unit_mentions`. 4: covering indexes
+  `edge_evidence(producer, unit_id)` and `nodes(kind, state, project_id, subtype, canonical_key)`, so a changed sync
+  reads indexes instead of whole tables. The schema file is idempotent, so a migration re-runs it and records its
+  version.
 - **Tombstones.** Deleting a file tombstones its nodes (`state = 'tombstoned'`) and removes their chunks and edges;
   IDs are never reused and aliases keep old references working.
 - **Vectors.** Stored as f16 per chunk and model; held in memory as one float32 matrix rebuilt only when `vector_epoch`

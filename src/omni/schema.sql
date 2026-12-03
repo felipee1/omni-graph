@@ -45,6 +45,7 @@ CREATE INDEX IF NOT EXISTS ix_nodes_project ON nodes(project_id);
 CREATE INDEX IF NOT EXISTS ix_nodes_current_rev ON nodes(current_rev);
 CREATE INDEX IF NOT EXISTS ix_nodes_kind_state ON nodes(kind, state);
 CREATE INDEX IF NOT EXISTS ix_nodes_title ON nodes(title);
+CREATE INDEX IF NOT EXISTS ix_nodes_symbol_table ON nodes(kind, state, project_id, subtype, canonical_key);
 
 CREATE TABLE IF NOT EXISTS chunks (
   rid INTEGER PRIMARY KEY,
@@ -90,6 +91,7 @@ CREATE TABLE IF NOT EXISTS edge_evidence (
   anchor_rev TEXT, detail TEXT NOT NULL DEFAULT '{}', created_at INTEGER NOT NULL) STRICT;
 CREATE INDEX IF NOT EXISTS ix_evidence_edge ON edge_evidence(edge_id);
 CREATE INDEX IF NOT EXISTS ix_evidence_unit ON edge_evidence(unit_id);
+CREATE INDEX IF NOT EXISTS ix_evidence_producer_unit ON edge_evidence(producer, unit_id);
 
 CREATE TABLE IF NOT EXISTS unit_mentions (unit_id TEXT PRIMARY KEY REFERENCES extraction_units(id) ON DELETE CASCADE,
   unit_hash TEXT NOT NULL, values_hash TEXT NOT NULL, mentions TEXT NOT NULL, keys_read TEXT NOT NULL) STRICT;

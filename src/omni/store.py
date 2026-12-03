@@ -11,7 +11,7 @@ from omni.ontology import allowed, seed
 from omni.records import EdgeDraft, NodeDraft
 
 SCHEMA = (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 SPLIT = re.compile(r"[_./:\-{}()#>]+")
 

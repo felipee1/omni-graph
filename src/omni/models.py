@@ -138,7 +138,7 @@ class OnnxModel:
 
 
 class Embedder(OnnxModel):
-    def embed(self, texts: list[str], query: bool = False, batch: int = 32) -> Matrix:
+    def embed(self, texts: list[str], query: bool = False, batch: int = 8) -> Matrix:
         prefix = self.spec.query_prefix if query else self.spec.passage_prefix
         order = np.argsort([len(t) for t in texts], kind="stable")
         ordered = [prefix + texts[i] for i in order]
