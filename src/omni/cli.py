@@ -192,11 +192,23 @@ def processes(command: str) -> int:
     if (home / "daemon.json").exists() and alive(home / "daemon.json"):
         pid = int(daemon_state(home, start=False)["pid"])
         print(json.dumps(call_daemon(home, "/shutdown", {})))
-        import psutil
-
-        if psutil.pid_exists(pid):
-            psutil.Process(pid).wait(timeout=30)
+        stop_process(home, pid)
     return 0
+
+
+def stop_process(home: Path, pid: int) -> None:
+    import psutil
+
+    try:
+        process = psutil.Process(pid)
+        process.wait(timeout=30)
+    except psutil.NoSuchProcess:
+        return
+    except psutil.TimeoutExpired:
+        process.terminate()
+        process.wait(timeout=30)
+        (home / "daemon.json").unlink(missing_ok=True)
+        print(json.dumps({"result": "terminated", "pid": pid, "reason": "background work did not finish within 30 s; it resumes on the next start"}))
 
 
 def main(argv: list[str] | None = None) -> int:
