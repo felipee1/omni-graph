@@ -109,6 +109,39 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-03 — v1.2 step 1 (4A): cold indexing and sync profile, before any change
+
+Human decisions for v1.2: order 4A profile → 4B windowed indexing → 4C `link_docs` → JS through the TypeScript
+extractor → OpenAPI specs as `http:` contracts (item 17) → table-driven Go, Java, Kotlin, C#, C++, Rust + gRPC.
+Cut: `OMNI_DEVICE`, Gradle/`pom.xml`/`CMakeLists.txt` parsing, queues. `SRC_MAX` may rise to 8,000.
+
+Measured on this machine (6 physical / 12 logical cores, onnxruntime 1.32.0), scale build
+`scale-en-5dafa0046602017d` (30 repos, 4,560 units, 256,050 chunks, 51,000 doc sections, 1.16 M evidence rows).
+- **Cold add of 2 of 30 repos** (304 units, 17,070 vectors, 207.5 s, peak 492 MB), wall time by stage:
+  embedder ONNX 107.2 s (52%); `link_docs` 88.7 s (43%), of which `related_projects` 67.5 s and cross-encoder 18.0 s;
+  AST extraction 2.3 s (1%); SQLite writes about 4 s; call resolution and contracts about 2.5 s. Embedder tokens
+  real/padded 89% (per-file length sort already removes most padding); average batch 25 of 32.
+- **Embedder throughput by batch** (2,639 real chunks, repeated in mixed order): batch 1: 225/s, 4: 262/s,
+  8: 261/s, 16: 235/s, 24: 182/s, 32 (current): 145/s, 64: 122/s, 128: 104/s. `intra_op` 6 or 12 with
+  `inter_op` 1: no gain (147/s, 129/s at batch 32); graph optimisation is already `ORT_ENABLE_ALL`. Larger batches
+  are slower on this CPU, so the request's batch 64 would regress. Chunk texts are 100.0% distinct, so deduplication
+  saves nothing on this corpus.
+- **Full `link_docs`** (1/25 slice, 2,100 sections, full 256k matrix): 27.9 ms per section, about 23.7 min for all
+  51,000 (the human's 20 min). `related_projects` 84%: `self.related.setdefault(project, related_projects(...))`
+  evaluates the query for every section although the result is cached per project. Nearest-neighbour matmul 4.7%,
+  candidate cards 5.6%, cross-encoder about 2.4% (only 46 of 2,100 sections have candidates in related projects).
+  Loading the 256k vector matrix: 7.1 s.
+- **Sync** in process: no change 0.08 s, 16 MB read. 10 files changed: 6.60 s on first touch, 0.87–0.90 s repeated;
+  each changed sync reads about 350 MB from the database, about 240 MB of it inside `link_contracts`.
+  `SELECT DISTINCT unit_id FROM edge_evidence WHERE producer = 'contracts'` has no index on `producer` and scans all
+  1.16 M evidence rows through `ix_evidence_unit`: cheap when cached, seconds from a cold disk. This, not the code
+  path's CPU time, explains the cold P2.sync10 9.3 s.
+
+Implications. 4B: extract plus embed is 95% embedder, so the lever is batch size (about 1.8×), not windowing or
+threads. 4C: caching `related_projects` alone removes 84% of `link_docs`; a cosine floor is likely unnecessary.
+4D: an index (or a rewritten query) for contract evidence by producer, plus the remaining full scans in
+`resolve_changes`.
+
 ### 2026-12-02 — Decisions on items 16–18
 
 - Item 16: `bench/keys/usecases.json` UC02 lists 12 tools (seventh decision in `docs/FREEZE.md`, hashes rewritten); the
