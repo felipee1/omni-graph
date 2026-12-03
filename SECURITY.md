@@ -4,8 +4,10 @@
 
 OmniGraph runs on your machine and keeps your code there.
 
-- **No outbound data.** Indexing, embeddings, reranking and NLI run locally with ONNX Runtime. The only network access
-  is `omni init` downloading the models from Hugging Face at pinned revisions, each verified by SHA-256.
+- **No outbound data.** Indexing, embeddings, reranking and NLI run locally with ONNX Runtime. Network access happens
+  only when `omni init` downloads the models (pinned revisions, each verified by SHA-256) and when you or an agent
+  ingest an external URL. Those fetches send no project data, accept only http and https, refuse any host or redirect
+  that resolves to a loopback, private, link-local, multicast or reserved address, and stop at 30 s or 10 MB.
 - **Local daemon.** The daemon listens on `127.0.0.1` only, on a random port, and every request must carry a random
   token stored in `daemon.json` in your OmniGraph home.
 - **Read-only SQL.** `omni sql` opens the database read-only, sets `query_only`, and installs an SQLite authorizer that

@@ -77,6 +77,27 @@ Predicates (each with domain, range, direction and per-intent weights): `contain
   become link candidates.
 - **Resumable.** The scale build can be stopped and restarted; extraction is committed per file and linking runs again
   while `pending_links` is set.
+- **Lazy sync** (`autosync.py`). `omni_brief` and `omni_search` rescan the repository holding the workspace and the global
+  sources at most every `auto_sync_seconds` (config, default 30, 0 disables); an unchanged scan writes nothing. Changed
+  files are reconciled without vectors, so FTS5 finds them at once, and an `embed` job is queued. A lexical hit whose
+  chunk has no vector yet gets the dense channel's credit at its lexical rank, so it still reaches the reranker. The
+  daemon drains `embed` jobs between requests (32 chunks per step), then links the changed units. `omni add` and
+  `omni sync` stay fully synchronous; `omni doctor` reports waiting chunks as `pending_embed`, not as findings.
+
+### External sources (`external.py`, `ingest.py`)
+
+- `omni_ingest_external` queues an `ingest` job (leased, visible in `omni_review_queue kind=jobs`); `omni ingest` runs
+  the same function synchronously. Sources are http(s) URLs or absolute paths to `.md`, `.html` or OpenAPI `.json` files.
+- Fetching: only http and https; every host, including each redirect target, must resolve to public addresses only
+  (`ipaddress.is_global`, IPv4-mapped IPv6 unwrapped); 30 s timeout; 10 MB cap; `If-None-Match` and
+  `If-Modified-Since` on refresh.
+- Extraction: HTML through trafilatura to Markdown sections (`doc:external:<name>#...`); Markdown directly; OpenAPI
+  JSON with `$ref` resolved by jsonref into one section per operation (`external:<name>#POST /path`).
+- Storage: an `extraction_units` row with no project, `role = 'external'`, the URL (or `external:<name>`) as locator,
+  name, source, tags, ETag, Last-Modified and failure count in `refs`, and `expires_at` from `ttl_hours`.
+- Refresh (`omni refresh`, and every `omni sync`): 304 or identical content touches `refreshed_at` only; changed
+  content is reconciled by canonical key (unchanged sections keep their IDs); three failures in a row, or expiry,
+  tombstone the unit with its chunks, vectors and edges. Retrieval hides expired units at read time.
 
 ## 5. Linking
 
@@ -171,5 +192,6 @@ Models are downloaded once by `omni init` with pinned revisions and SHA-256 chec
 | Indexing | `scan.py`, `extract/`, `reconcile.py`, `resolve.py`, `ontology.py`, `records.py`, `link/` |
 | Retrieval | `retrieve.py`, `graph.py`, `brief.py`, `briefing.py`, `impact.py`, `trust.py`, `feedback.py` |
 | Knowledge | `knowledge.py`, `commit.py`, `merging.py`, `sleep.py`, `gates.py`, `batches.py` |
-| Operations | `operations.py` (read-only SQL, promotion), `doctor.py`, `sharing.py`, `models.py` |
+| Operations | `operations.py` (read-only SQL, promotion), `doctor.py`, `sharing.py`, `models.py`, `skill_write.py` |
+| Freshness and external sources | `autosync.py`, `external.py`, `ingest.py` |
 | Benchmark | `bench/` |

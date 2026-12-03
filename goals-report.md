@@ -2,7 +2,7 @@
 
 | Goal | Status | Value | Title |
 | --- | --- | --- | --- |
-| C1 | FAIL | E9: win32: 67/68 tests pass | Engineering rules E1-E10 pass |
+| C1 | FAIL | E9: win32: 81/82 tests pass | Engineering rules E1-E10 pass |
 | C1.platforms | pending | needs ci | E9 and R1 on macOS and Linux (CI matrix) |
 | M1.baselines | pass | recorded: N0, N1, N2; BLOCKED N3: v0.8 imports fcntl and does not run on Windows | Baseline numbers recorded |
 | M1.frozen | pass | frozen set: 102 files recorded, 0 findings | Frozen set matches docs/FREEZE.md |

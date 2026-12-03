@@ -10,6 +10,7 @@ from filelock import FileLock, Timeout
 from pydantic import ValidationError
 
 from omni.envs import Service, ToolError
+from omni.ingest import background
 from omni.tools import dispatch
 
 
@@ -62,6 +63,8 @@ class DaemonServer(ThreadingHTTPServer):
 
     def service_actions(self) -> None:
         self.service.release_idle()
+        with self.lock:
+            background(self.service)
 
 
 def serve(home: Path) -> int:

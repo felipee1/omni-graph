@@ -80,12 +80,13 @@ def intent_of(query: str, given: str | None) -> str:
     return next((intent for intent, keys in INTENT_WORDS if words & keys), "understand")
 
 
-def live_filter(alias: str = "n", fields: bool = False) -> str:
+def live_filter(alias: str = "n", fields: bool = False, now: int | None = None) -> str:
     reachable = "{a}.searchable = 1 OR {a}.subtype = 'field'" if fields else "{a}.searchable = 1 AND {a}.subtype != 'field'"
-    return f"{alias}.state IN ('active', 'stale', 'proposed') AND ({reachable.format(a=alias)})"
+    expiry = "" if now is None else f" AND COALESCE({alias}.unit_id, '') NOT IN (SELECT id FROM extraction_units WHERE expires_at <= {int(now)})"
+    return f"{alias}.state IN ('active', 'stale', 'proposed') AND ({reachable.format(a=alias)}){expiry}"
 
 
-def lexical(db: sqlite3.Connection, query: str) -> list[tuple[int, str]]:
+def lexical(db: sqlite3.Connection, query: str, now: int | None = None) -> list[tuple[int, str]]:
     terms = [t for t in dict.fromkeys(query_words(query) + exact_tokens(query)) if t]
     expression = " OR ".join('"' + t.replace('"', "") + '"' for t in terms)
     if not expression:
@@ -93,33 +94,41 @@ def lexical(db: sqlite3.Connection, query: str) -> list[tuple[int, str]]:
     rows = db.execute(
         "SELECT f.rid, n.id FROM (SELECT rowid AS rid, bm25(chunks_fts, 4.0, 3.0, 2.0, 1.0, 1.0) AS score FROM chunks_fts"
         " WHERE chunks_fts MATCH ? ORDER BY score LIMIT ?) f CROSS JOIN chunks c ON c.rid = f.rid"
-        f" CROSS JOIN nodes n ON n.current_rev = c.revision_id WHERE {live_filter()} ORDER BY f.score LIMIT ?",
+        f" CROSS JOIN nodes n ON n.current_rev = c.revision_id WHERE {live_filter(now=now)} ORDER BY f.score LIMIT ?",
         (expression, LEXICAL_POOL, LEXICAL_LIMIT)).fetchall()
     return [(int(r[0]), str(r[1])) for r in rows]
 
 
-def exact_seeds(db: sqlite3.Connection, tokens: list[str]) -> list[tuple[int, str]]:
+def exact_seeds(db: sqlite3.Connection, tokens: list[str], now: int | None = None) -> list[tuple[int, str]]:
     seeds = []
     for token in tokens:
         rows = db.execute(
-            "SELECT MIN(c.rid), n.id FROM nodes n CROSS JOIN chunks c ON c.revision_id = n.current_rev WHERE " + live_filter(fields=True) +
+            "SELECT MIN(c.rid), n.id FROM nodes n CROSS JOIN chunks c ON c.revision_id = n.current_rev WHERE " + live_filter(fields=True, now=now) +
             " AND (n.title = ? OR n.canonical_key = ?) GROUP BY n.id ORDER BY length(n.canonical_key) LIMIT 3",
             (token, token)).fetchall()
         seeds += [(int(r[0]), str(r[1])) for r in rows]
     return seeds
 
 
-def dense(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query: str) -> list[tuple[int, str]]:
+def dense(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query: str, now: int | None = None) -> list[tuple[int, str]]:
     hits = index.search(embedder.embed([query], query=True)[0], DENSE_LIMIT * 2)
     if not hits:
         return []
     marks = ",".join("?" * len(hits))
     owners = dict(db.execute(f"SELECT c.rid, n.id FROM chunks c CROSS JOIN nodes n ON n.current_rev = c.revision_id WHERE c.rid IN ({marks})"
-                             f" AND {live_filter()}", [h[0] for h in hits]).fetchall())
+                             f" AND {live_filter(now=now)}", [h[0] for h in hits]).fetchall())
     return [(rid, owners[rid]) for rid, _ in hits if rid in owners][:DENSE_LIMIT]
 
 
-def fuse(lexical_hits: list[tuple[int, str]], dense_hits: list[tuple[int, str]], code_query: bool) -> list[Candidate]:
+def unembedded(db: sqlite3.Connection, hits: list[tuple[int, str]]) -> set[int]:
+    rids = [rid for rid, _ in hits]
+    if not rids:
+        return set()
+    held = {r[0] for r in db.execute(f"SELECT chunk_rid FROM chunk_vectors WHERE chunk_rid IN ({','.join('?' * len(rids))})", rids)}
+    return set(rids) - held
+
+
+def fuse(lexical_hits: list[tuple[int, str]], dense_hits: list[tuple[int, str]], code_query: bool, waiting: set[int] | None = None) -> list[Candidate]:
     weights = (1.2, 1.0) if code_query else (0.8, 1.2)
     found: dict[str, Candidate] = {}
     for channel, hits in ((0, lexical_hits), (1, dense_hits)):
@@ -132,6 +141,8 @@ def fuse(lexical_hits: list[tuple[int, str]], dense_hits: list[tuple[int, str]],
                 candidate.vec = rank
                 candidate.rid = rid if candidate.lex is None else candidate.rid
     for candidate in found.values():
+        if candidate.vec is None and candidate.rid in (waiting or set()):
+            candidate.vec = candidate.lex
         candidate.rrf = sum(w / (RRF_K + r) for w, r in zip(weights, (candidate.lex, candidate.vec), strict=True) if r is not None)
     return sorted(found.values(), key=lambda c: -c.rrf)
 
@@ -178,20 +189,20 @@ def apply_trust(db: sqlite3.Connection, candidates: list[Candidate], enabled: bo
         candidate.score = candidate.p * candidate.trust
 
 
-def recall(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query: str, options: Options) -> list[Candidate]:
+def recall(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query: str, options: Options, now: int | None = None) -> list[Candidate]:
     tokens = exact_tokens(query)
-    lexical_hits = exact_seeds(db, tokens) + lexical(db, query) if options.lexical else []
-    dense_hits = dense(db, index, embedder, query) if options.dense else []
-    return fuse(lexical_hits, dense_hits, bool(tokens))
+    lexical_hits = exact_seeds(db, tokens, now) + lexical(db, query, now) if options.lexical else []
+    dense_hits = dense(db, index, embedder, query, now) if options.dense else []
+    return fuse(lexical_hits, dense_hits, bool(tokens), unembedded(db, lexical_hits) if options.dense else None)
 
 
 def ranked(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, reranker: Reranker | None, query: str,
            options: Options, intent: str | None = None, now: int | None = None) -> tuple[list[Candidate], int]:
     params = calibration(reranker.spec.name if reranker is not None else "none")
-    candidates = recall(db, index, embedder, query, options)[:RERANK_LIMIT]
+    moment = now if now is not None else int(time.time() * 1000)
+    candidates = recall(db, index, embedder, query, options, moment)[:RERANK_LIMIT]
     describe(db, candidates)
     rerank(reranker if options.reranker else None, query, candidates, params)
-    moment = now if now is not None else int(time.time() * 1000)
     apply_trust(db, candidates, options.trust_factor, moment)
     kept = sorted((c for c in candidates if c.p >= params["tau_rel"]), key=lambda c: -c.score)
     if options.graph and kept:
@@ -222,7 +233,7 @@ def expanded(db: sqlite3.Connection, seeds: list[Candidate], intent: str, use_tr
         return []
     marks = ",".join("?" * len(found))
     rows = {r[0]: r[1] for r in db.execute(f"SELECT n.id, MIN(c.rid) FROM nodes n JOIN chunks c ON c.revision_id = n.current_rev"
-                                            f" WHERE n.id IN ({marks}) AND {live_filter(fields=True)} GROUP BY n.id", [f[0] for f in found])}
+                                            f" WHERE n.id IN ({marks}) AND {live_filter(fields=True, now=now)} GROUP BY n.id", [f[0] for f in found])}
     extra = [Candidate(node, int(rows[node]), p=score, reason="path") for node, score, _ in found if node in rows]
     describe(db, extra)
     names = titles(db, {n for _, _, path in found for n, _ in path} | {a.target for _, _, path in found for _, a in path})

@@ -11,6 +11,7 @@ with `uv run omni tools --markdown > TOOLS.md`; the install test (UC02) checks t
 | `omni_read_symbol` | The exact source of a symbol, with optional context lines |
 | `omni_impact` | Dependents of a symbol, file or contract, with the path to each |
 | `omni_trace` | The strongest paths between two items |
+| `omni_ingest_external` | Queue a web page, Markdown file or OpenAPI JSON spec for indexing (public addresses only, 10 MB, 30 s); status in `omni_review_queue` with `kind=jobs` |
 | `omni_propose_knowledge` | Check a learned fact against existing knowledge and get a recommended operation |
 | `omni_commit_knowledge` | Apply the chosen operations to a proposal |
 | `omni_feedback` | Mark brief items helpful, irrelevant, incorrect, outdated or missing |

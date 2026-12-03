@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
 
+from omni.autosync import pending_embed
 from omni.envs import Service
 from omni.ontology import INTENTS, PREDICATES
 from omni.scan import file_hash
@@ -69,7 +70,8 @@ def cycle_findings(db: sqlite3.Connection) -> list[str]:
 
 def global_findings(db: sqlite3.Connection, root: Path) -> list[str]:
     found = []
-    for locator, digest in db.execute("SELECT locator, content_hash FROM extraction_units WHERE project_id IS NULL AND state = 'active'"):
+    for locator, digest in db.execute("SELECT locator, content_hash FROM extraction_units WHERE project_id IS NULL AND state = 'active'"
+                                    " AND locator LIKE 'global:%'"):
         path = root / str(locator).removeprefix("global:")
         if not path.exists():
             found.append(f"global copy without its file: {locator}")
@@ -90,4 +92,7 @@ def run_doctor(service: Service, env: str) -> list[str]:
         findings.append(f"integrity: {integrity}")
     if VectorIndex(db, model_id).checksum() != stored_checksum(db, model_id):
         findings.append("in-memory vector matrix differs from chunk_vectors")
+    missing, queued = pending_embed(db, model_id)
+    if missing and not queued:
+        findings.append(f"chunks without vectors and no open embed job: {missing}")
     return findings + confidence_findings(db) + ontology_findings()

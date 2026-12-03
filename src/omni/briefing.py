@@ -5,6 +5,7 @@ from typing import Any
 
 import numpy as np
 
+from omni.autosync import lazy_sync
 from omni.brief import known_routes, mandatory, mmr, pack, stale_routes
 from omni.clock import ulid
 from omni.envs import Service, normal_root
@@ -33,6 +34,7 @@ def item(candidate: Candidate) -> dict[str, Any]:
 
 def omni_search(service: Service, args: SearchInput) -> dict[str, Any]:
     env = service.env_for(args.workspace_path)
+    lazy_sync(service, env, args.workspace_path)
     found, filtered = search(service, env, args.query)
     if args.kinds:
         found = [c for c in found if c.row.get("kind") in args.kinds]
@@ -134,6 +136,7 @@ def pending_reviews(db: sqlite3.Connection) -> int:
 
 def omni_brief(service: Service, args: BriefInput, session: str = "local") -> dict[str, Any]:
     env = service.env_for(args.workspace_path)
+    lazy_sync(service, env, args.workspace_path)
     db = service.db(env)
     intent = intent_of(args.query, args.intent)
     found, filtered = search(service, env, args.query, intent)

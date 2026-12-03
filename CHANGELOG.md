@@ -3,6 +3,27 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- Lazy auto-sync: `omni_brief` and `omni_search` pick up edited code, docs, rules and skills in the active workspace
+  without `omni sync` (rate-limited by `auto_sync_seconds`, default 30); changes are searchable lexically at once and
+  embedded and linked by the daemon in the background. `omni doctor` reports `pending_embed`.
+- `omni_ingest_external` (background job) and `omni ingest`: web pages, Markdown files and OpenAPI JSON specs from
+  outside the repositories, with SSRF protection, size and time limits, conditional refresh (`omni refresh`, also run
+  by `omni sync`), removal after three failed refreshes, and `ttl_hours` expiry enforced at read time.
+
+### Changed
+
+- 12 MCP tools (`omni_write_skill` and `omni_ingest_external` added since the 11 of the RFC).
+
+### Known limitations
+
+- OpenAPI YAML specs are refused (no YAML parser on the dependency allow-list); convert them to JSON.
+- Operations of an external OpenAPI spec are searchable sections; they are not yet contract providers for code that
+  calls them.
+
 ## [1.0.0] - 2026-12-02
 
 First public release.
@@ -36,4 +57,5 @@ First public release.
 - At 30 repositories, the first sync after 10 changed files can take about 9 s on a cold disk cache (1.2 s warm).
 - Ingesting external documents and URLs (`omni_ingest_external` in the RFC) is deferred to v1.1.
 
+[1.1.0]: https://github.com/<your-username>/omni-graph/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/<your-username>/omni-graph/releases/tag/v1.0.0

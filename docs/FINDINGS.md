@@ -94,7 +94,49 @@ Newest entries first.
    `docs/FREEZE.md`, rewrite the hashes with `scripts/check_frozen.py --write`, then rerun UC02.
    Options: apply as described; or keep the stub (UC02 passes, the MCP list keeps a tool that returns not_implemented).
 
+16. **Twelve MCP tools vs "exactly 11" (PLAN UC02, open).** By human request v1.1 has `omni_write_skill` and a working
+   `omni_ingest_external`. INV14's hard-coded count was moved to 12 (not frozen). UC02 still fails on the frozen key.
+   To apply: in `bench/keys/usecases.json` UC02 set `"tool_count": 12` and add `"omni_write_skill"` to `tools` (it already
+   lists `omni_ingest_external`), record the decision in `docs/FREEZE.md`, rerun `scripts/check_frozen.py --write`.
+   Options: apply; or drop one of the two tools.
+17. **External OpenAPI specs as contract providers (open).** Operations of an ingested spec are searchable sections
+   (`external:<name>#POST /path`), but they create no `contract` nodes: contracts come only from code, and
+   `gc_contracts` removes any other contract node on the next link pass. Making specs providers changes
+   `link/contracts.py`, which invalidates the cached scale build (about an hour to rebuild). Options: do it in v1.1 and
+   rebuild; or keep sections only.
+18. **OpenAPI YAML (open).** Refused with `unsupported_format`: no YAML parser is on the allow-list (`prance`, which is,
+   pulls `ruamel.yaml` and `requests`). Options: allow-list PyYAML; use prance; keep JSON only.
+
 ## Log
+
+### 2026-12-02 — v1.1 ingestion: lazy auto-sync and external sources
+
+Human request: Part 1 lazy auto-sync with background embedding, Part 2 real external ingestion; no IDE hooks.
+- Lazy sync (`autosync.py`): `omni_brief` and `omni_search` rescan the repository holding `workspace_path` plus the global
+  sources when `auto_sync_seconds` (default 30, 0 off) has passed; a parent folder of several repositories rescans only
+  the global sources, as specified. Changed files go through a `LexicalIndexer` (the normal indexer with chunks
+  stored without vectors), so FTS5 has them at once; an `embed` job carries the dirty units and projects. The daemon
+  drains it in `service_actions` under the request lock (32 chunks per step), bumps `vector_epoch`, then links those
+  units with `resolve_changes`. Unchanged scans write nothing (test). `omni add` and `omni sync` are unchanged.
+- Found while testing: a new chunk without a vector is a lexical-only hit and RRF put it below about 30 dense hits, out of
+  the rerank pool. `fuse` now gives such chunks dense credit at their lexical rank; a fully embedded database ranks
+  exactly as before (the extra condition never fires).
+- Found while reading: external units have no project, like global files, and the global source's sync would have
+  deleted them. `SourceIndexer` (envs.py) keeps the global source to `global:` locators; doctor's global-copy check too.
+- External (`external.py`, `ingest.py`): http(s) only; every host and redirect hop must resolve to public addresses
+  (IPv4-mapped IPv6 unwrapped); 30 s; 10 MB; ETag and Last-Modified; local `.md`, `.html`, `.txt`, `.json` files.
+  HTML through trafilatura to Markdown, OpenAPI JSON with jsonref. Units: no project, `role = 'external'`, metadata in
+  `refs`, `expires_at` from `ttl_hours`; read-time expiry in `live_filter`; refresh on `omni refresh` and `omni sync`
+  (304 or same hash touches `refreshed_at` only; three failures or expiry tombstone everything). MCP tool queues a leased
+  `ingest` job; CLI `omni ingest` runs the same function synchronously. `OMNI_FETCH_ALLOW_PRIVATE=1` is the test-only
+  override for the localhost test server; the SSRF test runs without it.
+- Not covered: DNS rebinding between the address check and urllib's own resolution (pinning the connection to the
+  checked address needs a custom connection class); a proxy set in the environment is used as is.
+- Indexing modules and `schema.sql` are untouched (the cached scale build stays valid); perf was not rerun.
+- Tests: UC35 (2) and UC36 (12, offline, localhost server). Verification: ruff, mypy --strict, vulture, size (src 6,357
+  lines), deps (13), comments, frozen, test names clean. `omni goals --milestone M7`: passed 33, failed 3 (UC02 frozen key,
+  Needs human 16, which also fails C1 and R1; P2.sync10 cold cache), pending 7, blocked 1; every invariant passes; tests
+  79 passed, 3 failed (UC02, known UC06 and UC24), 248 s.
 
 ### 2026-12-02 — `omni_write_skill` for v1.0.0
 

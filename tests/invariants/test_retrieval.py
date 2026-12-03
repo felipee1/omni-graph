@@ -12,7 +12,7 @@ def test_INV14_ontology_is_complete_and_skill_calls_validate(acme: Env) -> None:
     report = acme.cli("doctor", "--env", "acme")
     assert not [f for f in report["findings"] if "predicate" in f]
     schemas = {s["name"]: s["inputSchema"] for s in acme.cli("tools")["tools"]}
-    assert len(schemas) == 11
+    assert len(schemas) == 12
     for name, arguments in skill_calls():
         jsonschema.validate(arguments, schemas[name])
 

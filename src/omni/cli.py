@@ -33,6 +33,15 @@ def add_operations(commands: Any) -> None:
     load.add_argument("--repos-root", type=Path, help="folder holding the cloned repositories, one per project name")
     load.add_argument("--map", action="append", default=[], metavar="PROJECT=PATH", help="where one project is cloned")
     load.add_argument("--force", action="store_true", help="replace an existing environment")
+    ingest = commands.add_parser("ingest", help="index an external URL, Markdown/HTML file or OpenAPI JSON spec")
+    ingest.add_argument("source")
+    ingest.add_argument("--name", required=True)
+    ingest.add_argument("--env", default="default")
+    ingest.add_argument("--kind", choices=["html", "markdown", "openapi"])
+    ingest.add_argument("--tags", default="", help="comma-separated")
+    ingest.add_argument("--ttl-hours", type=int)
+    refresh = commands.add_parser("refresh", help="re-fetch external sources (conditional requests) and drop expired ones")
+    refresh.add_argument("--env", default="default")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -98,9 +107,11 @@ def promote_command(service: Any, args: argparse.Namespace) -> Any:
 
 
 def doctor_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.autosync import pending_embed
     from omni.doctor import run_doctor
 
-    return {"env": args.env, "findings": run_doctor(service, args.env)}
+    missing, queued = pending_embed(service.db(args.env), service.model_id)
+    return {"env": args.env, "findings": run_doctor(service, args.env), "pending_embed": missing if queued else 0}
 
 
 def export_command(service: Any, args: argparse.Namespace) -> Any:
@@ -116,8 +127,23 @@ def import_command(service: Any, args: argparse.Namespace) -> Any:
     return import_env(service, args.path, args.env, args.repos_root, mapping, args.force)
 
 
+def ingest_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.ingest import ingest
+    from omni.schemas import IngestInput
+
+    tags = [t.strip() for t in args.tags.split(",") if t.strip()]
+    request = IngestInput(name=args.name, source=args.source, workspace_path=".", kind=args.kind, tags=tags, ttl_hours=args.ttl_hours)
+    return ingest(service, args.env, request)
+
+
+def refresh_command(service: Any, args: argparse.Namespace) -> Any:
+    from omni.ingest import refresh
+
+    return {"env": args.env, "external": refresh(service, args.env)}
+
+
 OPERATIONS = {"sleep": sleep_command, "rollback": rollback_command, "sql": sql_command, "promote": promote_command, "doctor": doctor_command,
-              "export": export_command, "import": import_command}
+              "export": export_command, "import": import_command, "ingest": ingest_command, "refresh": refresh_command}
 
 
 def run_service(args: argparse.Namespace) -> Any:
@@ -136,7 +162,10 @@ def run_service(args: argparse.Namespace) -> Any:
         return vars(service.add(args.paths, args.env)) | {"projects": None}
     if args.command == "sync":
         started = time.perf_counter()
-        reports = {env: vars(service.sync(env)) | {"projects": None} for env in ([args.env] if args.env else service.envs())}
+        from omni.ingest import refresh
+
+        reports = {env: vars(service.sync(env)) | {"projects": None, "external": refresh(service, env)}
+                   for env in ([args.env] if args.env else service.envs())}
         return {"envs": reports, "seconds": round(time.perf_counter() - started, 3)}
     if args.command == "remove":
         service.remove(args.env, args.project)

@@ -72,6 +72,19 @@ Named paths between two nodes, or a bounded tree from one node.
 | `k` | integer | no |  |
 | `format` | string | no |  |
 
+## `omni_ingest_external`
+
+Index an external web page, Markdown file or OpenAPI JSON spec as a background job (status in omni_review_queue kind=jobs); refreshed by omni sync.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | string | yes | short unique name, e.g. stripe-api |
+| `source` | string | yes | http(s) URL, or absolute path to a .md, .html or OpenAPI .json file |
+| `workspace_path` | string | yes |  |
+| `kind` | string or null | no | detected from the content when omitted |
+| `tags` | array | no |  |
+| `ttl_hours` | integer or null | no | hide and remove the source after this many hours |
+
 ## `omni_propose_knowledge`
 
 Classify a knowledge draft against existing claims; changes nothing.

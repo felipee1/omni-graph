@@ -13,6 +13,7 @@ from omni.schemas import (
     FeedbackInput,
     GetInput,
     ImpactInput,
+    IngestInput,
     ProposeInput,
     ReadSymbolInput,
     ReviewInput,
@@ -132,13 +133,14 @@ def dispatch(service: Service, name: str, arguments: dict[str, Any]) -> dict[str
     from omni.commit import omni_commit_knowledge
     from omni.feedback import omni_feedback, omni_review_queue
     from omni.impact import omni_impact, omni_trace
+    from omni.ingest import omni_ingest_external
     from omni.knowledge import omni_propose_knowledge
     from omni.skill_write import omni_write_skill
 
     tools = TOOLS | {"omni_impact": (ImpactInput, omni_impact), "omni_trace": (TraceInput, omni_trace),
                      "omni_propose_knowledge": (ProposeInput, omni_propose_knowledge), "omni_commit_knowledge": (CommitInput, omni_commit_knowledge),
                      "omni_feedback": (FeedbackInput, omni_feedback), "omni_review_queue": (ReviewInput, omni_review_queue),
-                     "omni_write_skill": (WriteSkillInput, omni_write_skill)}
+                     "omni_write_skill": (WriteSkillInput, omni_write_skill), "omni_ingest_external": (IngestInput, omni_ingest_external)}
     if name not in tools:
         raise ToolError("not_found", f"unknown tool {name}")
     model, handler = tools[name]

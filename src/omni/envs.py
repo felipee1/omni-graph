@@ -38,6 +38,11 @@ def normal_root(path: Path) -> str:
     return text.casefold() if sys.platform == "win32" else text
 
 
+class SourceIndexer(Indexer):
+    def units(self, source: Source) -> dict[str, sqlite3.Row]:
+        return {k: v for k, v in super().units(source).items() if source.project_id is not None or k.startswith("global:")}
+
+
 class Service:
     def __init__(self, home: Path) -> None:
         self.home = home
@@ -48,6 +53,7 @@ class Service:
         self.options = Options(**self.config.get("retrieval", {}))
         self.brief_ratio: float | None = None
         self.nli_used = 0.0
+        self.checked: dict[str, float] = {}
 
     @property
     def config_path(self) -> Path:
@@ -168,7 +174,7 @@ class Service:
             db.execute("INSERT INTO batches (id, kind, state, created_at) VALUES (?, 'reconcile', 'applied', ?)", (batch, now))
             write_revision(db, node_id, draft, [], self.model_id, batch, now)
 
-    def indexer(self, env: str) -> Indexer:
+    def indexer(self, env: str, cls: type[SourceIndexer] = SourceIndexer) -> SourceIndexer:
         def embed(texts: list[str]) -> np.ndarray[Any, np.dtype[np.float32]]:
             return self.embedder.embed(texts)
 
@@ -178,7 +184,7 @@ class Service:
         def links() -> tuple[VectorIndex, Any]:
             return self.vector_index(env), self.reranker.score
 
-        return Indexer(self.db(env), self.clock.now, embed, count, self.model_id, links)
+        return cls(self.db(env), self.clock.now, embed, count, self.model_id, links)
 
     def sources(self, env: str) -> list[Source]:
         rows = self.db(env).execute("SELECT id, name FROM projects ORDER BY name").fetchall()
