@@ -8,13 +8,14 @@ from omni.extract.typescript import extract_typescript
 from omni.records import Extraction
 
 EXTRACTOR_VERSION = "2"
-CODE = {".py", ".ts", ".tsx"}
+SCRIPT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
+CODE = {".py"} | SCRIPT
 CONFIG = {".json", ".toml", ".yml", ".yaml"}
 
 
 def is_indexed(name: str) -> bool:
     suffix = PurePosixPath(name).suffix
-    return suffix in CODE | CONFIG | {".md"} or name.startswith(".env")
+    return ".min." not in name and (suffix in CODE | CONFIG | {".md"} or name.startswith(".env"))
 
 
 def role(display: str) -> str:
@@ -30,8 +31,8 @@ def extract_unit(project: str, path: str, display: str, text: str, count: Counte
     suffix = PurePosixPath(path).suffix
     if suffix == ".py":
         return extract_python(project, path, display, text)
-    if suffix in {".ts", ".tsx"}:
-        return extract_typescript(project, path, display, text, suffix)
+    if suffix in SCRIPT:
+        return extract_typescript(project, path, display, text, suffix if suffix == ".ts" else ".tsx")
     if suffix == ".md":
         return extract_markdown(display, text, count)
     return extract_config(project, path, display, text, count)

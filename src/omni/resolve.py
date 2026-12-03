@@ -7,7 +7,7 @@ from typing import Any
 from omni.records import EdgeDraft
 
 PRECISION = {"resolver:import": 0.95, "resolver:local": 0.93, "resolver:member": 0.80, "resolver:unique_name": 0.65}
-TS_SUFFIXES = ("", ".ts", ".tsx", "/index.ts", "/index.tsx")
+TS_SUFFIXES = ("", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", "/index.ts", "/index.tsx", "/index.js", "/index.jsx")
 
 
 @dataclass
