@@ -14,6 +14,8 @@ Refreshed 2026-12-02 after a fifth human decision (pre-registration fix before f
 
 Refreshed 2026-12-02 after a sixth human decision: arena/tasks/A3/hidden/test_a3.py now matches Acme's additive-change rule (the HTTP order response keeps `total` and adds `total_cents`; the storefront reads `total_cents`), as A1 does; A3's prompt changed to match. No other frozen file changed.
 
+Refreshed 2026-12-02 after a seventh human decision (FINDINGS item 16, v1.1 tool surface): bench/keys/usecases.json UC02 lists 12 tools, adding `omni_write_skill` to the 11 (which already included `omni_ingest_external`, now implemented). This deviates from PLAN UC02's "exactly 11 tools". No other frozen file changed.
+
 `261d85a706bc2ff741810b152af74a37817e1560a03782304c5fff48b4c25667`  `arena/tasks/A1/hidden/test_a1.py`
 `9dc5628ec54ea0d76316f806a1c51d9d2470acdb0fbe74e283969e36a658d651`  `arena/tasks/A2/hidden/test_a2.py`
 `8f5b38303c99cbe87bb6ce89aa446daf1bc0775fcf7b020daf6b1a4f4d966979`  `arena/tasks/A3/hidden/test_a3.py`
@@ -39,7 +41,7 @@ Refreshed 2026-12-02 after a sixth human decision: arena/tasks/A3/hidden/test_a3
 `d7213b5b4b1ad047946493fb2c41e411b4c217aded327c7e5cf3040dd9f99554`  `arena/tasks/E3/hidden/test_e3.py`
 `5a681c77d3c9ac09955e995d845a6ddc2d2217cb04b191c35b1ddd008a00dc9b`  `bench/keys/impact.json`
 `2037c30432c89de11e6f77088d90b98635fda7e04c9980e0c0263b64507318fd`  `bench/keys/retrieval.jsonl`
-`6cd522f82e2afa59cb998bed55f013a83c9b95bd5f14deafdb8240a5830fc619`  `bench/keys/usecases.json`
+`882b196010613401450f5e48a9eac7365221161ec5947956435484f75aa6515f`  `bench/keys/usecases.json`
 `9203d04d659f2cad036de1fc89a7ea75033474ab832414b48a6605cbfb5434e1`  `bench/sets/clusters.json`
 `3d7b22b067be099b6c98061ccbf6c86662cca294c8e1fccc55459a66e0bf704f`  `bench/sets/compaction.jsonl`
 `99d68b01dbf8550c24a1831451553cba0ba208be75b8fcadde8ca1cc855af095`  `bench/sets/contracts.jsonl`

@@ -27,6 +27,29 @@ SPEC = {"openapi": "3.0.3", "info": {"title": "Gateway", "version": "1"},
         "components": {"schemas": {"Charge": {"type": "object", "properties": {"amount_cents": {"type": "integer"}, "currency": {"type": "string"}}}}}}
 
 
+SPEC_YAML = """openapi: 3.0.3
+info: {title: Gateway, version: "1"}
+paths:
+  /v1/charges:
+    post:
+      operationId: createCharge
+      summary: Create a charge
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Charge"}
+  /v1/refunds/{id}:
+    get: {operationId: getRefund, summary: Read a refund}
+components:
+  schemas:
+    Charge:
+      type: object
+      properties:
+        amount_cents: {type: integer}
+        currency: {type: string}
+"""
+
+
 class Site(ThreadingHTTPServer):
     pages: dict[str, tuple[int, str, str]]
     seen: list[dict[str, str]]
@@ -163,3 +186,12 @@ def test_UC36_a_local_file_with_a_ttl_disappears_when_it_expires(acme_copy: Env,
     assert refresh(acme_copy.service, "acme")["expired"] == 1
     assert acme_copy.sql("SELECT state FROM extraction_units WHERE locator = 'external:vendor-notes'")[0][0] == "deleted"
     assert run_doctor(acme_copy.service, "acme") == []
+
+
+def test_UC36_a_yaml_openapi_spec_is_ingested_like_json(acme_copy: Env, tmp_path: Path) -> None:
+    spec = tmp_path / "gateway.yaml"
+    spec.write_text(SPEC_YAML, encoding="utf-8")
+    result = ingest(acme_copy.service, "acme", ingest_args(acme_copy, "gateway-yaml", str(spec)))
+    assert result["kind"] == "openapi" and result["nodes"] == 3
+    assert set(sections(acme_copy, "external:gateway-yaml#")) == {"external:gateway-yaml#POST /v1/charges", "external:gateway-yaml#GET /v1/refunds/{id}"}
+    assert "amount_cents" in acme_copy.tool("omni_get", id="external:gateway-yaml#POST /v1/charges")["body"]

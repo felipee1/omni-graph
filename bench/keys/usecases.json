@@ -1,5 +1,5 @@
 {
-  "UC02": {"tool_count": 11, "tools": ["omni_brief", "omni_search", "omni_get", "omni_read_symbol", "omni_impact", "omni_trace", "omni_ingest_external", "omni_propose_knowledge", "omni_commit_knowledge", "omni_feedback", "omni_review_queue"]},
+  "UC02": {"tool_count": 12, "tools": ["omni_brief", "omni_search", "omni_get", "omni_read_symbol", "omni_impact", "omni_trace", "omni_ingest_external", "omni_propose_knowledge", "omni_commit_knowledge", "omni_feedback", "omni_review_queue", "omni_write_skill"]},
   "UC03": {
     "query": "add a discount field to order creation", "workspace": "orders-api", "intent": "edit",
     "mandatory_rule": "rule:orders-api/.omni/rules/money.md",

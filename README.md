@@ -120,7 +120,7 @@ JSONL pack of confirmed team knowledge instead. See [docs/TEAM_SHARING.md](docs/
 | `omni_propose_knowledge`, `omni_commit_knowledge` | Learn a fact with deduplication and conflict checks |
 | `omni_feedback`, `omni_review_queue` | Report wrong or missing items; review proposed merges |
 | `omni_write_skill` | Save a reusable playbook when you ask for one; live in briefs at once |
-| `omni_ingest_external` | Index a vendor doc page, Markdown file or OpenAPI JSON spec; refreshed on sync |
+| `omni_ingest_external` | Index a vendor doc page, Markdown file or OpenAPI spec (JSON or YAML); refreshed on sync |
 
 Full schemas: [docs/TOOLS.md](docs/TOOLS.md).
 

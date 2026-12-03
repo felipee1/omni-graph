@@ -74,12 +74,12 @@ Named paths between two nodes, or a bounded tree from one node.
 
 ## `omni_ingest_external`
 
-Index an external web page, Markdown file or OpenAPI JSON spec as a background job (status in omni_review_queue kind=jobs); refreshed by omni sync.
+Index an external web page, Markdown file or OpenAPI spec (JSON or YAML) as a background job (status in omni_review_queue kind=jobs); refreshed by omni sync.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | string | yes | short unique name, e.g. stripe-api |
-| `source` | string | yes | http(s) URL, or absolute path to a .md, .html or OpenAPI .json file |
+| `source` | string | yes | http(s) URL, or absolute path to a .md, .html or OpenAPI .json/.yaml file |
 | `workspace_path` | string | yes |  |
 | `kind` | string or null | no | detected from the content when omitted |
 | `tags` | array | no |  |

@@ -21,6 +21,7 @@ ALLOWED = {
     "jsonref",
     "trafilatura",
     "usearch",
+    "pyyaml",
 }
 
 

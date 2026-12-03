@@ -54,7 +54,7 @@ class TraceInput(BaseModel):
 
 class IngestInput(BaseModel):
     name: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", description="short unique name, e.g. stripe-api")
-    source: str = Field(min_length=1, max_length=2000, description="http(s) URL, or absolute path to a .md, .html or OpenAPI .json file")
+    source: str = Field(min_length=1, max_length=2000, description="http(s) URL, or absolute path to a .md, .html or OpenAPI .json/.yaml file")
     workspace_path: str
     kind: Literal["html", "markdown", "openapi"] | None = Field(default=None, description="detected from the content when omitted")
     tags: list[str] = Field(default_factory=list, max_length=20)
@@ -138,7 +138,7 @@ DESCRIPTIONS: dict[str, tuple[str, type[BaseModel]]] = {
     "omni_read_symbol": ("Live source span of a symbol, checked against the indexed revision.", ReadSymbolInput),
     "omni_impact": ("Known dependents of a symbol, file or contract across repositories, unknown coverage and a verdict.", ImpactInput),
     "omni_trace": ("Named paths between two nodes, or a bounded tree from one node.", TraceInput),
-    "omni_ingest_external": ("Index an external web page, Markdown file or OpenAPI JSON spec as a background job (status in"
+    "omni_ingest_external": ("Index an external web page, Markdown file or OpenAPI spec (JSON or YAML) as a background job (status in"
                              " omni_review_queue kind=jobs); refreshed by omni sync.", IngestInput),
     "omni_propose_knowledge": ("Classify a knowledge draft against existing claims; changes nothing.", ProposeInput),
     "omni_commit_knowledge": ("Apply the chosen operations of a proposal as one batch.", CommitInput),

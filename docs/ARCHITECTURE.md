@@ -87,12 +87,12 @@ Predicates (each with domain, range, direction and per-intent weights): `contain
 ### External sources (`external.py`, `ingest.py`)
 
 - `omni_ingest_external` queues an `ingest` job (leased, visible in `omni_review_queue kind=jobs`); `omni ingest` runs
-  the same function synchronously. Sources are http(s) URLs or absolute paths to `.md`, `.html` or OpenAPI `.json` files.
+  the same function synchronously. Sources are http(s) URLs or absolute paths to `.md`, `.html` or OpenAPI `.json`/`.yaml` files.
 - Fetching: only http and https; every host, including each redirect target, must resolve to public addresses only
   (`ipaddress.is_global`, IPv4-mapped IPv6 unwrapped); 30 s timeout; 10 MB cap; `If-None-Match` and
   `If-Modified-Since` on refresh.
 - Extraction: HTML through trafilatura to Markdown sections (`doc:external:<name>#...`); Markdown directly; OpenAPI
-  JSON with `$ref` resolved by jsonref into one section per operation (`external:<name>#POST /path`).
+  JSON or YAML (PyYAML `safe_load`) with `$ref` resolved by jsonref into one section per operation (`external:<name>#POST /path`).
 - Storage: an `extraction_units` row with no project, `role = 'external'`, the URL (or `external:<name>`) as locator,
   name, source, tags, ETag, Last-Modified and failure count in `refs`, and `expires_at` from `ttl_hours`.
 - Refresh (`omni refresh`, and every `omni sync`): 304 or identical content touches `refreshed_at` only; changed

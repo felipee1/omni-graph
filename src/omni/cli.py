@@ -33,7 +33,7 @@ def add_operations(commands: Any) -> None:
     load.add_argument("--repos-root", type=Path, help="folder holding the cloned repositories, one per project name")
     load.add_argument("--map", action="append", default=[], metavar="PROJECT=PATH", help="where one project is cloned")
     load.add_argument("--force", action="store_true", help="replace an existing environment")
-    ingest = commands.add_parser("ingest", help="index an external URL, Markdown/HTML file or OpenAPI JSON spec")
+    ingest = commands.add_parser("ingest", help="index an external URL, Markdown/HTML file or OpenAPI JSON/YAML spec")
     ingest.add_argument("source")
     ingest.add_argument("--name", required=True)
     ingest.add_argument("--env", default="default")

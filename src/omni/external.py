@@ -22,7 +22,7 @@ MAX_BYTES = 10_000_000
 TIMEOUT_S = 30
 REDIRECTS = 5
 FAILURES = 3
-LOCAL_SUFFIXES = {".md", ".markdown", ".txt", ".html", ".htm", ".json"}
+LOCAL_SUFFIXES = {".md", ".markdown", ".txt", ".html", ".htm", ".json", ".yaml", ".yml"}
 ALLOW_PRIVATE = "OMNI_FETCH_ALLOW_PRIVATE"
 EXTERNAL = Source(None, "external", Path("."), "")
 
@@ -117,11 +117,9 @@ def load(source: str, known: dict[str, Any]) -> Fetched:
 
 def kind_of(source: str, fetched: Fetched, given: str | None) -> str:
     suffix = Path(urllib.parse.urlsplit(source).path if is_url(source) else source).suffix.lower()
-    if suffix in {".yaml", ".yml"} or "yaml" in fetched.content_type:
-        raise ToolError("unsupported_format", "YAML specs are not supported yet; convert the spec to JSON")
     if given:
         return given
-    if suffix == ".json" or "json" in fetched.content_type:
+    if suffix in {".json", ".yaml", ".yml"} or "json" in fetched.content_type or "yaml" in fetched.content_type:
         return "openapi"
     if suffix in {".html", ".htm"} or "html" in fetched.content_type or fetched.data.lstrip()[:1] == b"<":
         return "html"
@@ -137,15 +135,25 @@ def resolved(spec: dict[str, Any]) -> dict[str, Any]:
         return spec
 
 
+def parsed(name: str, text: str) -> Any:
+    import yaml
+
+    try:
+        return json.loads(text)
+    except ValueError:
+        pass
+    try:
+        return yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        raise ToolError("unsupported_format", f"{name} is neither JSON nor YAML") from error
+
+
 def extraction(name: str, kind: str, data: bytes, count: Counter) -> Extraction:
     text, display = data.decode("utf-8", errors="replace"), f"external:{name}"
     if kind == "openapi":
-        try:
-            spec = json.loads(text)
-        except ValueError as error:
-            raise ToolError("unsupported_format", f"{name} is not valid JSON") from error
+        spec = parsed(name, text)
         if not isinstance(spec, dict) or not {"openapi", "swagger"} & set(spec):
-            raise ToolError("unsupported_format", f"{name} is JSON but not an OpenAPI document")
+            raise ToolError("unsupported_format", f"{name} is not an OpenAPI document")
         return extract_openapi("external", name, display, text, resolved(spec), count)
     if kind == "html":
         with warnings.catch_warnings():

@@ -71,7 +71,7 @@ def test_UC01_nightly_mutation_stats_become_the_c2_score(tmp_path: Path) -> None
     assert suites["retrieval"]["metrics"] == {"ndcg@10": 0.7}
 
 
-def test_UC02_mcp_lists_eleven_tools_and_skill_calls_validate(acme_copy: Env) -> None:
+def test_UC02_mcp_lists_every_tool_and_skill_calls_validate(acme_copy: Env) -> None:
     try:
         tools, answer = asyncio.run(through_mcp(acme_copy))
     finally:

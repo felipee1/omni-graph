@@ -27,6 +27,7 @@ dependencies = [
     "onnxruntime>=1.32.0",
     "psutil>=7.2.2",
     "pydantic>=2.8",
+    "pyyaml>=6.0",
     "tokenizers>=0.23.3",
     "trafilatura>=2.0",
     "tree-sitter>=0.27.0",
@@ -81,7 +82,7 @@ python_version = "3.12"
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["onnxruntime", "onnxruntime.*", "psutil", "jsonref", "trafilatura"]
+module = ["onnxruntime", "onnxruntime.*", "psutil", "jsonref", "trafilatura", "yaml"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

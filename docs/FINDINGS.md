@@ -86,7 +86,7 @@ Newest entries first.
    **Blocks:** C2.
 
 
-15. **UC02 key after `omni_write_skill` (open).** The v1.0.0 tool surface replaces the unimplemented
+15. **UC02 key after `omni_write_skill` (superseded by item 16).** The v1.0.0 tool surface replaces the unimplemented
    `omni_ingest_external` (deferred to v1.1) with `omni_write_skill`, still 11 tools. `bench/keys/usecases.json`
    (frozen) still lists `omni_ingest_external`, so UC02 fails at its tool-list check; the auto-mode classifier
    blocked the agent from editing the frozen key. To apply: replace `"omni_ingest_external"` with
@@ -94,20 +94,30 @@ Newest entries first.
    `docs/FREEZE.md`, rewrite the hashes with `scripts/check_frozen.py --write`, then rerun UC02.
    Options: apply as described; or keep the stub (UC02 passes, the MCP list keeps a tool that returns not_implemented).
 
-16. **Twelve MCP tools vs "exactly 11" (PLAN UC02, open).** By human request v1.1 has `omni_write_skill` and a working
+16. **Twelve MCP tools vs "exactly 11" (PLAN UC02, resolved by the seventh decision).** By human request v1.1 has `omni_write_skill` and a working
    `omni_ingest_external`. INV14's hard-coded count was moved to 12 (not frozen). UC02 still fails on the frozen key.
    To apply: in `bench/keys/usecases.json` UC02 set `"tool_count": 12` and add `"omni_write_skill"` to `tools` (it already
    lists `omni_ingest_external`), record the decision in `docs/FREEZE.md`, rerun `scripts/check_frozen.py --write`.
    Options: apply; or drop one of the two tools.
-17. **External OpenAPI specs as contract providers (open).** Operations of an ingested spec are searchable sections
+17. **External OpenAPI specs as contract providers (decided: sections only in v1.1, contracts deferred to v1.2).** Operations of an ingested spec are searchable sections
    (`external:<name>#POST /path`), but they create no `contract` nodes: contracts come only from code, and
    `gc_contracts` removes any other contract node on the next link pass. Making specs providers changes
    `link/contracts.py`, which invalidates the cached scale build (about an hour to rebuild). Options: do it in v1.1 and
    rebuild; or keep sections only.
-18. **OpenAPI YAML (open).** Refused with `unsupported_format`: no YAML parser is on the allow-list (`prance`, which is,
+18. **OpenAPI YAML (resolved: PyYAML allow-listed, YAML specs parsed with `safe_load`).** Refused with `unsupported_format`: no YAML parser is on the allow-list (`prance`, which is,
    pulls `ruamel.yaml` and `requests`). Options: allow-list PyYAML; use prance; keep JSON only.
 
 ## Log
+
+### 2026-12-02 — Decisions on items 16–18
+
+- Item 16: `bench/keys/usecases.json` UC02 lists 12 tools (seventh decision in `docs/FREEZE.md`, hashes rewritten); the
+  UC02 test is renamed `..._lists_every_tool_...`.
+- Item 17: external OpenAPI operations stay sections in v1.1; contract nodes deferred to v1.2 (`link/contracts.py` and
+  the scale cache untouched).
+- Item 18: PyYAML allow-listed and declared; OpenAPI specs are parsed as JSON first, then with `yaml.safe_load`; local
+  `.yaml`/`.yml` sources accepted. Test UC36 for a YAML spec with a `$ref` (offline).
+- DNS rebinding stays documented (local single-user tool).
 
 ### 2026-12-02 — v1.1 ingestion: lazy auto-sync and external sources
 
