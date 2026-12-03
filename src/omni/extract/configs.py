@@ -3,6 +3,8 @@ import re
 import tomllib
 from typing import Any
 
+import yaml
+
 from omni.extract.common import Counter, contains, sha
 from omni.extract.markdown import chunk
 from omni.records import Extraction, NodeDraft
@@ -98,7 +100,7 @@ def extract_openapi(project: str, path: str, display: str, text: str, spec: dict
             if method not in METHODS:
                 continue
             body, fields = operation_text(spec, method, route, op)
-            first = line_of(text, f'"{route}"')
+            first = line_of(text, f'"{route}"' if f'"{route}"' in text else f"{route}:")
             key = f"{project}:{path}#{method.upper()} {route}"
             out.nodes.append(NodeDraft(key=key, kind="section", title=f"{method.upper()} {route}", parent=out.nodes[0].key,
                                        body=body, content_hash=sha(body), chunks=chunk(display, body, count), span=f"{display}:L{first}-L{first}",
@@ -109,15 +111,19 @@ def extract_openapi(project: str, path: str, display: str, text: str, spec: dict
     return out
 
 
+def openapi_of(name: str, text: str) -> dict[str, Any] | None:
+    try:
+        data = json.loads(text) if name.endswith(".json") else yaml.safe_load(text) if name.endswith((".yml", ".yaml")) and "openapi" in text else None
+    except (ValueError, yaml.YAMLError):
+        return None
+    return data if isinstance(data, dict) and "openapi" in data else None
+
+
 def extract_config(project: str, path: str, display: str, text: str, count: Counter) -> Extraction:
     name = path.rsplit("/", 1)[-1]
-    if name.endswith(".json"):
-        try:
-            data = json.loads(text)
-        except ValueError:
-            data = None
-        if isinstance(data, dict) and "openapi" in data:
-            return extract_openapi(project, path, display, text, data, count)
+    spec = openapi_of(name, text)
+    if spec is not None:
+        return extract_openapi(project, path, display, text, spec, count)
     values = env_values(text) if name.startswith(".env") else yaml_values(text) if name.endswith((".yml", ".yaml")) else {}
     refs: dict[str, Any] = {"language": "config", "values": values}
     if name in {"pyproject.toml", "package.json"}:

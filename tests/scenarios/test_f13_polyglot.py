@@ -32,3 +32,23 @@ def test_UC37_javascript_files_index_through_the_typescript_extractor(poly: Env)
     assert not any(k.startswith("web-js:lib/report.min.js") for k in keys)
     assert edge(poly, "web-js:src/app.jsx#OrdersPage", "calls", "web-js:src/api.js#fetchOrders")
     assert edge(poly, "web-js:lib/report.mjs#Report.render", "calls", "web-js:src/api.js#formatTotal")
+
+
+def test_UC38_openapi_operations_are_contracts_that_code_links_to(poly: Env) -> None:
+    contracts = {r[0] for r in poly.sql("SELECT canonical_key FROM nodes WHERE kind = 'contract' AND state = 'active'", env="poly")}
+    assert {"http:GET:/v1/orders", "http:POST:/v1/refunds/{}"} <= contracts
+    assert edge(poly, "orders-svc:openapi.yaml#GET /v1/orders", "specifies", "http:GET:/v1/orders")
+    assert edge(poly, "orders-svc:openapi.yaml#POST /v1/refunds/{refundId}", "specifies", "http:POST:/v1/refunds/{}")
+    assert edge(poly, "web-js:src/api.js#refund", "consumes", "http:POST:/v1/refunds/{}")
+    assert not poly.sql("SELECT 1 FROM edges e JOIN nodes d ON d.id = e.dst WHERE e.predicate = 'specifies' AND d.canonical_key LIKE '%loyalty%'", env="poly")
+    spec = poly.repo("orders-svc") / "openapi.yaml"
+    text = spec.read_text(encoding="utf-8")
+    spec.unlink()
+    try:
+        poly.service.sync("poly")
+        left = {r[0] for r in poly.sql("SELECT canonical_key FROM nodes WHERE kind = 'contract' AND state = 'active'", env="poly")}
+        assert "http:GET:/v1/orders" not in left
+        assert "http:POST:/v1/refunds/{}" in left
+    finally:
+        spec.write_text(text, encoding="utf-8", newline="\n")
+        poly.service.sync("poly")

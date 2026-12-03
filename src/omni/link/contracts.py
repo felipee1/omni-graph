@@ -14,6 +14,7 @@ from omni.link.mentions import (
     http_clients,
     http_providers,
     kafka_topics,
+    normal_route,
     project_values,
     registry_topics,
     resolve_expression,
@@ -190,11 +191,13 @@ def score(db: sqlite3.Connection, mentions: list[Mention], reads: dict[str, list
     return pairs
 
 
-def contract_draft(key: str, providers: list[Mention], consumers: list[Mention]) -> NodeDraft:
+def contract_draft(key: str, providers: list[Mention], consumers: list[Mention], specs: list[str]) -> NodeDraft:
     family, _, rest = key.partition(":")
     title = rest.replace(":", " ", 1) if family == "http" else rest
     lines = [f"{family} contract {title}", "provided by: " + ", ".join(sorted({m.symbol for m in providers})),
              "consumed by: " + ", ".join(sorted({m.symbol for m in consumers}))]
+    if specs:
+        lines.append("specified by: " + ", ".join(sorted(specs)))
     sources = sorted({m.source for m in providers + consumers if m.source})
     if sources:
         lines.append("configured in: " + ", ".join(sources))
@@ -227,19 +230,23 @@ def plan(db: sqlite3.Connection) -> tuple[dict[str, NodeDraft], dict[str, list[E
         detail = {"features": best["features"], "log_odds": best["weights"]} if method == "contract_fs" and best else {"unmatched": True}
         edges.setdefault(consumer.unit, []).append(EdgeDraft(src=consumer.symbol, dst=key, predicate="consumes", method=method,
                                                              producer="contracts", p=p, detail=detail | {"source": consumer.source}))
-    drafts = {key: contract_draft(key, providers, consumers) for key, (providers, consumers) in members.items()}
+    specs: dict[str, list[str]] = {}
+    for _, section, key in spec_operations(db):
+        specs.setdefault(key, []).append(section)
+        members.setdefault(key, ([], []))
+    drafts = {key: contract_draft(key, providers, consumers, specs.get(key, [])) for key, (providers, consumers) in members.items()}
     return drafts, edges, candidates, fresh
 
 
-def spec_edges(db: sqlite3.Connection, keys: set[str]) -> dict[str, list[EdgeDraft]]:
-    edges: dict[str, list[EdgeDraft]] = {}
+def spec_operations(db: sqlite3.Connection) -> list[tuple[str, str, str]]:
     rows = db.execute("SELECT id, refs FROM extraction_units WHERE state = 'active' AND role = 'config' AND refs LIKE '%operations%'")
-    for unit, refs in rows:
-        for operation in json.loads(refs).get("operations", []):
-            key = f"http:{operation['method']}:{operation['route']}"
-            if key in keys:
-                edges.setdefault(unit, []).append(EdgeDraft(src=operation["section"], dst=key, predicate="specifies", method="contracts:spec",
-                                                            producer="contracts", p=0.95))
+    return [(unit, op["section"], f"http:{op['method']}:{normal_route(op['route'])}") for unit, refs in rows for op in json.loads(refs).get("operations", [])]
+
+
+def spec_edges(db: sqlite3.Connection) -> dict[str, list[EdgeDraft]]:
+    edges: dict[str, list[EdgeDraft]] = {}
+    for unit, section, key in spec_operations(db):
+        edges.setdefault(unit, []).append(EdgeDraft(src=section, dst=key, predicate="specifies", method="contracts:spec", producer="contracts", p=0.95))
     return edges
 
 

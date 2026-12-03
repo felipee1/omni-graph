@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info:
+  title: Orders service
+  version: "1"
+paths:
+  /v1/orders:
+    get:
+      operationId: listOrders
+      summary: List the orders of a customer
+  /v1/refunds/{refundId}:
+    post:
+      operationId: createRefund
+      summary: Refund an order
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount_cents: {type: integer}
+                reason: {type: string}

@@ -333,7 +333,7 @@ class Indexer:
                                " node_revisions r ON r.id = n.current_rev WHERE n.kind = 'contract' AND n.state != 'tombstoned'").fetchall()
         old = {row["canonical_key"]: row for row in rows}
         planned = self.plan(list(drafts.values()), old)
-        for unit_id, extra in spec_edges(self.db, set(drafts)).items():
+        for unit_id, extra in spec_edges(self.db).items():
             edges.setdefault(unit_id, []).extend(extra)
         units = {r[0] for r in self.db.execute("SELECT DISTINCT unit_id FROM edge_evidence WHERE producer = 'contracts'")} | set(edges)
         with transaction(self.db):

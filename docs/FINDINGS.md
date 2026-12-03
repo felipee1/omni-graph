@@ -99,7 +99,7 @@ Newest entries first.
    To apply: in `bench/keys/usecases.json` UC02 set `"tool_count": 12` and add `"omni_write_skill"` to `tools` (it already
    lists `omni_ingest_external`), record the decision in `docs/FREEZE.md`, rerun `scripts/check_frozen.py --write`.
    Options: apply; or drop one of the two tools.
-17. **External OpenAPI specs as contract providers (decided: sections only in v1.1, contracts deferred to v1.2).** Operations of an ingested spec are searchable sections
+17. **External OpenAPI specs as contract providers (resolved in v1.2: every operation of an active spec is an `http:` contract with a `specifies` edge).** Operations of an ingested spec are searchable sections
    (`external:<name>#POST /path`), but they create no `contract` nodes: contracts come only from code, and
    `gc_contracts` removes any other contract node on the next link pass. Making specs providers changes
    `link/contracts.py`, which invalidates the cached scale build (about an hour to rebuild). Options: do it in v1.1 and
@@ -108,6 +108,20 @@ Newest entries first.
    pulls `ruamel.yaml` and `requests`). Options: allow-list PyYAML; use prance; keep JSON only.
 
 ## Log
+
+### 2026-12-03 — v1.2 steps 4–5: JavaScript, OpenAPI specs as contracts (item 17)
+
+- JavaScript `.js`, `.jsx`, `.mjs`, `.cjs` go through the unchanged TypeScript extractor with the TSX grammar (JSX
+  is common in `.js`); relative imports resolve `.js`-family files and `index.js`. Files named `*.min.*` are skipped.
+- Every operation of an active OpenAPI unit (repository file or `omni_ingest_external`) is an
+  `http:<METHOD>:<route>` contract (route normalised like code mentions) with a `specifies` edge from its section and
+  a `specified by:` line in its body. `gc_contracts` keeps it while the spec is active; a deleted spec's contracts are
+  removed unless code still provides or consumes them. Fellegi–Sunter scoring is untouched: a code client reaches a
+  spec contract through the existing route key. Local `.yaml`/`.yml` specs are detected (`openapi` key).
+- New fixture `fixtures/polyglot` (not frozen) with UC37 (JS symbols and calls) and UC38 (spec contracts, client link,
+  decoy route unlinked, garbage collection after deletion).
+- Bench, before → after: Q1 nDCG@10 0.743 → 0.747; Q2, Q3, L1, L2 (1.00 / 1.00 / 0 decoys) unchanged; every goal
+  keeps its status. Tests 83 passed, 2 known failures (UC06, UC24). Static checks clean; src 6,370 lines.
 
 ### 2026-12-03 — v1.2 steps 2–3: embedder batch 8, `related_projects` cached, schema migration 4
 
