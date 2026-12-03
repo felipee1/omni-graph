@@ -55,7 +55,7 @@ def scan(root: Path) -> dict[str, FileStat]:
                     stat = entry.stat()
                     if stat.st_size <= MAX_BYTES:
                         found[rel] = FileStat(rel, stat.st_size, stat.st_mtime_ns // 1_000_000)
-    return found
+    return dict(sorted(found.items()))
 
 
 def file_hash(path: Path) -> str:

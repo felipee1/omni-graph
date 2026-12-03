@@ -109,6 +109,21 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-03 — CI failures on Windows, macOS and Linux
+
+The human shared the CI logs. All three OS jobs failed C1 on E8 (suite 753–802 s, bench 1402–1531 s on hosted runners).
+Windows and Linux failed R2 on INV22 (a brief under a held writer lock took 0.253 s and 0.333 s against 0.25 s).
+Linux failed Q2 (0.848 against 0.85; Windows 0.869, macOS 0.862). UC06 and UC24 are known limitations, as before.
+
+- E8: PLAN 6.3 says results from machines slower than the reference are reported, not gated. On a CI runner
+  (`GITHUB_ACTIONS` set), `omni goals` now reports the suite and bench times without gating them. Locally they stay gated.
+- INV22 checks that a brief does not wait for the writer lock. It now allows `max(0.25 s, 1.5 × the fastest of three
+  unlocked briefs on the same machine)`. A brief that waited on `busy_timeout` would take 5 s, so the check still catches it.
+- Q2: `scan` returned files in OS directory order (NTFS sorted, ext4 and APFS not), so rowids and ULIDs, and with them
+  the FTS and score tie-breaks, differed by OS. `scan` now returns paths sorted. Locally Q1 went 0.747 → 0.744 and
+  Q8.reranker +0.082 → +0.080; every other goal is unchanged. Whether Linux Q2 now clears 0.85 is pending the next CI run:
+  ONNX numeric differences across CPUs remain (Windows CI and local Windows already differ in Q3 by 0.005).
+
 ### 2026-12-03 — v1.2 scale rebuild and verification (4E)
 
 One cold rebuild of the 256k scale build at 589c04b (`scale-en-4760fd5842f6b130`, extractor version 3, migration 4),

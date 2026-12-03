@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import time
@@ -70,6 +71,8 @@ def rule_commands(milestone: str) -> dict[str, list[list[str]]]:
 
 
 def timing_rule(run: Run) -> tuple[bool, str]:
+    if os.environ.get("GITHUB_ACTIONS"):
+        return True, f"suite {run.test_seconds or 0:.0f}s, bench {run.bench_seconds or 0:.0f}s on a CI runner: reported, not gated (PLAN 6.3)"
     limits = run.config["settings"]
     test_ok = run.test_seconds is None or run.test_seconds <= limits["suite_seconds_max"]
     bench_ok = run.bench_seconds is None or run.bench_seconds <= limits["bench_seconds_max"]
