@@ -21,6 +21,7 @@ class Chunk:
     text: str
     tokens: int
     vector: bytes | None
+    lexical: str = ""
 
 
 def connect(path: Path, readonly: bool = False) -> sqlite3.Connection:
@@ -60,6 +61,10 @@ def transaction(db: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
 
 def split_words(text: str) -> str:
     return " ".join(w.lower() for w in SPLIT.split(CAMEL.sub(" ", text)) if w)
+
+
+def indexed_words(text: str, lexical: str = "") -> str:
+    return split_words(text) + (f" {lexical} {split_words(lexical)}" if lexical else "")
 
 
 def prior(p: float, n: float) -> tuple[float, float]:
@@ -112,11 +117,11 @@ def write_chunks(db: sqlite3.Connection, node_id: str, revision: str, chunks: li
     for ordinal, chunk in enumerate(chunks):
         cursor = db.execute(
             "INSERT INTO chunks (id, revision_id, ordinal, text, text_split, token_count) VALUES (?, ?, ?, ?, ?, ?)",
-            (ulid(now), revision, ordinal, chunk.text, split_words(chunk.text), chunk.tokens),
+            (ulid(now), revision, ordinal, chunk.text, indexed_words(chunk.text, chunk.lexical), chunk.tokens),
         )
         rid = cursor.lastrowid
         db.execute("INSERT INTO chunks_fts (rowid, canonical_key, title, tags, text, text_split) VALUES (?, ?, ?, ?, ?, ?)",
-                   (rid, node[0], node[1], node[2], chunk.text, split_words(chunk.text + " " + node[0])))
+                   (rid, node[0], node[1], node[2], chunk.text, f"{indexed_words(chunk.text, chunk.lexical)} {split_words(node[0])}"))
         if chunk.vector is not None:
             db.execute("INSERT INTO chunk_vectors VALUES (?, ?, ?, ?)", (rid, model_id, len(chunk.vector) // 2, chunk.vector))
             wrote_vector = True
@@ -147,7 +152,7 @@ def retitle(db: sqlite3.Connection, node_id: str) -> None:
         db.execute("DELETE FROM chunks_fts WHERE rowid = ?", (row["rid"],))
         db.execute("INSERT INTO chunks_fts (rowid, canonical_key, title, tags, text, text_split) VALUES (?, ?, ?, ?, ?, ?)",
                    (row["rid"], row["canonical_key"], row["title"], row["tags"], row["text"],
-                    split_words(row["text"] + " " + row["canonical_key"])))
+                    row["text_split"] + " " + split_words(row["canonical_key"])))
 
 
 def tombstone(db: sqlite3.Connection, node_id: str, now: int) -> None:

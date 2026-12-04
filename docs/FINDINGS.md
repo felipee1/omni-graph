@@ -107,7 +107,41 @@ Newest entries first.
 18. **OpenAPI YAML (resolved: PyYAML allow-listed, YAML specs parsed with `safe_load`).** Refused with `unsupported_format`: no YAML parser is on the allow-list (`prance`, which is,
    pulls `ruamel.yaml` and `requests`). Options: allow-list PyYAML; use prance; keep JSON only.
 
+19. **v1.3 misses Q2 by 0.001 on the Acme test split (accepted by the human, option 2).** Recall@20 0.849 against
+   0.85 (v1.2 0.869); P1 P95 254 ms in the goals run, 241 ms in a repeat perf run (v1.2 242 ms). Train split improves on
+   every measure. Options: keep; or revisit the demotion factors on a larger labelled training set.
+
 ## Log
+
+### 2026-12-03 — v1.3 general-purpose retrieval upgrade (option 2: no reranker paging)
+
+Human request, from an error analysis on 50 SWE-bench Lite issues (now the v1.2 → v1.3 dev split of the external
+benchmark). New constants, set by the human or by design; none fitted on the Acme test split:
+- Cards: raised exception types and error or log messages, at most 240 characters (`SIGNAL_CHARS`). FTS body: first
+  1,500 characters of each function or method (`LEXICAL_CHARS`), stored in `chunks.text_split`, never embedded.
+  Extractor version 3 → 4. No schema migration.
+- The reranker reads the card plus a 300-character body excerpt around the first query term the card lacks
+  (`EXCERPT`); the rerank depth stays 15.
+- Demotion unless the query asks for them: test paths ×0.45 (`DEMOTE_TEST`), CI and issue templates ×0.25
+  (`DEMOTE_BOILERPLATE`); applied to the RRF order and to the final score. Bypass phrases: unit test(s), test
+  suite(s), test coverage, which tests, tests cover, tests for (no framework names).
+- Queries up to 8,000 characters; over 1,800 the dense and reranker view is the head plus the traceback lines
+  (1,600 characters, tail at most 700); FTS keeps every identifier and the 32 most frequent other words.
+- Tried and removed: per-file diversity (at most 2 per file at the head of the rerank queue) lowered every train
+  measure and failed UC21; adaptive reranker paging (pages of 15 until 6 consecutive misses, at most 45) doubled
+  P1 (P50 275 ms, P95 450 ms) and was removed by human decision.
+
+Train-split ablations of the version with paging and without diversity (nDCG@10 / Recall@20 / MRR): all on 0.742 /
+0.925 / 0.835; without card signals and FTS body 0.718 / 0.895 / 0.801; without excerpt 0.730 / 0.904 / 0.826;
+without demotion 0.729 / 0.904 / 0.840; without paging 0.720 / 0.902 / 0.835. Every component off reproduces v1.2
+exactly on both splits.
+
+`omni goals --milestone M7`, v1.2 (0664482) → v1.3: Q1 0.744 → 0.737, Q2 0.869 → 0.849 (FAIL, item 19), Q3 0.847 →
+0.838, Q4 1.00, Q5 1.00, Q6 0.743/0.486 → 0.749/0.470, Q8.reranker +0.079 → +0.076 (lower bound +0.022), Q7 +0.102 →
++0.058 (lower bound −0.011, 9 queries: not gated), L1 precision 1.00, L2 1.00/1.00/0, L3 1.00, K1–K4 pass, R1 34/34
+(UC06, UC24 known), R2 22/22, C1 pass, P1 P50/P95 135/242 → 138/254 ms (repeat 130/241 ms), P3 580 → 580 MB,
+P2.sync10 1.8 → 2.8 s (repeat 1.5 s). Tests 91 passed, 2 known failures. UC39 (three scenarios) added. src 6,877
+lines; `SRC_MAX` unchanged.
 
 ### 2026-12-03 — CI failures on Windows, macOS and Linux
 

@@ -184,7 +184,7 @@ class GenericFile:
         qualified, subtype = (f"{owner}.{name}", "method") if owner else (name, "function")
         calls = [r for r in (call_record(n, self.spec.calls) for n in walk(node) if n.type in self.spec.calls) if r]
         signature = text_of(node).split("{")[0][:200]
-        body = card(qualified, subtype, self.display, signature, leading_doc(node), [c["callee"] for c in calls])
+        body = card(qualified, subtype, self.display, signature, leading_doc(node), [c["callee"] for c in calls], text_of(node))
         keys = sorted({a or b for a, b in KEYS_READ.findall(text_of(node))})
         self.add(symbol_node(self.project, self.path, qualified, subtype, node, parent, body, set()),
                  {"calls": calls, "class": owner, "decorators": annotations_of(node, self.spec), "keys_read": keys})

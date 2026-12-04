@@ -16,6 +16,7 @@ class NodeDraft(BaseModel):
     ast_hash: str | None = None
     searchable: bool = True
     chunks: list[str] = Field(default_factory=list)
+    lexical: str = ""
     tags: str = ""
     prior: tuple[float, float] = (0.99, 50.0)
     origin: str | None = None

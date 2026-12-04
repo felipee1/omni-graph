@@ -3,12 +3,14 @@ import math
 import re
 import sqlite3
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from omni.graph import Arc, expand
 from omni.models import Embedder, Reranker
+from omni.store import split_words
 from omni.trust import freshness, node_trust, trust_factor
 from omni.vectors import VectorIndex
 
@@ -23,6 +25,20 @@ LEXICAL_LIMIT = 50
 LEXICAL_POOL = 1000
 DENSE_LIMIT = 50
 RERANK_LIMIT = 15
+PROSE_TERMS = 32
+LONG_QUERY = 1800
+QUERY_VIEW = 1600
+QUERY_TAIL = 700
+EXCERPT = 300
+DEMOTE_BOILERPLATE = 0.25
+DEMOTE_TEST = 0.45
+BOILERPLATE = re.compile(r"(^|/)(\.github/(workflows|issue_template|pull_request_template)|\.circleci/|asv\.conf|tox\.ini$"
+                         r"|azure-pipelines)", re.I)
+TEST_PATH = re.compile(r"(^|/)(tests?|testing)/|(^|/)(test_[^/]*|conftest\.py)$|_test\.\w+$|\.(spec|test)\.\w+$", re.I)
+TEST_CUES = re.compile(r"\b(unit tests?|test (suite|coverage)s?|which tests|tests? (cover\w*|for))\b", re.I)
+CI_CUES = re.compile(r"\b(github (workflow|action)s?|ci (pipeline|job|config)s?|workflow files?|issue templates?|pull request templates?)\b",
+                     re.I)
+TRACE_LINE = re.compile(r"File \"|line \d+|Traceback|\w(Error|Exception)\b|^\s*at \S+\(|\w\.\w+\(")
 RRF_K = 60
 SEED_LIMIT = 10
 
@@ -48,6 +64,7 @@ class Candidate:
     score: float = 0.0
     row: dict[str, Any] = field(default_factory=dict)
     reason: str = "seed"
+    demote: float = 1.0
 
 
 def sigmoid(value: float) -> float:
@@ -86,8 +103,23 @@ def live_filter(alias: str = "n", fields: bool = False, now: int | None = None) 
     return f"{alias}.state IN ('active', 'stale', 'proposed') AND ({reachable.format(a=alias)}){expiry}"
 
 
+def lexical_terms(query: str) -> list[str]:
+    words = query_words(query)
+    if len(words) > PROSE_TERMS:
+        counts = Counter(w.strip(".:-/").lower() for w in WORD.findall(query))
+        words = sorted(words, key=lambda w: -counts[w])[:PROSE_TERMS]
+    return [t for t in dict.fromkeys(words + exact_tokens(query)) if t]
+
+
+def query_view(query: str) -> str:
+    if len(query) <= LONG_QUERY:
+        return query
+    tail = "\n".join(dict.fromkeys(line.strip() for line in query.splitlines() if TRACE_LINE.search(line)))[-QUERY_TAIL:]
+    return query[:QUERY_VIEW - len(tail)] + "\n" + tail
+
+
 def lexical(db: sqlite3.Connection, query: str, now: int | None = None) -> list[tuple[int, str]]:
-    terms = [t for t in dict.fromkeys(query_words(query) + exact_tokens(query)) if t]
+    terms = lexical_terms(query)
     expression = " OR ".join('"' + t.replace('"', "") + '"' for t in terms)
     if not expression:
         return []
@@ -156,12 +188,37 @@ def describe(db: sqlite3.Connection, candidates: list[Candidate]) -> None:
         f" r.fields, r.body FROM nodes n JOIN node_revisions r ON r.id = n.current_rev WHERE n.id IN ({marks})",
         [c.node_id for c in candidates]).fetchall()
     by_id = {r["id"]: dict(r) for r in rows}
-    texts = dict(db.execute(f"SELECT rid, text FROM chunks WHERE rid IN ({','.join('?' * len(candidates))})", [c.rid for c in candidates]).fetchall())
+    texts = {r[0]: r[1:] for r in db.execute(f"SELECT rid, text, text_split FROM chunks WHERE rid IN ({','.join('?' * len(candidates))})",
+                                             [c.rid for c in candidates])}
     for candidate in candidates:
         candidate.row = by_id.get(candidate.node_id, {})
-        candidate.row["text"] = texts.get(candidate.rid, "")
+        candidate.row["text"], candidate.row["text_split"] = texts.get(candidate.rid, ("", ""))
         fields = json.loads(candidate.row.get("fields") or "{}")
         candidate.row["path"], candidate.row["lines"] = fields.get("path"), fields.get("lines")
+
+
+def demotion(query: str, path: str) -> float:
+    if BOILERPLATE.search(path) and not CI_CUES.search(query):
+        return DEMOTE_BOILERPLATE
+    return DEMOTE_TEST if TEST_PATH.search(path) and not TEST_CUES.search(query) else 1.0
+
+
+def demoted(query: str, pool: list[Candidate]) -> list[Candidate]:
+    for candidate in pool:
+        candidate.demote = demotion(query, str(candidate.row.get("path") or "").partition("/")[2])
+        candidate.rrf *= candidate.demote
+    return sorted(pool, key=lambda c: -c.rrf)
+
+
+def excerpt(row: dict[str, Any], terms: list[str]) -> str:
+    card = str(row.get("text") or "")
+    body = str(row.get("text_split") or "")[len(split_words(card)) + 1:]
+    lower = body.lower()
+    hits = [i for i in (lower.find(t.lower()) for t in terms if t.lower() not in card.lower()) if i >= 0]
+    if not hits:
+        return ""
+    start = max(0, min(hits) - EXCERPT // 2)
+    return "\n" + body[start:start + EXCERPT]
 
 
 def rerank(reranker: Reranker | None, query: str, candidates: list[Candidate], params: dict[str, float]) -> None:
@@ -170,7 +227,8 @@ def rerank(reranker: Reranker | None, query: str, candidates: list[Candidate], p
         for candidate in candidates:
             candidate.p = candidate.rrf / top
         return
-    logits = reranker.score(query, [c.row["text"] for c in candidates])
+    terms = lexical_terms(query)
+    logits = reranker.score(query, [c.row["text"] + excerpt(c.row, terms) for c in candidates])
     for candidate, logit in zip(candidates, logits, strict=True):
         candidate.p = sigmoid(params["a"] * float(logit) + params["b"])
 
@@ -186,13 +244,13 @@ def trust_of(db: sqlite3.Connection, candidate: Candidate, now: int) -> float:
 def apply_trust(db: sqlite3.Connection, candidates: list[Candidate], enabled: bool, now: int) -> None:
     for candidate in candidates:
         candidate.trust = trust_of(db, candidate, now) if enabled else 1.0
-        candidate.score = candidate.p * candidate.trust
+        candidate.score = candidate.p * candidate.trust * candidate.demote
 
 
 def recall(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, query: str, options: Options, now: int | None = None) -> list[Candidate]:
     tokens = exact_tokens(query)
     lexical_hits = exact_seeds(db, tokens, now) + lexical(db, query, now) if options.lexical else []
-    dense_hits = dense(db, index, embedder, query, now) if options.dense else []
+    dense_hits = dense(db, index, embedder, query_view(query), now) if options.dense else []
     return fuse(lexical_hits, dense_hits, bool(tokens), unembedded(db, lexical_hits) if options.dense else None)
 
 
@@ -200,9 +258,10 @@ def ranked(db: sqlite3.Connection, index: VectorIndex, embedder: Embedder, reran
            options: Options, intent: str | None = None, now: int | None = None) -> tuple[list[Candidate], int]:
     params = calibration(reranker.spec.name if reranker is not None else "none")
     moment = now if now is not None else int(time.time() * 1000)
-    candidates = recall(db, index, embedder, query, options, moment)[:RERANK_LIMIT]
-    describe(db, candidates)
-    rerank(reranker if options.reranker else None, query, candidates, params)
+    pool = recall(db, index, embedder, query, options, moment)
+    describe(db, pool)
+    candidates = demoted(query, pool)[:RERANK_LIMIT]
+    rerank(reranker if options.reranker else None, query_view(query), candidates, params)
     apply_trust(db, candidates, options.trust_factor, moment)
     kept = sorted((c for c in candidates if c.p >= params["tau_rel"]), key=lambda c: -c.score)
     if options.graph and kept:

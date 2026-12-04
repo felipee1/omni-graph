@@ -7,7 +7,7 @@ Verdict = Literal["helpful", "irrelevant", "incorrect", "outdated", "missing"]
 
 
 class BriefInput(BaseModel):
-    query: str = Field(min_length=1, max_length=2000)
+    query: str = Field(min_length=1, max_length=8000)
     workspace_path: str
     intent: Intent | None = None
     token_budget: int | None = Field(default=None, ge=200, le=20000, description="defaults by intent: recall 1500, understand 2000, edit/debug/explore 2500")
@@ -15,7 +15,7 @@ class BriefInput(BaseModel):
 
 
 class SearchInput(BaseModel):
-    query: str = Field(min_length=1, max_length=2000)
+    query: str = Field(min_length=1, max_length=8000)
     workspace_path: str
     kinds: list[str] | None = None
     limit: int = Field(default=20, ge=1, le=50)

@@ -20,6 +20,7 @@ from omni.scan import FileStat, file_hash, scan
 from omni.store import (
     Chunk,
     add_evidence,
+    indexed_words,
     insert_node,
     remove_evidence,
     tombstone,
@@ -155,17 +156,19 @@ class Indexer:
             " LEFT JOIN node_revisions r ON r.id = n.current_rev WHERE n.unit_id = ? AND n.state != 'tombstoned'", (unit_id,))
         return {row["canonical_key"]: row for row in rows}
 
-    def chunk_texts(self, revision: str | None) -> list[str]:
-        return [r[0] for r in self.db.execute("SELECT text FROM chunks WHERE revision_id = ? ORDER BY ordinal", (revision,))]
+    def chunk_texts(self, revision: str | None) -> list[tuple[str, str]]:
+        return [(r[0], r[1]) for r in self.db.execute("SELECT text, text_split FROM chunks WHERE revision_id = ? ORDER BY ordinal", (revision,))]
 
     def plan(self, drafts: list[NodeDraft], old: dict[str, sqlite3.Row]) -> dict[str, list[Chunk] | None]:
         needed: dict[str, list[str] | None] = {}
+        lexicals = {draft.key: draft.lexical for draft in drafts}
         for draft in drafts:
             row = old.get(draft.key)
             if row is not None and (row["rev_hash"], row["rev_span"], row["rev_body"], row["title"]) == (draft.content_hash, draft.span, draft.body, draft.title):
                 continue
             texts = draft.chunks if draft.searchable else []
-            needed[draft.key] = None if row is not None and self.chunk_texts(row["current_rev"]) == texts and row["title"] == draft.title else texts
+            stored = [(t, indexed_words(t, draft.lexical if i == 0 else "")) for i, t in enumerate(texts)]
+            needed[draft.key] = None if row is not None and self.chunk_texts(row["current_rev"]) == stored and row["title"] == draft.title else texts
         flat = [t for wanted in needed.values() if wanted for t in wanted]
         vectors = self.embed(flat) if flat else np.zeros((0, 0), dtype=np.float32)
         result: dict[str, list[Chunk] | None] = {}
@@ -174,7 +177,8 @@ class Indexer:
             if wanted is None:
                 result[key] = None
                 continue
-            result[key] = [Chunk(t, self.count(t), np.asarray(vectors[position + i], dtype=np.float16).tobytes()) for i, t in enumerate(wanted)]
+            vector = [np.asarray(vectors[position + i], dtype=np.float16).tobytes() for i in range(len(wanted))]
+            result[key] = [Chunk(t, self.count(t), vector[i], lexicals[key] if i == 0 else "") for i, t in enumerate(wanted)]
             position += len(wanted)
         return result
 

@@ -10,7 +10,7 @@ from omni.extract.python import extract_python
 from omni.extract.typescript import extract_typescript
 from omni.records import Extraction
 
-EXTRACTOR_VERSION = "3"
+EXTRACTOR_VERSION = "4"
 SCRIPT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
 CODE = {".py"} | SCRIPT
 CONFIG = {".json", ".toml", ".yml", ".yaml", ".proto"}

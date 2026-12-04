@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - Unreleased
+
+### Changed
+
+- Symbol cards add raised exception types and error or log messages (at most 240 characters); the FTS index holds
+  the first 1,500 characters of each function body, not embedded. Extractor version 4 (a full re-extract on sync).
+- Search and brief: test files (x0.45) and CI or issue-template files (x0.25) rank lower unless the query asks about
+  tests or CI; the reranker also reads a 300-character excerpt of the function body around the first query
+  term missing from the card.
+- Queries up to 8,000 characters. Long queries are embedded and reranked as their head plus their traceback lines;
+  FTS keeps every identifier and the 32 most frequent other words.
+
 ## [1.2.0] - Unreleased
 
 ### Added

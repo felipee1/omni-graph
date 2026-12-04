@@ -126,7 +126,7 @@ class PythonFile:
         subtype = "class" if is_class else "method" if prefix else "function"
         signature = text_of(node).split(":\n")[0].split("\n")[0][:200]
         decorated = "\n".join("@" + d for d in decorators) + "\n" + signature if decorators else signature
-        body = card(name, subtype, self.display, decorated, doc, [c["callee"] for c in calls])
+        body = card(name, subtype, self.display, decorated, doc, [c["callee"] for c in calls], "" if is_class else text_of(block))
         draft = symbol_node(self.project, self.path, name, subtype, outer, parent, body, skip)
         superclasses = node.child_by_field_name("superclasses")
         bases = [text_of(b) for b in superclasses.named_children] if is_class and superclasses is not None else []

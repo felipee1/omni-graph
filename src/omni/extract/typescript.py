@@ -72,7 +72,7 @@ class TypeScriptFile:
         calls = calls_in(body) if subtype in {"function", "method"} else []
         signature = text_of(node).split("{")[0][:200]
         draft = symbol_node(self.project, self.path, name, subtype, outer, parent,
-                            card(name, subtype, self.display, signature, leading_doc(outer), [c["callee"] for c in calls]), set())
+                            card(name, subtype, self.display, signature, leading_doc(outer), [c["callee"] for c in calls], text_of(body) if subtype in {"function", "method"} else ""), set())
         self.add(draft, {"calls": calls, "class": prefix.rstrip("."), "params": params(node)})
         if subtype == "class" and body is not None:
             for member in body.named_children:
@@ -84,7 +84,7 @@ class TypeScriptFile:
         value = declarator.child_by_field_name("value")
         if value is not None and value.type in FUNCTION_VALUES:
             calls = calls_in(value)
-            body = card(name, "function", self.display, text_of(outer).split("=>")[0][:200], leading_doc(outer), [c["callee"] for c in calls])
+            body = card(name, "function", self.display, text_of(outer).split("=>")[0][:200], leading_doc(outer), [c["callee"] for c in calls], text_of(value))
             self.add(symbol_node(self.project, self.path, name, "function", outer, self.file_key, body, set()), {"calls": calls})
             return
         subtype = "object" if value is not None and value.type == "object" else "constant"
@@ -103,7 +103,7 @@ class TypeScriptFile:
             if value is not None and value.type in FUNCTION_VALUES:
                 name = f"{owner}.{text_of(member.child_by_field_name('key'))}"
                 calls = calls_in(value)
-                body = card(name, "method", self.display, text_of(member).split("=>")[0][:200], "", [c["callee"] for c in calls])
+                body = card(name, "method", self.display, text_of(member).split("=>")[0][:200], "", [c["callee"] for c in calls], text_of(value))
                 self.add(symbol_node(self.project, self.path, name, "method", member, parent, body, set()), {"calls": calls, "class": owner})
 
     def add(self, draft: NodeDraft, refs: dict[str, Any]) -> None:

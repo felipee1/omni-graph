@@ -130,8 +130,11 @@ MAP-EM on the labelled set, with κ = 0.85 damping when the broker is unresolved
 
 1. **Recall.** Exact-name seeds (title or canonical key), FTS5 BM25 (top 1,000 ranked by BM25, then the first 50 live
    ones) and dense search (top 100 chunks), fused by weighted RRF (k = 60).
-2. **Rerank.** The top 15 nodes are scored by the cross-encoder and calibrated with Platt scaling; items below the
-   relevance floor τ_rel are dropped, so an out-of-domain question gets an empty brief.
+2. **Rerank.** Test files (×0.45) and CI or issue-template files (×0.25) are demoted unless the query asks about tests
+   or CI. The top 15 nodes are scored by the cross-encoder on the card plus a 300-character body excerpt around the
+   first query term the card lacks, and calibrated with Platt scaling; items below τ_rel are dropped, so an out-of-domain question gets an empty brief. Queries over 1,800 characters are embedded and
+   reranked as their head plus their traceback lines (1,600 characters); FTS keeps every identifier and the 32 most
+   frequent other words.
 3. **Trust.** Scores are multiplied by a trust factor from each item's Beta lower confidence bound and state.
 4. **Graph expansion.** Bounded personalised PageRank by push from the top seeds (α = 0.2, ε = 10⁻³, at most 500
    pushes), then best-first search on −log edge weights for the exact path shown next to each expanded item.
@@ -140,8 +143,9 @@ MAP-EM on the labelled set, with κ = 0.85 damping when the broker is unresolved
    2,000, edit, debug and explore 2,500) unless the caller sets one. A proposed rule is never mandatory: it is shown as
    knowledge with a `[proposed, unverified]` badge.
 
-The RFC specifies 25 reranked candidates; v1.0.0 reranks 15, which met the latency budget at scale with no quality
-loss on the training split ([FINDINGS](FINDINGS.md)).
+The RFC specifies 25 reranked candidates; v1.0.0 and later rerank 15 ([FINDINGS](FINDINGS.md)).
+Symbol cards carry the raised exception types and error or log messages (at most 240 characters); the FTS index also
+holds the first 1,500 characters of each function body, which is never embedded.
 
 ## 7. Knowledge: write path and deduplication
 
