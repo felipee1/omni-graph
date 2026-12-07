@@ -11,6 +11,24 @@ ARGUMENTS = {"argument_list", "arguments", "value_arguments"}
 KEYS_READ = re.compile(r"\[\s*\"(\w+)\"\s*\]|\.get\(\s*\"(\w+)\"\s*\)")
 DOC_MARKS = re.compile(r"^\s*(?:/\*\*?|\*/?|///?|#)\s?|<[^>]+>|\*/")
 KEYWORDS = {"extends", "implements", "public", "private", "protected", "virtual", "internal"}
+KEYED_TOPIC = re.compile(r"\btopics?\s*[:=]\s*(?!=)([^,;)\n]+)", re.IGNORECASE)
+TOPIC_CONSTANT = re.compile(r"\b(?P<name>\w*topic\w*)\s*(?::\s*[^=\n]+?)?\s*:?=(?!=)\s*(?P<value>[^\n;]+)", re.IGNORECASE)
+ENV_READ = re.compile(r"(?:getenv|GetEnvironmentVariable|environ\.get|env::var|getProperty)\(\s*\"(\w+)\"", re.IGNORECASE)
+STRING = re.compile(r"\"([^\"\n]*)\"")
+
+
+def topic_constants(source: str) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    for match in TOPIC_CONSTANT.finditer(source):
+        value = match["value"]
+        helper = re.fullmatch(r"\s*(\w+)\(\)\s*", value)
+        body = re.search(rf"\b{helper[1]}\s*\([^)]*\)[^{{\n]*\{{(.*?)\n\}}", source, re.DOTALL) if helper else None
+        text = body[1] if body else value
+        env = ENV_READ.search(text)
+        literals = [s for s in STRING.findall(text) if s and (not env or s != env[1])]
+        if env or literals:
+            found.setdefault(match["name"], [env[1] if env else "", literals[-1] if literals else ""])
+    return found
 
 
 def clean(name: str) -> str:
@@ -146,6 +164,7 @@ class GenericFile:
             elif node.type in self.spec.fields and (found := re.search(self.spec.assign, text_of(node))):
                 self.out.refs["assigns"][found["name"]] = found["type"].rsplit(".", 1)[-1]
         self.visit(self.root, "", self.file_key)
+        self.out.refs["constants"] = topic_constants(self.source)
         return self.out
 
     def visit(self, node: Node, owner: str, parent: str) -> None:
@@ -187,7 +206,8 @@ class GenericFile:
         body = card(qualified, subtype, self.display, signature, leading_doc(node), [c["callee"] for c in calls], text_of(node))
         keys = sorted({a or b for a, b in KEYS_READ.findall(text_of(node))})
         self.add(symbol_node(self.project, self.path, qualified, subtype, node, parent, body, set()),
-                 {"calls": calls, "class": owner, "decorators": annotations_of(node, self.spec), "keys_read": keys})
+                 {"calls": calls, "class": owner, "decorators": annotations_of(node, self.spec), "keys_read": keys,
+                  "topics": [t.strip() for t in KEYED_TOPIC.findall(text_of(node))]})
 
     def implementation(self, node: Node, parent: str) -> None:
         type_field, trait_field = self.spec.owners[node.type]

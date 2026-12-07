@@ -39,6 +39,14 @@ def project_values(db: sqlite3.Connection) -> dict[str, dict[str, tuple[str, str
     for project, locator, refs in rows:
         for key, value in json.loads(refs).get("values", {}).items():
             values.setdefault(project, {})[key] = (value, f"{project}/{locator}")
+    code = db.execute("SELECT p.name, u.locator, u.refs FROM extraction_units u JOIN projects p ON p.id = u.project_id"
+                      " WHERE u.state = 'active' AND u.role = 'code' AND u.refs LIKE '%\"constants\": {\"%'")
+    for project, locator, refs in code.fetchall():
+        own = values.setdefault(project, {})
+        for name, (env, default) in json.loads(refs).get("constants", {}).items():
+            value = own[env][0] if env in own else default
+            if value and name not in own:
+                own[name] = (value, f"{project}/{locator}")
     return values
 
 

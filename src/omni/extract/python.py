@@ -100,6 +100,8 @@ class PythonFile:
             self.out.refs["imports"].update(import_map(child))
         elif child.type == "expression_statement":
             self.statement(child)
+        elif child.type == "if_statement":
+            self.out.refs["module_calls"] += calls_in(child)
 
     def statement(self, child: Node) -> None:
         inner = child.named_children[0] if child.named_children else None

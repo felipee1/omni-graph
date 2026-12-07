@@ -113,6 +113,26 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-07 — v1.3.1 service contracts: gRPC clients, Kafka in six languages, impact on contracts, Kotlin
+
+Human request, from a $0 cross-service audit of an external polyglot microservice repository (v1.3 linked no real gRPC
+consumers, cross-multiplied stubs into false links, found no Kafka contracts, and `omni_impact` on a contract
+returned nothing). General language and contract logic only; extractor version 4 → 5, no schema migration.
+- gRPC consumers: dotted receivers (`a.b.Method`); each call binds to one stub, by the receiver's declared type (Go
+  struct fields now record types; Java, Kotlin, C# fields already did), else by receiver name, else the file's only
+  stub; otherwise no link. TypeScript `new XServiceClient(...)` records its callee (`constructor` field); Python
+  module calls inside top-level `if` blocks are kept.
+- Kafka for the LangSpec languages: keyed `topic(s)` values and the first argument of produce/subscribe calls
+  (case-insensitive), `@KafkaListener`. File-level constants named `*topic*` resolve as env value from config, else
+  their literal default, also through a same-file helper function; config values win over code constants.
+- `omni_impact` on a contract node starts from its `consumes`/`exposes`/`produces` sources.
+- Kotlin: members of `companion object` are extracted.
+
+`omni goals --skip-tests` (scale goals skipped), v1.3 → v1.3.1: Q1 0.737 → 0.735, Q2 0.849 → 0.849 (FAIL, item 19),
+Q3 0.838, Q4 1.00, Q5 1.00, Q6 0.749/0.470 → 0.749/0.463, Q8.reranker +0.076 → +0.074 (lower bound +0.021), L1
+precision 1.00 (ECE 0.137 → 0.134), L2 1.00/1.00/0, L3 1.00/1.00/1.00, K1–K4 pass. Tests: 95 passed, UC06 and UC24
+known failures (UC06 confirmed failing on v1.3 too). UC40 (four scenarios) added. src 6,936 lines; `SRC_MAX` unchanged.
+
 ### 2026-12-03 — v1.3 general-purpose retrieval upgrade (option 2: no reranker paging)
 
 Human request, from an error analysis on 50 SWE-bench Lite issues (now the v1.2 → v1.3 dev split of the external

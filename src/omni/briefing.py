@@ -78,7 +78,7 @@ def impact_map(db: sqlite3.Connection, found: list[Candidate], project: str | No
     anchor = next((c for c in found if c.row.get("kind") == "symbol" and str(c.row.get("path", "")).startswith(f"{project}/")), None)
     if intent != "edit" or anchor is None:
         return []
-    reached, _ = traverse(db, anchor.node_id, 2, False)
+    reached, _ = traverse(db, anchor.node_id, 2, "")
     present = {c.node_id for c in found}
     rows = db.execute(f"SELECT n.id, MIN(c.rid), p.name FROM nodes n JOIN chunks c ON c.revision_id = n.current_rev JOIN projects p"
                       f" ON p.id = n.project_id WHERE n.id IN ({','.join('?' * len(reached))}) AND n.kind = 'symbol' GROUP BY n.id",

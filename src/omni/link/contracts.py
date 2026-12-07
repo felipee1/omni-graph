@@ -19,7 +19,7 @@ from omni.link.mentions import (
     registry_topics,
     resolve_expression,
 )
-from omni.link.polyglot import GENERIC, canonical_grpc, grpc_mentions, http_mentions
+from omni.link.polyglot import GENERIC, canonical_grpc, grpc_mentions, http_mentions, kafka_mentions
 from omni.records import EdgeDraft, NodeDraft
 from omni.store import tombstone
 
@@ -94,7 +94,7 @@ def unit_mentions(unit: str, locator: str, project: str, refs: dict[str, Any], v
         for method, route, base in http_clients(symbol):
             host = resolve_expression(symbol.get("locals", {}).get(base, base), values, topical=False)
             found.append(Mention("consumer", "http", key, unit, project, route, method, urlparse(host[0]).netloc if host else ""))
-        topics = kafka_topics(symbol, values)
+        topics = [] if refs.get("language") in GENERIC else kafka_topics(symbol, values)
         side = "provider" if any(w in name.lower() for w in PRODUCER_WORDS) else "consumer"
         if side == "consumer" and not any(c["callee"].endswith("subscribe") for c in symbol.get("calls", [])):
             topics = []
@@ -102,7 +102,7 @@ def unit_mentions(unit: str, locator: str, project: str, refs: dict[str, Any], v
         for topic, source, handler in registry_topics(symbol.get("entries", {}), values):
             found.append(Mention("consumer", "kafka", handler_key(project, locator, refs, handler), unit, project, topic, source=source))
     if refs.get("language") in GENERIC:
-        found += http_mentions(unit, locator, project, refs)
+        found += http_mentions(unit, locator, project, refs) + kafka_mentions(unit, locator, project, refs, values)
     return found + grpc_mentions(unit, locator, project, refs)
 
 

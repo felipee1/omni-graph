@@ -1,7 +1,7 @@
 import re
 from typing import Any
 
-from omni.link.mentions import LITERAL, VERBS, Mention, http_method, normal_route
+from omni.link.mentions import LITERAL, VERBS, Mention, http_method, normal_route, resolve_expression
 
 GENERIC = {"go", "java", "kotlin", "csharp", "cpp", "rust"}
 VERB = re.compile(r"(get|post|put|patch|delete)", re.IGNORECASE)
@@ -15,8 +15,12 @@ CLIENT_URLS = [re.compile(r"^([\w.]+)\s*\+\s*\"(/[^\"?]*)"), re.compile(r"^\$\"\
                re.compile(r"^\"\$\{?(\w+)\}?(/[^\"?]*)")]
 SERVER = re.compile(r"Unimplemented(\w+)Server$|(\w+)Grpc(?:Kt)?\.\w*ImplBase$|(\w+)\.\3Base$|(\w+)\.Service$|(\w+)Servicer$|\w+_server\.(\w+)$")
 STUB = re.compile(r"New(\w+)Client$|(\w+)Grpc\.new\w*Stub$|(\w+)GrpcKt\.\w*CoroutineStub$|(\w+)\.\4Client$|(\w+)\.NewStub$"
-                  r"|(\w+)Client\.(?:connect|new)$|(\w+)Stub$")
-RECEIVER = re.compile(r"(?:this\.|self\.)?\w+")
+                  r"|(\w+)Client\.(?:connect|new)$|(\w+)Stub$|^(\w+Service)Client$")
+RECEIVER = re.compile(r"[\w.]+")
+TYPED = re.compile(r"(\w+?)(?:Blocking|Future|Coroutine|Async)?(?:Client|Stub)$")
+NOISE = re.compile(r"service|svc|client|stub|grpc|_")
+PRODUCE_CALL = re.compile(r"(?:^|\.)(?:send|produce|produceasync|sendmessages?)$|futurerecord\.to$|producerrecord$", re.IGNORECASE)
+CONSUME_CALL = re.compile(r"(?:^|\.)(?:subscribe|subscribetopics|consumepartition)$", re.IGNORECASE)
 
 
 def joined(*parts: str) -> str:
@@ -77,14 +81,45 @@ def grpc_mentions(unit: str, locator: str, project: str, refs: dict[str, Any]) -
     services = {name: next(g for g in m.groups() if g) for name, found in bases.items() for base in found if (m := SERVER.search(base))}
     found = [Mention("provider", "grpc", f"{project}:{locator}#{name}", unit, project, f"{services[s['class']]}/{name.rsplit('.', 1)[-1]}")
              for name, s in symbols.items() if s.get("class") in services and "." in name]
-    stubs = sorted({next(g for g in m.groups() if g) for s in symbols.values() for c in s.get("calls", []) if (m := STUB.search(c["callee"]))})
-    for service in stubs:
-        for name, symbol in symbols.items():
-            for call in symbol.get("calls", []):
-                head, _, method = call["callee"].rpartition(".")
-                if head and RECEIVER.fullmatch(head) and not STUB.search(call["callee"]):
-                    found.append(Mention("consumer", "grpc", f"{project}:{locator}#{name}", unit, project, f"{service}/{method}"))
+    calls = [(name, c) for name, s in symbols.items() for c in s.get("calls", [])]
+    stubs = sorted({next(g for g in m.groups() if g) for c in [c for _, c in calls] + refs.get("module_calls", []) if (m := STUB.search(c["callee"]))})
+    for name, call in calls:
+        head, _, method = call["callee"].rpartition(".")
+        if not head or not RECEIVER.fullmatch(head) or head.split(".")[0] in refs.get("imports", {}) or STUB.search(call["callee"]):
+            continue
+        service = stub_service(head.rsplit(".", 1)[-1], stubs, refs.get("assigns", {}))
+        if service:
+            found.append(Mention("consumer", "grpc", f"{project}:{locator}#{name}", unit, project, f"{service}/{method}"))
     return found
+
+
+def stub_service(receiver: str, stubs: list[str], assigns: dict[str, str]) -> str | None:
+    typed = TYPED.match(assigns.get(receiver, ""))
+    if typed:
+        return typed.group(1)
+    own = NOISE.sub("", receiver.lower())
+    hits = [s for s in stubs if NOISE.sub("", s.lower()) == own] or [s for s in stubs if own and NOISE.sub("", s.lower()) in own]
+    return hits[0] if len(hits) == 1 else stubs[0] if len(stubs) == 1 else None
+
+
+def kafka_mentions(unit: str, locator: str, project: str, refs: dict[str, Any], values: dict[str, tuple[str, str]]) -> list[Mention]:
+    found: list[Mention] = []
+    for name, symbol in refs.get("symbols", {}).items():
+        consume = [c for c in symbol.get("calls", []) if CONSUME_CALL.search(c["callee"])]
+        produce = [c for c in symbol.get("calls", []) if PRODUCE_CALL.search(c["callee"])]
+        listens = any("KafkaListener" in d for d in symbol.get("decorators", []))
+        side = "consumer" if consume or listens else "provider" if produce or symbol.get("topics") else ""
+        expressions = symbol.get("topics", []) + [c["args"][0] for c in consume + produce if c["args"]]
+        topics = dict.fromkeys(t for e in expressions if (t := topic_of(e, values)))
+        found += [Mention(side, "kafka", f"{project}:{locator}#{name}", unit, project, topic, source=source) for topic, source in topics if side]
+    return found
+
+
+def topic_of(expression: str, values: dict[str, tuple[str, str]]) -> tuple[str, str] | None:
+    literal = re.search(r"\"([\w.-]+)\"", expression)
+    if literal:
+        return literal.group(1), ""
+    return next((r for token in re.findall(r"[\w.]+", expression) if (r := resolve_expression(token, values))), None)
 
 
 def grpc_key(value: str) -> str:

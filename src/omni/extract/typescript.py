@@ -16,7 +16,7 @@ FUNCTION_VALUES = {"arrow_function", "function_expression", "function"}
 
 
 def call_record(node: Node) -> dict[str, Any]:
-    function = node.child_by_field_name("function")
+    function = node.child_by_field_name("function") or node.child_by_field_name("constructor")
     arguments = node.child_by_field_name("arguments")
     args = [text_of(a)[:160] for a in arguments.named_children] if arguments else []
     return {"callee": text_of(function), "line": node.start_point[0] + 1, "args": args}

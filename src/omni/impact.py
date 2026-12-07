@@ -15,8 +15,8 @@ INBOUND = ("calls", "inherits", "implements")
 PRODUCE = ("exposes", "produces")
 
 
-def callers(db: sqlite3.Connection, node: str, file_target: bool) -> list[tuple[str, str]]:
-    predicates = INBOUND + (("imports",) if file_target else ())
+def callers(db: sqlite3.Connection, node: str, kind: str) -> list[tuple[str, str]]:
+    predicates = INBOUND + (("imports",) if kind == "file" else ()) + (("consumes", *PRODUCE) if kind == "contract" else ())
     marks = ",".join("?" * len(predicates))
     return [(r[0], r[1]) for r in db.execute(f"SELECT src, predicate FROM edges WHERE dst = ? AND state = 'active' AND predicate IN ({marks})",
                                              (node, *predicates))]
@@ -38,9 +38,9 @@ def crossings(db: sqlite3.Connection, node: str) -> list[tuple[str, str]]:
     return [(contract, consumer) for contract in contracts_of(db, node) for consumer in consumers(db, contract)]
 
 
-def traverse(db: sqlite3.Connection, target: str, depth: int, file_target: bool) -> tuple[dict[str, tuple[int, list[str]]], set[str]]:
+def traverse(db: sqlite3.Connection, target: str, depth: int, kind: str) -> tuple[dict[str, tuple[int, list[str]]], set[str]]:
     found: dict[str, tuple[int, list[str]]] = {target: (0, [])}
-    crossed: set[str] = set()
+    crossed: set[str] = {target} if kind == "contract" else set()
     queue: list[tuple[int, str]] = [(0, target)]
 
     def reach(node: str, level: int, path: list[str]) -> None:
@@ -57,7 +57,7 @@ def traverse(db: sqlite3.Connection, target: str, depth: int, file_target: bool)
         if level != found[node][0] or level >= depth:
             continue
         path = found[node][1]
-        for source, predicate in callers(db, node, file_target):
+        for source, predicate in callers(db, node, kind):
             reach(source, level + 1, [*path, f"{predicate} by"])
         for contract, consumer in crossings(db, node):
             crossed.add(contract)
@@ -92,7 +92,7 @@ def possible_targets(call: dict[str, Any], constants: dict[str, dict[str, str]],
 def omni_impact(service: Service, args: ImpactInput) -> dict[str, Any]:
     db = service.db(service.env_for(args.workspace_path))
     node = resolve_node(db, args.target)
-    found, crossed = traverse(db, node["id"], args.depth, node["kind"] == "file")
+    found, crossed = traverse(db, node["id"], args.depth, node["kind"])
     rows = {r["id"]: r for r in db.execute(f"SELECT n.id, n.canonical_key, n.kind, n.title, p.name AS project FROM nodes n LEFT JOIN projects p"
                                           f" ON p.id = n.project_id WHERE n.id IN ({','.join('?' * len(found))})", list(found))} if found else {}
     known: dict[str, list[dict[str, Any]]] = defaultdict(list)
