@@ -8,6 +8,7 @@ from typing import Any
 
 from omni.envs import Service, ToolError
 from omni.graph import Arc, load, yen
+from omni.proof import coverage, proofs, schemas
 from omni.schemas import ImpactInput, TraceInput
 from omni.tools import resolve_node
 
@@ -90,17 +91,21 @@ def possible_targets(call: dict[str, Any], constants: dict[str, dict[str, str]],
 
 
 def omni_impact(service: Service, args: ImpactInput) -> dict[str, Any]:
-    db = service.db(service.env_for(args.workspace_path))
+    env = service.env_for(args.workspace_path)
+    db = service.db(env)
     node = resolve_node(db, args.target)
     found, crossed = traverse(db, node["id"], args.depth, node["kind"])
+    sources = service.sources(env)
     rows = {r["id"]: r for r in db.execute(f"SELECT n.id, n.canonical_key, n.kind, n.title, p.name AS project FROM nodes n LEFT JOIN projects p"
                                           f" ON p.id = n.project_id WHERE n.id IN ({','.join('?' * len(found))})", list(found))} if found else {}
+    listed = [n for n in found if n in rows and rows[n]["kind"] in {"symbol", "file"}]
+    proof = proofs(db, {s.project_id: s.root for s in sources if s.project_id}, listed, {node["id"], *found, *crossed}) if listed else {}
     known: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for node_id, (level, path) in sorted(found.items(), key=lambda pair: pair[1][0]):
-        row = rows.get(node_id)
-        if row is not None and row["kind"] in {"symbol", "file"}:
+        if node_id in listed:
+            row = rows[node_id]
             known[row["project"]].append({"id": node_id, "key": row["canonical_key"], "title": row["title"], "depth": level,
-                                          "path": [node["title"], *path, row["title"]]})
+                                          "via": [node["title"], *path, row["title"]], **proof.get(node_id, {})})
     keys = {row["canonical_key"] for row in rows.values()} | {node["canonical_key"]}
     names = {r[0]: r[1] for r in db.execute("SELECT canonical_key, title FROM nodes WHERE kind = 'symbol' AND state = 'active'")}
     unknown = [s for s in dynamic_sites(db, names) if set(s["may_reach"]) & keys]
@@ -108,11 +113,12 @@ def omni_impact(service: Service, args: ImpactInput) -> dict[str, Any]:
         f"SELECT s.canonical_key, d.canonical_key, c.p FROM link_candidates c JOIN nodes s ON s.id = c.src JOIN nodes d ON d.id = c.dst"
         f" WHERE c.state = 'open' AND c.dst IN ({','.join('?' * (len(found) + len(crossed) + 1))})", [node["id"], *found, *crossed])]
     total = sum(len(v) for v in known.values())
+    contracts = crossed | set(contracts_of(db, node["id"]))
     verdict = "no known dependents" if not total and not unknown else (
         f"{total} known dependents in {len(known)} projects; {len(unknown)} call sites could not be resolved statically")
     return {"target": {"id": node["id"], "key": node["canonical_key"]}, "known": dict(known), "unknown_coverage": unknown,
             "contracts": sorted(r[0] for r in db.execute(f"SELECT canonical_key FROM nodes WHERE id IN ({','.join('?' * len(crossed))})", list(crossed))) if crossed else [],
-            "verdict": verdict}
+            "schemas": schemas(db, contracts) if contracts else [], "coverage": coverage(db, [s.root for s in sources]), "verdict": verdict}
 
 
 def resolve_reference(db: sqlite3.Connection, reference: str) -> sqlite3.Row:

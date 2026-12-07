@@ -1,6 +1,7 @@
 import fnmatch
 import hashlib
 import os
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,9 +40,8 @@ def ignored(rel: str, is_dir: bool, patterns: list[str]) -> bool:
     return False
 
 
-def scan(root: Path) -> dict[str, FileStat]:
+def files_under(root: Path) -> Iterator[tuple[str, os.DirEntry[str]]]:
     patterns = ignore_patterns(root)
-    found: dict[str, FileStat] = {}
     stack = [(root, "")]
     while stack:
         folder, prefix = stack.pop()
@@ -51,10 +51,17 @@ def scan(root: Path) -> dict[str, FileStat]:
                 if entry.is_dir(follow_symlinks=False):
                     if entry.name not in SKIP_DIRS and not ignored(rel, True, patterns):
                         stack.append((Path(entry.path), rel + "/"))
-                elif entry.is_file() and is_indexed(entry.name) and not ignored(rel, False, patterns):
-                    stat = entry.stat()
-                    if stat.st_size <= MAX_BYTES:
-                        found[rel] = FileStat(rel, stat.st_size, stat.st_mtime_ns // 1_000_000)
+                elif entry.is_file() and not ignored(rel, False, patterns):
+                    yield rel, entry
+
+
+def scan(root: Path) -> dict[str, FileStat]:
+    found: dict[str, FileStat] = {}
+    for rel, entry in files_under(root):
+        if is_indexed(entry.name):
+            stat = entry.stat()
+            if stat.st_size <= MAX_BYTES:
+                found[rel] = FileStat(rel, stat.st_size, stat.st_mtime_ns // 1_000_000)
     return dict(sorted(found.items()))
 
 

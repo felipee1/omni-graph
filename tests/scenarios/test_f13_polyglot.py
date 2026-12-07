@@ -163,3 +163,9 @@ def test_UC38_deleting_the_spec_removes_spec_only_contracts(poly: Env) -> None:
     finally:
         spec.write_text(text, encoding="utf-8", newline="\n")
         poly.service.sync("poly")
+
+
+def test_UC41_impact_on_an_openapi_operation_lists_its_spec_section(poly: Env) -> None:
+    report = poly.call("omni_impact", workspace="orders-svc", target="http:GET:/v1/orders", depth=1)
+    assert {"path": "openapi.yaml", "title": "GET /v1/orders"} in [{k: s[k] for k in ("path", "title")} for s in report["schemas"]]
+    assert all(d["path"] and "signature" in d for group in report["known"].values() for d in group)

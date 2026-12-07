@@ -1,3 +1,6 @@
+import shutil
+from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -180,6 +183,10 @@ public class Notifier
     }
 }
 """,
+    "email/server.rb": """post "/send_order_confirmation" do
+  send_email(JSON.parse(request.body.read))
+end
+""",
     "fraud/main.kt": """package fraud
 
 import org.apache.kafka.clients.consumer.KafkaConsumer
@@ -218,9 +225,7 @@ GET_CART, GET_PRODUCT = "grpc:shop.CartService/GetCart", "grpc:shop.ProductCatal
 LIST_PRODUCTS, SHIP_ORDER = "grpc:shop.ProductCatalogService/ListProducts", "grpc:shop.ShippingService/ShipOrder"
 
 
-@pytest.fixture(scope="module")
-def shop(tmp_path_factory: pytest.TempPathFactory) -> Env:
-    base = tmp_path_factory.mktemp("shop")
+def build_shop(base: Path) -> Env:
     for path, text in SHOP.items():
         target = base / "repos" / "shop" / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -230,6 +235,11 @@ def shop(tmp_path_factory: pytest.TempPathFactory) -> Env:
     env = Env(base)
     env.service.add([base / "repos" / "shop"], "shop")
     return env
+
+
+@pytest.fixture(scope="module")
+def shop(tmp_path_factory: pytest.TempPathFactory) -> Env:
+    return build_shop(tmp_path_factory.mktemp("shop"))
 
 
 def links(env: Env, family: str) -> set[tuple[str, str, str]]:
@@ -274,3 +284,43 @@ def test_UC40_kotlin_classes_objects_companions_and_functions_extract(shop: Env)
                                             " JOIN nodes d ON d.id = e.dst WHERE e.predicate = 'calls' AND s.canonical_key LIKE 'shop:fraud/%'",
                                             env="shop")}
     assert ("shop:fraud/main.kt#OrderListener.onOrder", "shop:fraud/main.kt#helper") in calls
+
+
+def dependent(report: dict[str, Any], key: str) -> dict[str, Any]:
+    return next(d for group in report["known"].values() for d in group if d["key"] == key)
+
+
+def line_of(path: str, text: str) -> int:
+    return next(n for n, line in enumerate(SHOP[path].splitlines(), 1) if text in line)
+
+
+def test_UC41_impact_dependents_carry_path_lines_signature_evidence_and_the_schema(shop: Env) -> None:
+    report = shop.call("omni_impact", workspace="shop", target=GET_CART, depth=1)
+    go = dependent(report, "shop:checkout/main.go#checkout.getUserCart")
+    site = line_of("checkout/main.go", "cs.cartSvcClient.GetCart(")
+    assert (go["path"], go["signature"]) == ("checkout/main.go", "func (cs *checkout) getUserCart(ctx context.Context, userID string) (*pb.Cart, error) {")
+    assert go["lines"][0] < site <= go["lines"][1] and 0 < go["confidence"] <= 1
+    assert go["evidence_line"] == f"L{site}: return cs.cartSvcClient.GetCart(ctx, &pb.GetCartRequest{{UserId: userID}})"
+    assert dependent(report, "shop:cart/CartService.cs#CartService.GetCart")["signature"].startswith("public override async Task<Cart> GetCart(")
+    rpc = line_of("pb/demo.proto", "rpc GetCart")
+    assert report["schemas"] == [{"path": "pb/demo.proto", "lines": [rpc, rpc], "title": "CartService.GetCart"}]
+    kafka = shop.call("omni_impact", workspace="shop", target="kafka:orders", depth=1)
+    assert dependent(kafka, "shop:accounting/Consumer.cs#Consumer.Consumer")["evidence_line"].endswith("_consumer.Subscribe(TopicName);")
+    assert dependent(kafka, "shop:fraud/main.kt#main")["evidence_line"].endswith("subscribe(listOf(topic))")
+    assert kafka["schemas"] == []
+
+
+def test_UC41_coverage_names_indexed_languages_and_unindexed_code(shop: Env) -> None:
+    coverage = shop.call("omni_impact", workspace="shop", target="kafka:orders", depth=1)["coverage"]
+    assert {"go", "csharp", "kotlin", "python", "typescript", "rust"} <= set(coverage["indexed_languages"])
+    assert (coverage["indexed_files"], coverage["unindexed_code_extensions"]) == (9, {".rb": 1})
+
+
+def test_UC41_without_the_source_on_disk_impact_keeps_spans_and_drops_evidence(tmp_path: Path) -> None:
+    env = build_shop(tmp_path)
+    shutil.rmtree(tmp_path / "repos" / "shop")
+    (tmp_path / "repos" / "shop").mkdir()
+    report = env.call("omni_impact", workspace="shop", target=GET_CART, depth=1)
+    go = dependent(report, "shop:checkout/main.go#checkout.getUserCart")
+    assert go["lines"] and go["signature"].startswith("func (cs *checkout) getUserCart(") and "evidence_line" not in go
+    assert report["coverage"]["unindexed_code_extensions"] == {}

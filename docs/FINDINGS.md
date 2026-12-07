@@ -113,6 +113,27 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-07 — v1.3.2 verifiable `omni_impact`: evidence, schemas, coverage; `SRC_MAX` 7,000 → 7,200
+
+Human request, after the polyglot Phase 2 arena (agents re-read whole files to check what `omni_impact` returned).
+Extractor version unchanged (5), no schema change.
+- Every known dependent now carries `path` (repo-relative), `lines`, `signature` (first source line of the span, or
+  the card's signature line when the source is not on disk), `confidence` (highest active edge confidence from the
+  dependent into the reached set) and, when the source is on disk, `evidence_line` (`L<n>: <line>`, the first line
+  in the span after the definition that holds a contract token: gRPC method, HTTP route prefix, Kafka topic, then the
+  Kafka API words subscribe/consume/produce/send/topic when a Kafka contract is involved, then the reached callee
+  names). The traversal path, formerly `path`, is now `via`.
+- `schemas`: active `specifies` sources (`.proto` rpc sections, OpenAPI operations) of the target contract, the
+  contracts crossed, and the contracts the target exposes or produces.
+- `coverage`: `indexed_languages` and `indexed_files` from active code units, and `unindexed_code_extensions`,
+  the counts of source files under the registered roots whose code extension has no extractor (`.rb`, `.php`,
+  `.ex`, `.c`, …). The walk reuses the scanner's ignore rules (`scan.files_under`) and is cached per root for 300 s.
+- `SRC_MAX` 7,000 → 7,200 (human approval in the request); src 7,021 lines.
+
+Tests: UC41 (five scenarios; one in the polyglot fixtures for OpenAPI). Suite 99 passed, UC06 and UC24 known
+failures. ruff, mypy --strict, vulture, frozen, deps, no-comments, fixture names, test names: clean. `omni goals` not
+rerun: the output change is additive, and the impact goal (L3) scores dependent keys only.
+
 ### 2026-12-07 — v1.3.1 service contracts: gRPC clients, Kafka in six languages, impact on contracts, Kotlin
 
 Human request, from a $0 cross-service audit of an external polyglot microservice repository (v1.3 linked no real gRPC

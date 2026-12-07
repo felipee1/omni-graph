@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_MAX = 7000
+SRC_MAX = 7200
 FILE_MAX = 400
 FUNCTION_MAX = 40
 README_MAX = 180
