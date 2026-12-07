@@ -13,6 +13,7 @@ CODE_SUFFIXES = frozenset({".rb", ".php", ".ex", ".exs", ".erl", ".swift", ".sca
                            ".hs", ".fs", ".vb", ".groovy", ".m", ".mm", ".c", ".zig", ".nim", ".ml", ".elm", ".cr"})
 TOPIC_WORDS = ("subscribe", "consume", "produce", "send", "topic")
 SCAN_TTL = 300.0
+COMMENT = re.compile(r"^\s*(?://|/\*|\*|#(?!\[)|--)")
 SCANNED: dict[str, tuple[float, Counter[str]]] = {}
 
 
@@ -37,7 +38,7 @@ def evidence(lines: list[str], span: list[int], wanted: list[str], own: str) -> 
     body = list(enumerate(lines[start - 1:end], start))
     for token in (t for t in wanted if t and t.lower() != own.lower()):
         pattern = re.compile(re.escape(token), re.IGNORECASE)
-        hit = next(((n, line) for n, line in body[1:] or body if pattern.search(line)), None)
+        hit = next(((n, line) for n, line in body[1:] or body if pattern.search(line) and not COMMENT.match(line)), None)
         if hit:
             return f"L{hit[0]}: {hit[1].strip()[:160]}"
     return ""

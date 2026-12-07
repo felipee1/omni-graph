@@ -194,6 +194,7 @@ import org.apache.kafka.clients.consumer.KafkaConsumer
 val topic: String = System.getenv("KAFKA_TOPIC") ?: "orders"
 
 fun main() {
+    // reads orders from the start of the topic
     val consumer = KafkaConsumer<String, ByteArray>(props).apply {
         subscribe(listOf(topic))
     }
