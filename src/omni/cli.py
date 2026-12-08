@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -102,6 +103,7 @@ def add_setup(commands: Any) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="omni")
+    parser.add_argument("--version", action="version", version=f"omni-graph {version('omni-graph')}")
     commands = parser.add_subparsers(dest="command", required=True)
     goals = commands.add_parser("goals", help="evaluate goals.toml")
     goals.add_argument("--milestone", default="M8")

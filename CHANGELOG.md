@@ -3,6 +3,20 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-08
+
+### Changed
+
+- The `omnigraph` agent skill (`SKILL.md`, installed by `omni setup`) is trust-first: start with one `omni brief`, stay
+  in `omni impact`, `read`, `search`, `trace` and `get` for lookups, do not list directories, grep broadly or read
+  sibling and config files unless `omni` comes back empty, read a whole file only before editing it, and run
+  `omni sync` only when another query follows an edit. In single-run smoke tests on one task, agents made fewer file
+  reads and no end-of-task sync at equal correctness. Rerun `omni setup --force` to replace an installed copy.
+
+### Added
+
+- `omni --version`.
+
 ## [1.4.0] - 2026-12-08
 
 First tagged release since 1.0.0: it ships everything in the 1.1.0 to 1.3.2 sections below.
@@ -153,4 +167,5 @@ First public release.
 - At 30 repositories, the first sync after 10 changed files can take about 9 s on a cold disk cache (1.2 s warm).
 - Ingesting external documents and URLs (`omni_ingest_external` in the RFC) is deferred to v1.1.
 
+[1.4.1]: https://github.com/felipee1/omni-graph/releases/tag/v1.4.1
 [1.4.0]: https://github.com/felipee1/omni-graph/releases/tag/v1.4.0
