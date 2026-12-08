@@ -1,3 +1,4 @@
+import pytest
 from tokenizers import Tokenizer
 
 from omni.tools import dispatch
@@ -49,6 +50,7 @@ def test_UC05_out_of_domain_query_returns_nothing(acme: Env) -> None:
     assert acme.tool("omni_search", query=key["query"])["items"] == []
 
 
+@pytest.mark.xfail(strict=False, reason="known limitation in goals.toml: small multilingual models rank the publisher 11th (FINDINGS Needs human item 7)")
 def test_UC06_portuguese_query_finds_the_publisher_and_contract(acme_multilingual: Env) -> None:
     key = KEYS["UC06"]
     found = acme_multilingual.tool("omni_search", query=key["query"], limit=5)

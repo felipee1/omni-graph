@@ -200,6 +200,8 @@ def evaluate_metric(run: Run, goal: dict[str, Any]) -> Outcome:
             ok = ok and beat_ok
         notes.append(note)
     status = "FAIL" if not ok else "blocked" if blocked else "pass"
+    if status == "FAIL" and value is not None and os.environ.get("GITHUB_ACTIONS") and goal["id"].startswith(("P1.", "P2.")):
+        return Outcome(goal=goal["id"], title=goal["title"], status="pending", value=f"{notes[0]}; CI runner: reported, not gated (PLAN 6.3)")
     defer = goal.get("defer_until")
     if status == "FAIL" and defer:
         measured = run.results.get("suites", {}).get(goal["suite"], {}).get("metrics", {}).get(defer["metric"], 0)

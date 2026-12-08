@@ -21,6 +21,7 @@ from omni.bench.system import briefer, build, components, repos
 from omni.bench.system import systems as v2_systems
 from omni.bench.v08 import unavailable_reason, v08_system
 from omni.models import embedder
+from omni.retrieve import CALIBRATION
 
 Search = Callable[[dict[str, Any]], list[Item]]
 FIXTURE_SKIP = {"team"}
@@ -83,6 +84,12 @@ def brief_suite(queries: list[dict[str, Any]], brief: Callable[[dict[str, Any]],
 LANGUAGE_PROFILE = {"pt": "multilingual"}
 
 
+def shipped_ratio(name: str) -> float | None:
+    data = json.loads(CALIBRATION.read_text(encoding="utf-8")) if CALIBRATION.exists() else {}
+    value = data.get(name, {}).get("brief_ratio")
+    return float(value) if value is not None else None
+
+
 def fit_profile(root: Path, profile: str, queries: list[dict[str, Any]], results: dict[str, Any], links: bool) -> None:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         service = build(root, Path(temp), profile, models_dir())
@@ -92,9 +99,10 @@ def fit_profile(root: Path, profile: str, queries: list[dict[str, Any]], results
                 results.setdefault("fits", {})["entail"] = fit_entailment(service, load_jsonl(root / "bench" / "sets" / "paraphrase.jsonl"))
                 results["fits"] |= {"contracts": fit_fs(db, load_jsonl(root / "bench" / "sets" / "contracts.jsonl")),
                                    "doclinks": fit_doclinks(service, db, load_jsonl(root / "bench" / "sets" / "linking.jsonl"))}
+            current = shipped_ratio(service.reranker.spec.name)
             params = calibrate(service, "acme", queries)
             write_calibration(service.reranker.spec.name, params)
-            params["brief_ratio"] = fit_brief_ratio(service, Path(temp), queries)
+            params["brief_ratio"] = fit_brief_ratio(service, Path(temp), queries, current)
             write_calibration(service.reranker.spec.name, params)
             results.setdefault("calibration", {})[profile] = params
         finally:

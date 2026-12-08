@@ -5,15 +5,22 @@ on:
   pull_request:
   schedule:
     - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      run_nightly:
+        description: "Run the nightly jobs (perf and mutation) instead of the scenario matrix"
+        type: boolean
+        default: false
 
 jobs:
   scenarios:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.run_nightly)
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -23,7 +30,7 @@ jobs:
         with:
           path: ~/.omni-graph/models
           key: omni-models-${{ hashFiles('src/omni/models.py') }}
-      - run: uv run omni bench --suites retrieval,brief,linking,contracts,impact,dedup,staleness,compaction,rollback,doctor --fit --blocked "perf=scale fixture runs in the nightly job" --blocked "mutation=mutation testing runs in the nightly job" --out bench/results/raw/ci.json
+      - run: uv run omni bench --suites retrieval,brief,linking,contracts,impact,dedup,staleness,compaction,rollback,doctor --blocked "perf=scale fixture runs in the nightly job" --blocked "mutation=mutation testing runs in the nightly job" --out bench/results/raw/ci.json
       - run: uv run omni goals --milestone M7 --results bench/results/raw/ci.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -33,10 +40,10 @@ jobs:
             goals-report.md
             bench/results/raw/
 
-  nightly:
-    if: github.event_name == 'schedule'
+  nightly-perf:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_nightly)
     runs-on: ubuntu-latest
-    timeout-minutes: 720
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -46,16 +53,70 @@ jobs:
         with:
           path: ~/.omni-graph/models
           key: omni-models-${{ hashFiles('src/omni/models.py') }}
-      - run: uv run omni bench --suites retrieval,brief,linking,contracts,impact,dedup,staleness,compaction,rollback,doctor,perf --fit --out bench/results/raw/nightly.json
-      - run: uv run --with mutmut mutmut run
-      - run: uv run --with mutmut mutmut export-cicd-stats
-      - run: uv run python scripts/mutation_score.py mutants/mutmut-cicd-stats.json bench/results/raw/nightly.json
+      - run: uv run omni bench --suites retrieval,brief,linking,contracts,impact,dedup,staleness,compaction,rollback,doctor,perf --out bench/results/raw/nightly.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-perf
+          path: bench/results/raw/
+
+  nightly-mutation:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_nightly)
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [retrieve, graph, knowledge, trust, reconcile]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install 3.12
+      - run: uv sync --all-extras
+      - uses: actions/cache@v4
+        with:
+          path: ~/.omni-graph/models
+          key: omni-models-${{ hashFiles('src/omni/models.py') }}
+      - run: uv run omni init
+      - run: timeout 18600 uv run --with "mutmut==3.10.0" mutmut run "omni.${{ matrix.module }}.*" --max-children 2
+      - if: always()
+        run: uv run --with "mutmut==3.10.0" mutmut export-cicd-stats && cp mutants/mutmut-cicd-stats.json stats-${{ matrix.module }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-${{ matrix.module }}
+          path: stats-${{ matrix.module }}.json
+
+  nightly-goals:
+    needs: [nightly-perf, nightly-mutation]
+    if: always() && needs.nightly-perf.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install 3.12
+      - run: uv sync --all-extras
+      - uses: actions/cache@v4
+        with:
+          path: ~/.omni-graph/models
+          key: omni-models-${{ hashFiles('src/omni/models.py') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: nightly-perf
+          path: bench/results/raw
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mutation-*
+          merge-multiple: true
+          path: stats
+      - run: test "$(ls stats/stats-*.json | wc -l)" -eq 5
+      - run: uv run python scripts/mutation_score.py stats/stats-*.json bench/results/raw/nightly.json
       - run: uv run omni goals --milestone M7 --results bench/results/raw/nightly.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nightly
+          name: nightly-goals
           path: |
             goals-report.md
-            bench/results/raw/
-            mutants/mutmut-cicd-stats.json
+            bench/results/raw/nightly.json

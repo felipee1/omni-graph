@@ -102,9 +102,12 @@ def brief_curve(service: Service, base: Path, queries: list[dict[str, Any]]) -> 
     return curve
 
 
-def fit_brief_ratio(service: Service, base: Path, queries: list[dict[str, Any]]) -> float:
-    curve = brief_curve(service, base, [q for q in queries if q["split"] == "train" and q["relevant"]])
-    return max(curve, key=lambda ratio: (f_beta(*curve[ratio]), -ratio))
+def fit_brief_ratio(service: Service, base: Path, queries: list[dict[str, Any]], current: float | None = None) -> float:
+    train = [q for q in queries if q["split"] == "train" and q["relevant"]]
+    curve = brief_curve(service, base, train)
+    best = max(curve, key=lambda ratio: (f_beta(*curve[ratio]), -ratio))
+    keep = current in curve and f_beta(*curve[best]) - f_beta(*curve[current]) <= 1 / len(train)
+    return current if keep and current is not None else best
 
 
 def write_calibration(name: str, params: dict[str, float], path: Path = CALIBRATION) -> None:

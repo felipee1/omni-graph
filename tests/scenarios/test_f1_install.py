@@ -69,6 +69,10 @@ def test_UC01_nightly_mutation_stats_become_the_c2_score(tmp_path: Path) -> None
     suites = json.loads(results.read_text(encoding="utf-8"))["suites"]
     assert suites["mutation"]["metrics"] == {"score": 0.75, "mutants": 100}
     assert suites["retrieval"]["metrics"] == {"ndcg@10": 0.7}
+    shard = tmp_path / "shard.json"
+    shard.write_text(json.dumps({"killed": 10, "survived": 0, "timeout": 0, "no_tests": 0, "check_was_interrupted_by_user": False}), encoding="utf-8")
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "mutation_score.py"), str(stats), str(shard), str(results)], check=True, capture_output=True)
+    assert json.loads(results.read_text(encoding="utf-8"))["suites"]["mutation"]["metrics"] == {"score": 85 / 110, "mutants": 110}
 
 
 def test_UC02_mcp_lists_every_tool_and_skill_calls_validate(acme_copy: Env) -> None:
