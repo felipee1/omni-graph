@@ -69,6 +69,24 @@ limitations are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) and the
 The agent runs are exploratory: one attempt per task, so the 4-point difference in tasks solved may be chance. The
 pre-registered three-attempt run is the next step ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
 
+## When it helps (and when plain grep wins)
+
+From the companion benchmark `omni-graph-bench` (small samples; intervals in its `PAPER_INDEX.md`). It helps most with:
+
+- **Many repositories and languages.** `rg` cannot search repositories you have not cloned or follow gRPC, HTTP and
+  Kafka contracts between services; OmniGraph draws 22 cross-service links through them in the OpenTelemetry demo.
+- **Team knowledge that must expire.** Memories anchored to a function's AST went stale on 25 of 25 logic changes and
+  on 0 of 25 other commits (Code-STALE, 50 real commits).
+- **Smaller models.** On three cross-service tasks, Claude Haiku with the CLI skill used 44% fewer tokens than with
+  the MCP server and 31% fewer than with no tool (22% fewer non-cached; only that interval excludes zero). It passed
+  6 of 9 tasks strictly, against 7 of 9 for both.
+- **Turn-heavy harnesses.** Antigravity took 24% fewer turns (26.1 vs 34.3); its token use did not change measurably.
+
+Skip it for one-off lookups in one cloned repository with a frontier model: Claude Sonnet used as many tokens with it
+as with `rg` and file reads, and an MCP server that loads its tool schemas eagerly pays for them on every turn.
+With Claude Code and a smaller model, add a one-line pointer to the skill in `CLAUDE.md`: in pilot runs Haiku ignored
+[SKILL.md](.claude/skills/omnigraph/SKILL.md) in 2 of 2 runs without it, and invoked it on turn 1 with it.
+
 ## Quick start
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
