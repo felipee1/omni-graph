@@ -1,4 +1,8 @@
-# MCP tools
+# Tools
+
+Agents use these tools through CLI commands by default (`omni brief`, `omni search`, `omni get`, `omni read`,
+`omni impact`, `omni trace`; see the `omnigraph` skill installed by `omni setup`). The same tools are served over MCP
+by `omni mcp`, which is optional and needs the `omni-graph[mcp]` extra.
 
 The tool schemas are generated from the code and live in the repository root: [TOOLS.md](../TOOLS.md). Regenerate them
 with `uv run omni tools --markdown > TOOLS.md`; the install test (UC02) checks that the file matches the code.

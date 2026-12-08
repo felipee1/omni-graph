@@ -74,8 +74,8 @@ def query_arguments(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def query(args: argparse.Namespace) -> int:
+    from omni.client import call_daemon, tool_text
     from omni.envs import default_home
-    from omni.mcp import call_daemon, tool_text
 
     tool = QUERIES[args.command][0]
     payload = {"tool": tool, "arguments": query_arguments(args), "session": os.environ.get("OMNI_SESSION", "cli")}
@@ -89,6 +89,15 @@ def query(args: argparse.Namespace) -> int:
     else:
         print(tool_text(tool, body))
     return 1 if "error" in body else 0
+
+
+def add_setup(commands: Any) -> None:
+    setup = commands.add_parser("setup", help="install the omnigraph agent skill (MCP stays off unless --mcp)")
+    setup.add_argument("--agent", default="claude", help="claude, antigravity, cursor, a comma-separated list, or all")
+    setup.add_argument("--scope", choices=["global", "project"], help="default: project when --path is given, else global")
+    setup.add_argument("--path", type=Path, help="project directory for --scope project (default: the current directory)")
+    setup.add_argument("--mcp", action="store_true", help="also register the optional MCP server")
+    setup.add_argument("--force", action="store_true", help="overwrite a skill file that differs")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -117,6 +126,7 @@ def build_parser() -> argparse.ArgumentParser:
     remove.add_argument("--env", default="default")
     add_operations(commands)
     add_queries(commands)
+    add_setup(commands)
     tools = commands.add_parser("tools", help="print the tool schemas")
     tools.add_argument("--markdown", action="store_true", help="print TOOLS.md")
     commands.add_parser("daemon", help="run the daemon in the foreground")
@@ -232,9 +242,14 @@ def processes(command: str) -> int:
         from omni.daemon import serve
 
         return serve(home)
-    from omni.mcp import alive, call_daemon, daemon_state, run_proxy
+    from omni.client import alive, call_daemon, daemon_state
 
     if command == "mcp":
+        try:
+            from omni.mcp import run_proxy
+        except ImportError:
+            print('MCP support is optional and disabled by default. Install it with: uv tool install "omni-graph[mcp]"', file=sys.stderr)
+            return 1
         run_proxy(home)
         return 0
     if (home / "daemon.json").exists() and alive(home / "daemon.json"):
@@ -280,6 +295,15 @@ def main(argv: list[str] | None = None) -> int:
         return processes(args.command)
     if args.command in QUERIES:
         return query(args)
+    if args.command == "setup":
+        from omni.setup import setup
+
+        try:
+            print(json.dumps(setup(args.agent, args.scope, args.path, args.mcp, args.force), indent=1))
+        except ValueError as error:
+            print(error, file=sys.stderr)
+            return 2
+        return 0
     from omni.envs import ToolError
 
     try:

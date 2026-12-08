@@ -1,7 +1,7 @@
 [project]
 name = "omni-graph"
 version = "1.4.0.dev0"
-description = "Local-first knowledge graph for IDE agents, served over MCP."
+description = "Local-first code intelligence and knowledge graph for coding agents (CLI and optional MCP)."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -22,7 +22,6 @@ dependencies = [
     "filelock>=4.3.2",
     "jsonref>=1.1",
     "markdown-it-py>=4.3.0",
-    "mcp>=2.3.0",
     "numpy>=2.0",
     "onnxruntime>=1.32.0",
     "psutil>=7.2.2",
@@ -36,6 +35,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+mcp = ["mcp>=2.3.0"]
 go = ["tree-sitter-go>=0.25.0"]
 java = ["tree-sitter-java>=0.23.5"]
 kotlin = ["tree-sitter-kotlin>=1.1.0"]
@@ -43,6 +43,15 @@ csharp = ["tree-sitter-c-sharp>=0.24.0"]
 cpp = ["tree-sitter-cpp>=0.23.4"]
 rust = ["tree-sitter-rust>=0.24.2"]
 langs = [
+    "tree-sitter-go>=0.25.0",
+    "tree-sitter-java>=0.23.5",
+    "tree-sitter-kotlin>=1.1.0",
+    "tree-sitter-c-sharp>=0.24.0",
+    "tree-sitter-cpp>=0.23.4",
+    "tree-sitter-rust>=0.24.2",
+]
+all = [
+    "mcp>=2.3.0",
     "tree-sitter-go>=0.25.0",
     "tree-sitter-java>=0.23.5",
     "tree-sitter-kotlin>=1.1.0",
@@ -70,6 +79,7 @@ module-name = "omni"
 
 [dependency-groups]
 dev = [
+    "mcp>=2.3.0",
     "pytest>=8",
     "mypy>=1.11",
     "ruff>=0.6",
@@ -106,5 +116,7 @@ testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
 
 [tool.mutmut]
-paths_to_mutate = ["src/omni/retrieve.py", "src/omni/graph.py", "src/omni/knowledge.py", "src/omni/trust.py", "src/omni/reconcile.py"]
-tests_dir = ["tests/"]
+source_paths = ["src/"]
+only_mutate = ["src/omni/retrieve.py", "src/omni/graph.py", "src/omni/knowledge.py", "src/omni/trust.py", "src/omni/reconcile.py"]
+also_copy = ["bench/keys/", "bench/sets/", "fixtures/", "scripts/", "TOOLS.md", "goals.toml", "README.md", "LICENSE", ".claude/skills/"]
+pytest_add_cli_args_test_selection = ["tests/", "--deselect", "tests/scenarios/test_f1_install.py::test_UC01_uvx_install_indexes_acme_within_budget_and_doctor_is_clean"]

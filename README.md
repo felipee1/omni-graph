@@ -5,7 +5,8 @@
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 ![Local-first](https://img.shields.io/badge/runs-100%25%20local-6a4ce2)
-![MCP](https://img.shields.io/badge/protocol-MCP-black)
+![CLI + Agent Skills](https://img.shields.io/badge/agents-CLI%20%2B%20Skills-black)
+![MCP optional](https://img.shields.io/badge/MCP-optional-lightgrey)
 
 ## The problem
 
@@ -20,8 +21,9 @@ between sessions:
 ## What OmniGraph does
 
 OmniGraph indexes your repositories, docs and team rules into a typed, versioned graph in one SQLite file per
-environment, and serves it to the agent over the Model Context Protocol (MCP). Before a task the agent calls
-`omni_brief` and gets a short Markdown brief: the rules that apply, the code locations, the contracts between services
+environment, and serves it to the agent through plain CLI commands and an Agent Skill, so no tool schemas are
+added to the prompt (an MCP server is optional). Before a task the agent runs `omni brief` and gets a short Markdown
+brief: the rules that apply, the code locations, the contracts between services
 and the gotchas learned in earlier sessions. Everything runs on your CPU: no API key, no Docker, no cloud.
 
 ## How it works
@@ -32,7 +34,7 @@ flowchart LR
     X --> G[(SQLite graph<br/>one file per environment)]
     G --> L[Contracts and doc links<br/>Fellegi–Sunter, calibrated cross-encoder]
     L --> G
-    G --> M[MCP tools<br/>omni_brief · omni_impact · omni_trace · omni_propose_knowledge]
+    G --> M[CLI + Agent Skill, optional MCP<br/>omni brief · impact · read · trace]
     M --> A[IDE agent]
     A -- learned lessons, feedback --> G
 ```
@@ -71,10 +73,10 @@ pre-registered three-attempt run is the next step ([docs/EXPERIMENTS.md](docs/EX
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
+1. Install the `omni` command:
+
 ```bash
-uv tool install git+https://github.com/<your-username>/omni-graph   # installs the `omni` command
-omni init                                                            # writes config, downloads the local models
-omni add ~/code/orders-api ~/code/billing-worker --env work          # index repositories into one environment
+uv tool install git+https://github.com/<your-username>/omni-graph
 ```
 
 Python, TypeScript and JavaScript work out of the box. For Go, Java, Kotlin, C#, C++ and Rust install the grammars
@@ -84,37 +86,33 @@ with the `langs` extra (or one extra per language: `go`, `java`, `kotlin`, `csha
 uv tool install "omni-graph[langs] @ git+https://github.com/<your-username>/omni-graph"
 ```
 
-Then point your IDE agent at the MCP server.
-
-**Claude Code**
+2. Initialize and index:
 
 ```bash
-claude mcp add omni -- omni mcp
+omni init                                                    # writes config, downloads the local models
+omni add ~/code/orders-api ~/code/billing-worker --env work  # index repositories into one environment
 ```
 
-**Cursor / VS Code** (`.cursor/mcp.json` or `.vscode/mcp.json`)
+3. Install the official `omnigraph` agent skill ([SKILL.md](.claude/skills/omnigraph/SKILL.md)) in one command.
+   It is global by default; add `--scope project` (or `--path DIR`) to write it into a project instead:
 
-```json
-{ "mcpServers": { "omni": { "command": "omni", "args": ["mcp"] } } }
-```
+| Agent | Command | Global | Project |
+| --- | --- | --- | --- |
+| Claude Code | `omni setup --agent claude` | `~/.claude/skills/omnigraph/` | `.claude/skills/omnigraph/` |
+| Antigravity | `omni setup --agent antigravity` | `~/.gemini/config/skills/omnigraph/` | `.agents/skills/omnigraph/` |
+| Cursor | `omni setup --agent cursor` | `~/.cursor/skills/omnigraph/` | `.cursor/skills/omnigraph/` |
+| All three | `omni setup --agent all` | | |
 
-Add one line to your agent instructions so it asks first:
+   The skill tells the agent to start with `omni brief "<task>" --intent edit|debug`, then use `omni impact`,
+   `omni read`, `omni search`, `omni trace` and `omni get`. The commands share one warm daemon; the workspace is the
+   current directory (or `--workspace`), and `--json` prints the raw response.
 
-> For cross-repo, multi-file, or unfamiliar tasks, call `omni_brief` once at the start with the workspace path.
-
-**Any agent with a shell, no MCP** (Claude Code, Codex, Cursor and others): the same queries run as commands
-against the same warm daemon, so no tool schemas are added to the agent's prompt.
+4. **Optional MCP mode (off by default).** Only if you want the MCP server:
 
 ```bash
-omni brief "why does the order total round wrong" --intent debug   # Markdown brief, as from omni_brief
-omni impact "<symbol, file or contract>"                          # dependents with path, lines and evidence
-omni read "<symbol id>"                                           # live source span
-omni search "<text>"; omni trace "<start>" "<end>"; omni get "<id>"
+uv tool install "omni-graph[mcp] @ git+https://github.com/<your-username>/omni-graph"
+omni setup --agent cursor --scope project --mcp   # merges .cursor/mcp.json; Claude Code: claude mcp add omni -- omni mcp
 ```
-
-Workspace is the current directory (or `--workspace`); `--json` prints the raw response. Paste
-[src/omni/skills/omni-cli-standing.md](src/omni/skills/omni-cli-standing.md) into `CLAUDE.md`, `AGENTS.md` or your
-agent's rules file.
 
 Keep the index fresh with `omni sync --env work` (unchanged files are skipped in about a second).
 

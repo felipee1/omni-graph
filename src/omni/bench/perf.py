@@ -122,7 +122,7 @@ def sync_timings(home: Path, fixture: Path) -> dict[str, float]:
 
 
 def brief_latency(home: Path, fixture: Path, queries: list[str]) -> dict[str, float]:
-    from omni.mcp import call_daemon
+    from omni.client import call_daemon
 
     environment = dict(os.environ, OMNI_HOME=str(home))
     daemon = subprocess.Popen([sys.executable, "-m", "omni.cli", "daemon"], env=environment)

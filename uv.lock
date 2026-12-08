@@ -1040,7 +1040,6 @@ dependencies = [
     { name = "filelock" },
     { name = "jsonref" },
     { name = "markdown-it-py" },
-    { name = "mcp" },
     { name = "numpy" },
     { name = "onnxruntime" },
     { name = "psutil" },
@@ -1054,6 +1053,15 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+all = [
+    { name = "mcp" },
+    { name = "tree-sitter-c-sharp" },
+    { name = "tree-sitter-cpp" },
+    { name = "tree-sitter-go" },
+    { name = "tree-sitter-java" },
+    { name = "tree-sitter-kotlin" },
+    { name = "tree-sitter-rust" },
+]
 cpp = [
     { name = "tree-sitter-cpp" },
 ]
@@ -1077,12 +1085,16 @@ langs = [
     { name = "tree-sitter-kotlin" },
     { name = "tree-sitter-rust" },
 ]
+mcp = [
+    { name = "mcp" },
+]
 rust = [
     { name = "tree-sitter-rust" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "mcp" },
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
@@ -1094,7 +1106,8 @@ requires-dist = [
     { name = "filelock", specifier = ">=4.3.2" },
     { name = "jsonref", specifier = ">=1.1" },
     { name = "markdown-it-py", specifier = ">=4.3.0" },
-    { name = "mcp", specifier = ">=2.3.0" },
+    { name = "mcp", marker = "extra == 'all'", specifier = ">=2.3.0" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3.0" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "onnxruntime", specifier = ">=1.32.0" },
     { name = "psutil", specifier = ">=7.2.2" },
@@ -1103,25 +1116,32 @@ requires-dist = [
     { name = "tokenizers", specifier = ">=0.23.3" },
     { name = "trafilatura", specifier = ">=2.0" },
     { name = "tree-sitter", specifier = ">=0.27.0" },
+    { name = "tree-sitter-c-sharp", marker = "extra == 'all'", specifier = ">=0.24.0" },
     { name = "tree-sitter-c-sharp", marker = "extra == 'csharp'", specifier = ">=0.24.0" },
     { name = "tree-sitter-c-sharp", marker = "extra == 'langs'", specifier = ">=0.24.0" },
+    { name = "tree-sitter-cpp", marker = "extra == 'all'", specifier = ">=0.23.4" },
     { name = "tree-sitter-cpp", marker = "extra == 'cpp'", specifier = ">=0.23.4" },
     { name = "tree-sitter-cpp", marker = "extra == 'langs'", specifier = ">=0.23.4" },
+    { name = "tree-sitter-go", marker = "extra == 'all'", specifier = ">=0.25.0" },
     { name = "tree-sitter-go", marker = "extra == 'go'", specifier = ">=0.25.0" },
     { name = "tree-sitter-go", marker = "extra == 'langs'", specifier = ">=0.25.0" },
+    { name = "tree-sitter-java", marker = "extra == 'all'", specifier = ">=0.23.5" },
     { name = "tree-sitter-java", marker = "extra == 'java'", specifier = ">=0.23.5" },
     { name = "tree-sitter-java", marker = "extra == 'langs'", specifier = ">=0.23.5" },
+    { name = "tree-sitter-kotlin", marker = "extra == 'all'", specifier = ">=1.1.0" },
     { name = "tree-sitter-kotlin", marker = "extra == 'kotlin'", specifier = ">=1.1.0" },
     { name = "tree-sitter-kotlin", marker = "extra == 'langs'", specifier = ">=1.1.0" },
     { name = "tree-sitter-python", specifier = ">=0.25.0" },
+    { name = "tree-sitter-rust", marker = "extra == 'all'", specifier = ">=0.24.2" },
     { name = "tree-sitter-rust", marker = "extra == 'langs'", specifier = ">=0.24.2" },
     { name = "tree-sitter-rust", marker = "extra == 'rust'", specifier = ">=0.24.2" },
     { name = "tree-sitter-typescript", specifier = ">=0.23.2" },
 ]
-provides-extras = ["go", "java", "kotlin", "csharp", "cpp", "rust", "langs"]
+provides-extras = ["mcp", "go", "java", "kotlin", "csharp", "cpp", "rust", "langs", "all"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "mcp", specifier = ">=2.3.0" },
     { name = "mypy", specifier = ">=1.11" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },

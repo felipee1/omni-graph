@@ -11,8 +11,15 @@ All notable changes to this project are documented here. The format follows
   (`--limit`, `--kinds`), `omni read`, `omni trace <start> <end>` and `omni get`. They use the running daemon
   (started on first use, as `omni mcp` does), print the same text as the MCP tools (`omni read` prints the source
   span), default the workspace to the current directory and take `--json` for the raw response.
-- `src/omni/skills/omni-cli-standing.md`: a standing instruction for agents that use the commands instead of MCP.
-  `omni mcp` and `omni tool` are unchanged.
+- CLI-first by default: the official `omnigraph` Agent Skill (`src/omni/skills/omnigraph/SKILL.md`, also at
+  `.claude/skills/omnigraph/SKILL.md` in this repository) and `omni setup [--agent claude|antigravity|cursor|all]
+  [--scope global|project] [--path DIR] [--mcp] [--force]`, which installs it for Claude Code, Antigravity and Cursor.
+  `omni setup` writes no MCP configuration unless `--mcp` is passed.
+
+### Changed
+
+- **Breaking:** `mcp` is now an optional extra. Install `omni-graph[mcp]` (or `[all]`) to keep using `omni mcp`;
+  without it `omni mcp` prints the install command and exits with code 1. The query commands never import `mcp`.
 
 ## [1.3.0] - Unreleased
 

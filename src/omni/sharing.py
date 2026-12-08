@@ -56,7 +56,7 @@ def import_env(service: Service, source: Path, env: str, repos_root: Path | None
         raise ToolError("not_found", f"no file {source}")
     if source.suffix == ".jsonl":
         return import_knowledge(service, source, env)
-    from omni.mcp import alive
+    from omni.client import alive
 
     if alive(service.home / "daemon.json"):
         raise ToolError("daemon_running", "stop the daemon first: omni stop")
