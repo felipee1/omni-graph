@@ -1,6 +1,6 @@
-# Architecture (as built, v1.0.0)
+# Architecture (as built)
 
-This document describes what ships in v1.0.0. The design rationale, alternatives and decision log are in the
+This document describes the code as built, updated through v1.4.1. The design rationale, alternatives and decision log are in the
 [RFC](RFC.md); where the code differs from the RFC, this document says so. Formulas are in
 [ALGORITHMS_AND_REFERENCES.md](ALGORITHMS_AND_REFERENCES.md).
 
@@ -206,10 +206,10 @@ Models are downloaded once by `omni init` with pinned revisions and SHA-256 chec
 
 | Area | Modules |
 | --- | --- |
-| Interface | `cli.py`, `mcp.py`, `daemon.py`, `tools.py`, `schemas.py` |
+| Interface | `cli.py`, `client.py`, `setup.py`, `skills/`, `mcp.py`, `daemon.py`, `tools.py`, `schemas.py` |
 | Environments and storage | `envs.py`, `store.py`, `schema.sql`, `logs.py`, `vectors.py`, `clock.py` |
 | Indexing | `scan.py`, `extract/`, `reconcile.py`, `resolve.py`, `ontology.py`, `records.py`, `link/` |
-| Retrieval | `retrieve.py`, `graph.py`, `brief.py`, `briefing.py`, `impact.py`, `trust.py`, `feedback.py` |
+| Retrieval | `retrieve.py`, `graph.py`, `brief.py`, `briefing.py`, `impact.py`, `proof.py`, `trust.py`, `feedback.py` |
 | Knowledge | `knowledge.py`, `commit.py`, `merging.py`, `sleep.py`, `gates.py`, `batches.py` |
 | Operations | `operations.py` (read-only SQL, promotion), `doctor.py`, `sharing.py`, `models.py`, `skill_write.py` |
 | Freshness and external sources | `autosync.py`, `external.py`, `ingest.py` |

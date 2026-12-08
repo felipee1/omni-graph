@@ -24,7 +24,7 @@ Read `docs/PLAN.md` (definition of done) and `docs/RFC.md` (design) before any w
 ## Environment
 - Windows, PowerShell. Run everything through `uv run`. Use `pathlib`; no POSIX-only calls.
 - Models and caches live outside the repo, in `%USERPROFILE%\.omni-graph\`.
-- v0.8 baseline (N3): install it into `.baselines\v08` (its own venv) from `C:\Users\felipe\omni-graph`. Read only its README and its tool list to drive it. Never read, copy or adapt its source.
+- v0.8 baseline (N3): install it into `.baselines\v08` (its own venv) from a local checkout of the v0.8 repository. Read only its README and its tool list to drive it. Never read, copy or adapt its source.
 - No CI runner is available: write `.github/workflows/ci.yml` for Windows, macOS and Linux, and record macOS and Linux results as pending.
 
 ## Engineering rules (PLAN sections 2, 8 and 11 are authoritative)

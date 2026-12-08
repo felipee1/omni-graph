@@ -76,7 +76,8 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 1. Install the `omni` command:
 
 ```bash
-uv tool install git+https://github.com/felipee1/omni-graph
+uv tool install git+https://github.com/felipee1/omni-graph           # latest main
+uv tool install git+https://github.com/felipee1/omni-graph@v1.4.1    # or a pinned release
 ```
 
 Python, TypeScript and JavaScript work out of the box. For Go, Java, Kotlin, C#, C++ and Rust install the grammars
@@ -131,17 +132,19 @@ JSONL pack of confirmed team knowledge instead. See [docs/TEAM_SHARING.md](docs/
 
 ## Tools
 
-| Tool | Use |
+Agents call the query tools as CLI commands through the skill; every tool is also served by the optional MCP server.
+
+| CLI command (MCP tool) | Use |
 | --- | --- |
-| `omni_brief` | Rules, skills, knowledge and code for a task, packed to a token budget |
-| `omni_search`, `omni_get`, `omni_read_symbol` | Find and read items and exact code spans |
-| `omni_impact`, `omni_trace` | Who breaks if this changes; how two things are connected |
+| `omni brief` (`omni_brief`) | Rules, skills, knowledge and code for a task, packed to a token budget |
+| `omni search`, `omni get`, `omni read` (`omni_search`, `omni_get`, `omni_read_symbol`) | Find and read items and exact code spans |
+| `omni impact`, `omni trace` (`omni_impact`, `omni_trace`) | Who breaks if this changes; how two things are connected |
 | `omni_propose_knowledge`, `omni_commit_knowledge` | Learn a fact with deduplication and conflict checks |
 | `omni_feedback`, `omni_review_queue` | Report wrong or missing items; review proposed merges |
 | `omni_write_skill` | Save a reusable playbook when you ask for one; live in briefs at once |
-| `omni_ingest_external` | Index a vendor doc page, Markdown file or OpenAPI spec (JSON or YAML); refreshed on sync |
+| `omni_ingest_external` (also `omni ingest`) | Index a vendor doc page, Markdown file or OpenAPI spec (JSON or YAML); refreshed on sync |
 
-Full schemas: [docs/TOOLS.md](docs/TOOLS.md).
+The knowledge tools are called with `omni tool <name> '<json>'` or over MCP. Full schemas: [docs/TOOLS.md](docs/TOOLS.md).
 
 ## Documentation
 
@@ -149,7 +152,7 @@ Full schemas: [docs/TOOLS.md](docs/TOOLS.md).
 - [Algorithms and references](docs/ALGORITHMS_AND_REFERENCES.md): every formula, with the papers behind it.
 - [Experiments](docs/EXPERIMENTS.md): benchmark, baselines, ablations, scale, agent arena, workweek, reproduction.
 - [Team sharing](docs/TEAM_SHARING.md): export and import, shared rules and skills, privacy.
-- [Tools](docs/TOOLS.md): MCP tool schemas.
+- [Tools](docs/TOOLS.md): every tool, as a CLI command and over MCP, with its schema.
 - Engineering record: [design RFC](docs/RFC.md), [build plan](docs/PLAN.md), [findings log](docs/FINDINGS.md).
 
 ## Contributing and license

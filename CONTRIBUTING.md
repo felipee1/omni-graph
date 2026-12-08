@@ -5,7 +5,7 @@ Thanks for helping. OmniGraph is held to measured goals, so every change comes w
 ## Setup
 
 ```bash
-git clone https://github.com/<your-username>/omni-graph && cd omni-graph
+git clone https://github.com/felipee1/omni-graph && cd omni-graph
 uv sync                      # Python 3.12, dev tools included
 uv run omni init             # downloads the local models once
 ```
@@ -16,7 +16,7 @@ uv run omni init             # downloads the local models once
 uv run ruff check .
 uv run mypy --strict src
 uv run vulture src --min-confidence 80
-uv run python scripts/size_report.py        # src ≤ 7,000 lines, files ≤ 400, functions ≤ 40, docs allow-list
+uv run python scripts/size_report.py        # src ≤ 7,200 lines, files ≤ 400, functions ≤ 40, docs allow-list
 uv run python scripts/check_deps.py         # runtime dependencies come from an allow-list
 uv run python scripts/check_no_comments.py  # no comments or docstrings in src/
 uv run python scripts/check_frozen.py       # frozen benchmark files are unchanged

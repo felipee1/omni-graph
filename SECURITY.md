@@ -16,8 +16,8 @@ OmniGraph runs on your machine and keeps your code there.
 - **Exports.** `omni export` removes query logs and the personal review queue and compacts the file before you share
   it. Learned knowledge, code, and feedback verdicts are included, so treat an export like the source code it
   describes ([docs/TEAM_SHARING.md](docs/TEAM_SHARING.md)).
-- **What an agent can do.** MCP tools read the graph and write knowledge claims; they never edit your code. Two
-  tools write Markdown skill files: `omni_write_skill` creates or, with `overwrite=true`, replaces one
+- **What an agent can do.** OmniGraph tools (CLI commands or the optional MCP server) read the graph and write
+  knowledge claims; they never edit your code. Two tools write Markdown skill files: `omni_write_skill` creates or, with `overwrite=true`, replaces one
   `.omni/skills/<slug>.md` (the slug is validated, so it cannot leave that folder; a replaced file is kept under
   `.omni-graph/archive/`), and an approved skill consolidation
   rewrites the files it merges, which `omni rollback` restores byte-identically.
@@ -25,7 +25,7 @@ OmniGraph runs on your machine and keeps your code there.
 ## Reporting a vulnerability
 
 Please do not open a public issue. Use GitHub's private reporting: the repository's **Security** tab, then
-**Report a vulnerability** (https://github.com/<your-username>/omni-graph/security/advisories/new). Include the
+**Report a vulnerability** (https://github.com/felipee1/omni-graph/security/advisories/new). Include the
 version, the steps to reproduce and the impact. You should get an answer within a week.
 
 ## Supported versions
