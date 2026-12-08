@@ -11,7 +11,7 @@
 | R2 | pass | 22/22 pass | Invariant suite for the milestone's invariants |
 | P2.sync10 | blocked | BLOCKED: scale fixture runs in the nightly job | Sync after 10 changed files (scale) |
 | P2.sync0 | blocked | BLOCKED: scale fixture runs in the nightly job | Sync with no change (scale) |
-| P2.first | pass | 2.672 | Acme first index |
+| P2.first | pass | 2.471 | Acme first index |
 | Q1 | pass | 0.735; vs N2: diff +0.217, lower bound +0.117 (need > 0.05) | nDCG@10 on the golden set |
 | Q2 | pass | 0.862 | Recall@20 |
 | Q3 | pass | 0.841 | MRR |
@@ -19,7 +19,7 @@
 | Q5 | pass | 1.000 | Out-of-domain silence |
 | Q6.coverage | pass | 0.754 | Brief coverage at the default budget |
 | Q6.precision | pass | 0.461 | Brief precision at the default budget |
-| P4 | pass | 1916.100 | Brief size P95 within the default token budget |
+| P4 | pass | 1913.400 | Brief size P95 within the default token budget |
 | Q7 | pending | vs A1: diff +0.060, lower bound -0.009 (need > 0.0); not gated: slice has 9 queries < 50 (PLAN 6.2) | Graph expansion gain on the multi-hop subset |
 | Q8.reranker | pass | vs A2: diff +0.074, lower bound +0.021 (need > 0.0) | Simplicity gate: reranker |
 | Q8.trust | pending | vs A3: diff +0.020, lower bound +0.000 (need > 0.0); not gated: slice has 6 queries < 50 (PLAN 6.2) | Simplicity gate: trust factor |

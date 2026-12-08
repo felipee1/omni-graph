@@ -1,6 +1,6 @@
 [project]
 name = "omni-graph"
-version = "1.4.0.dev0"
+version = "1.4.0"
 description = "Local-first code intelligence and knowledge graph for coding agents (CLI and optional MCP)."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -61,10 +61,10 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/<your-username>/omni-graph"
-Documentation = "https://github.com/<your-username>/omni-graph/tree/main/docs"
-Issues = "https://github.com/<your-username>/omni-graph/issues"
-Changelog = "https://github.com/<your-username>/omni-graph/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/felipee1/omni-graph"
+Documentation = "https://github.com/felipee1/omni-graph/tree/main/docs"
+Issues = "https://github.com/felipee1/omni-graph/issues"
+Changelog = "https://github.com/felipee1/omni-graph/blob/main/CHANGELOG.md"
 
 [project.scripts]
 omni = "omni.cli:main"

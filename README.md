@@ -76,14 +76,14 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 1. Install the `omni` command:
 
 ```bash
-uv tool install git+https://github.com/<your-username>/omni-graph
+uv tool install git+https://github.com/felipee1/omni-graph
 ```
 
 Python, TypeScript and JavaScript work out of the box. For Go, Java, Kotlin, C#, C++ and Rust install the grammars
 with the `langs` extra (or one extra per language: `go`, `java`, `kotlin`, `csharp`, `cpp`, `rust`):
 
 ```bash
-uv tool install "omni-graph[langs] @ git+https://github.com/<your-username>/omni-graph"
+uv tool install "omni-graph[langs] @ git+https://github.com/felipee1/omni-graph"
 ```
 
 2. Initialize and index:
@@ -110,7 +110,7 @@ omni add ~/code/orders-api ~/code/billing-worker --env work  # index repositorie
 4. **Optional MCP mode (off by default).** Only if you want the MCP server:
 
 ```bash
-uv tool install "omni-graph[mcp] @ git+https://github.com/<your-username>/omni-graph"
+uv tool install "omni-graph[mcp] @ git+https://github.com/felipee1/omni-graph"
 omni setup --agent cursor --scope project --mcp   # merges .cursor/mcp.json; Claude Code: claude mcp add omni -- omni mcp
 ```
 

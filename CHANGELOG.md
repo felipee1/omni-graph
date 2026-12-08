@@ -3,7 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.4.0] - Unreleased
+## [1.4.0] - 2026-12-08
+
+First tagged release since 1.0.0: it ships everything in the 1.1.0 to 1.3.2 sections below.
+
+### Upgrade note (breaking change for MCP users)
+
+`mcp` is no longer installed by default. If you use `omni mcp` or `claude mcp add omni -- omni mcp`, reinstall with
+the extra: `uv tool install "omni-graph[mcp] @ git+https://github.com/felipee1/omni-graph"` (or `[all]`). Without it
+`omni mcp` prints that command and exits with code 1. Agents can instead use the CLI and the skill (`omni setup`).
 
 ### Added
 
@@ -20,8 +28,32 @@ All notable changes to this project are documented here. The format follows
 
 - **Breaking:** `mcp` is now an optional extra. Install `omni-graph[mcp]` (or `[all]`) to keep using `omni mcp`;
   without it `omni mcp` prints the install command and exits with code 1. The query commands never import `mcp`.
+- CI tests the committed calibration (no refit in CI); the brief-ratio fit keeps the shipped value unless a new one
+  beats it by more than one training query. GitHub-runner latency (P1, P2) is reported, not gated. The nightly job
+  is split into perf, five mutation shards (mutmut 3) and one goals job.
 
-## [1.3.0] - Unreleased
+## [1.3.2] - 2026-12-07
+
+### Changed
+
+- `omni_impact` returns verifiable evidence for each known dependent: `path`, `lines`, `signature`, `confidence`
+  and the call, route or topic `evidence_line` read from disk (comments skipped; omitted when the source is absent).
+  The traversal path is now `via`. `schemas` lists the `.proto` and OpenAPI sections that specify the contracts
+  involved; `coverage` lists the indexed languages and counts unindexed code files under the registered roots.
+
+## [1.3.1] - 2026-12-07
+
+### Fixed
+
+- gRPC clients link only to their own stub's contract (Go struct fields, TypeScript `new` clients, Python stubs).
+- Kafka produce and subscribe calls, keyed topics and topic constants resolve `kafka:` contracts in Go, Java,
+  Kotlin, C#, C++ and Rust. Kotlin companion objects are extracted. Extractor version 5.
+
+### Added
+
+- `omni_impact` on a contract returns its providers and consumers.
+
+## [1.3.0] - Unreleased (shipped in 1.4.0)
 
 ### Changed
 
@@ -33,7 +65,7 @@ All notable changes to this project are documented here. The format follows
 - Queries up to 8,000 characters. Long queries are embedded and reranked as their head plus their traceback lines;
   FTS keeps every identifier and the 32 most frequent other words.
 
-## [1.2.0] - Unreleased
+## [1.2.0] - Unreleased (shipped in 1.4.0)
 
 ### Added
 
@@ -68,7 +100,7 @@ All notable changes to this project are documented here. The format follows
 
 - gRPC message-field containment is not scored yet: gRPC links use service and method.
 
-## [1.1.0] - Unreleased
+## [1.1.0] - Unreleased (shipped in 1.4.0)
 
 ### Added
 
@@ -121,6 +153,4 @@ First public release.
 - At 30 repositories, the first sync after 10 changed files can take about 9 s on a cold disk cache (1.2 s warm).
 - Ingesting external documents and URLs (`omni_ingest_external` in the RFC) is deferred to v1.1.
 
-[1.2.0]: https://github.com/<your-username>/omni-graph/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/<your-username>/omni-graph/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/<your-username>/omni-graph/releases/tag/v1.0.0
+[1.4.0]: https://github.com/felipee1/omni-graph/releases/tag/v1.4.0

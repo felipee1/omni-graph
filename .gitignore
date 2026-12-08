@@ -11,3 +11,4 @@ dist/
 *.db-shm
 bench/results/raw/
 mutants/
+.claude/scheduled_tasks.lock
