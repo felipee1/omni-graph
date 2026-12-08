@@ -10,6 +10,7 @@ This document describes what ships in v1.0.0. The design rationale, alternatives
 flowchart LR
     IDE[IDE agent] -- stdio MCP --> P[omni mcp<br/>proxy]
     P -- HTTP 127.0.0.1 + token --> D[omni daemon<br/>Service]
+    SH[agent shell: omni brief / impact / read ...] -- HTTP 127.0.0.1 + token --> D
     CLI[omni CLI] --> S[Service in process]
     D --> DB[(envs/&lt;env&gt;/omni.db)]
     S --> DB
@@ -20,6 +21,9 @@ flowchart LR
 - **`omni mcp`** is a thin stdio proxy. It starts the daemon on first use (detached, breaking away from the IDE's job
   object where the OS allows it) and forwards tool calls. `omni_brief` returns plain Markdown; other tools return
   compact JSON.
+- **Query commands** (`omni brief`, `impact`, `search`, `read`, `trace`, `get`) call the same daemon route as the
+  proxy and print the same text, so an agent with only a shell gets the MCP answers without any MCP server or tool
+  schemas. The workspace defaults to the current directory; `--json` prints the raw response.
 - **The daemon** (`daemon.py`) is a `ThreadingHTTPServer` bound to `127.0.0.1` on a random port. Its port, pid and a
   random token are written to `daemon.json`; every request must carry the token. Tool calls are serialised by a lock.
   The NLI model is released after 300 s idle (`nli_idle_seconds`) and reloaded on demand.

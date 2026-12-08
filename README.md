@@ -102,6 +102,20 @@ Add one line to your agent instructions so it asks first:
 
 > For cross-repo, multi-file, or unfamiliar tasks, call `omni_brief` once at the start with the workspace path.
 
+**Any agent with a shell, no MCP** (Claude Code, Codex, Cursor and others): the same queries run as commands
+against the same warm daemon, so no tool schemas are added to the agent's prompt.
+
+```bash
+omni brief "why does the order total round wrong" --intent debug   # Markdown brief, as from omni_brief
+omni impact "<symbol, file or contract>"                          # dependents with path, lines and evidence
+omni read "<symbol id>"                                           # live source span
+omni search "<text>"; omni trace "<start>" "<end>"; omni get "<id>"
+```
+
+Workspace is the current directory (or `--workspace`); `--json` prints the raw response. Paste
+[src/omni/skills/omni-cli-standing.md](src/omni/skills/omni-cli-standing.md) into `CLAUDE.md`, `AGENTS.md` or your
+agent's rules file.
+
 Keep the index fresh with `omni sync --env work` (unchanged files are skipped in about a second).
 
 ## Instant team onboarding

@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - Unreleased
+
+### Added
+
+- Query commands for agents without MCP: `omni brief` (`--intent`), `omni impact` (`--depth`), `omni search`
+  (`--limit`, `--kinds`), `omni read`, `omni trace <start> <end>` and `omni get`. They use the running daemon
+  (started on first use, as `omni mcp` does), print the same text as the MCP tools (`omni read` prints the source
+  span), default the workspace to the current directory and take `--json` for the raw response.
+- `src/omni/skills/omni-cli-standing.md`: a standing instruction for agents that use the commands instead of MCP.
+  `omni mcp` and `omni tool` are unchanged.
+
 ## [1.3.0] - Unreleased
 
 ### Changed

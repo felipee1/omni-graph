@@ -44,6 +44,53 @@ def add_operations(commands: Any) -> None:
     refresh.add_argument("--env", default="default")
 
 
+QUERIES = {"brief": ("omni_brief", "query"), "impact": ("omni_impact", "target"), "search": ("omni_search", "query"),
+           "read": ("omni_read_symbol", "id"), "trace": ("omni_trace", "start"), "get": ("omni_get", "id")}
+INTENTS = ["recall", "understand", "edit", "debug", "explore"]
+
+
+def add_queries(commands: Any) -> None:
+    parsers = {}
+    for name, (tool, field) in QUERIES.items():
+        parsers[name] = commands.add_parser(name, help=f"{tool} through the warm daemon")
+        parsers[name].add_argument(field)
+        parsers[name].add_argument("--workspace", type=Path, help="defaults to the current directory")
+        parsers[name].add_argument("--json", action="store_true", help="print the raw daemon response")
+    parsers["brief"].add_argument("--intent", choices=INTENTS)
+    parsers["impact"].add_argument("--depth", type=int)
+    parsers["search"].add_argument("--limit", type=int)
+    parsers["search"].add_argument("--kinds", help="comma-separated")
+    parsers["trace"].add_argument("end")
+    parsers["read"].add_argument("--context-lines", type=int)
+
+
+def query_arguments(args: argparse.Namespace) -> dict[str, Any]:
+    field = QUERIES[args.command][1]
+    arguments = {field: getattr(args, field), "workspace_path": str((args.workspace or Path.cwd()).resolve())}
+    arguments |= {k: getattr(args, k) for k in ("intent", "depth", "limit", "end", "context_lines") if getattr(args, k, None) is not None}
+    if getattr(args, "kinds", None):
+        arguments["kinds"] = [k.strip() for k in args.kinds.split(",") if k.strip()]
+    return arguments
+
+
+def query(args: argparse.Namespace) -> int:
+    from omni.envs import default_home
+    from omni.mcp import call_daemon, tool_text
+
+    tool = QUERIES[args.command][0]
+    payload = {"tool": tool, "arguments": query_arguments(args), "session": os.environ.get("OMNI_SESSION", "cli")}
+    body = call_daemon(default_home(), "/call", payload)
+    result = body.get("result")
+    if args.json or "error" in body:
+        print(json.dumps(body, indent=1, default=str))
+    elif tool == "omni_read_symbol" and isinstance(result, dict):
+        print(f"{result['key']} {result['path']}:L{result['lines'][0]}-L{result['lines'][1]}{' (drift: run omni sync)' if result['drift'] else ''}")
+        print(result["code"])
+    else:
+        print(tool_text(tool, body))
+    return 1 if "error" in body else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="omni")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -69,6 +116,7 @@ def build_parser() -> argparse.ArgumentParser:
     remove.add_argument("project")
     remove.add_argument("--env", default="default")
     add_operations(commands)
+    add_queries(commands)
     tools = commands.add_parser("tools", help="print the tool schemas")
     tools.add_argument("--markdown", action="store_true", help="print TOOLS.md")
     commands.add_parser("daemon", help="run the daemon in the foreground")
@@ -230,6 +278,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command in {"daemon", "mcp", "stop"}:
         return processes(args.command)
+    if args.command in QUERIES:
+        return query(args)
     from omni.envs import ToolError
 
     try:

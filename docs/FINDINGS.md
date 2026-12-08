@@ -113,6 +113,22 @@ Newest entries first.
 
 ## Log
 
+### 2026-12-08 — v1.4.0.dev0 CLI query commands for agents without MCP
+
+Human request. No extractor, schema or tool change; `omni mcp` and `omni tool` are unchanged.
+- `omni brief|impact|search|read|trace|get` send the same `/call` request to the daemon as the MCP proxy (started on
+  first use through `daemon_state`) and print `tool_text`, so `brief` is the Markdown brief and the rest compact JSON.
+  `read` prints the key, path and line span, then the code. Workspace: `--workspace` or the current directory;
+  `--json` prints the raw body. `trace` requires an end node, because `omni_trace` rejects a start alone.
+- `src/omni/skills/omni-cli-standing.md`: CLI standing instruction (about 90 words). README, ARCHITECTURE, CHANGELOG.
+- UC42 (`tests/scenarios/test_f16_cli.py`): the six commands from the repository directory against one daemon
+  (same pid across calls, `--workspace` from another directory), the Markdown brief, and that the skill names
+  only real commands. Suite: 101 passed; UC06 and UC24 fail as before. `src/` 7,063 lines (under 7,200).
+- Motivation, measured in the bench repo (not here): on three real-world feature tasks, one run each, the same engine
+  through a CLI helper used 701k tokens in total against 1,136k through MCP and 935k with no tool (all 15/15). One run
+  per cell is within the observed noise of about ±25% for two of the three tasks; the 20-issue Track 1 comparison
+  is registered and not yet run. Not claimed in the README.
+
 ### 2026-12-07 — v1.3.2 verifiable `omni_impact`: evidence, schemas, coverage; `SRC_MAX` 7,000 → 7,200
 
 Human request, after the polyglot Phase 2 arena (agents re-read whole files to check what `omni_impact` returned).
