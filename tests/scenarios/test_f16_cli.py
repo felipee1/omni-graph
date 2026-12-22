@@ -61,7 +61,8 @@ def test_UC42_official_skill_names_only_real_subcommands_and_ships_in_the_repo()
     assert text.startswith("---\n") and "\nname: omnigraph\n" in front and "\ndescription: " in front
     used = {word.split()[1] for word in text.split("`") if word.startswith("omni ")}
     assert used and used <= set(QUERIES) | {"sync"}
-    assert (ROOT / ".claude" / "skills" / "omnigraph" / "SKILL.md").read_text(encoding="utf-8") == text
+    for copy in (".claude", "plugins/omnigraph"):
+        assert (ROOT / copy / "skills" / "omnigraph" / "SKILL.md").read_text(encoding="utf-8") == text
 
 
 def test_UC42_setup_installs_the_skill_for_every_agent_without_mcp(tmp_path: Path) -> None:

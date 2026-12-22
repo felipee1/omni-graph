@@ -1,0 +1,13 @@
+{
+  "name": "omnigraph",
+  "displayName": "OmniGraph",
+  "version": "1.0.0",
+  "description": "Looks up code, cross-service contracts and team knowledge in a local graph through the omni command. Requires the omni program, which the setup skill helps you install.",
+  "author": { "name": "Felipe Stefani", "url": "https://github.com/felipee1" },
+  "homepage": "https://github.com/felipee1/omni-graph",
+  "repository": "https://github.com/felipee1/omni-graph",
+  "license": "MIT",
+  "keywords": ["code-graph", "code-search", "knowledge-graph", "microservices", "local-first"],
+  "supportUrl": "https://github.com/felipee1/omni-graph/issues",
+  "privacyPolicyUrl": "https://github.com/felipee1/omni-graph/blob/main/SECURITY.md"
+}

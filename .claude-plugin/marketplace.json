@@ -1,0 +1,12 @@
+{
+  "name": "omni-graph",
+  "owner": { "name": "Felipe Stefani", "url": "https://github.com/felipee1" },
+  "description": "OmniGraph: a local code and knowledge graph for coding agents.",
+  "plugins": [
+    {
+      "name": "omnigraph",
+      "source": "./plugins/omnigraph",
+      "description": "Looks up code, cross-service contracts and team knowledge in a local graph through the omni command."
+    }
+  ]
+}

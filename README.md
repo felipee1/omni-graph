@@ -123,6 +123,9 @@ omni add ~/code/orders-api ~/code/billing-worker --env work  # index repositorie
 | Cursor | `omni setup --agent cursor` | `~/.cursor/skills/omnigraph/` | `.cursor/skills/omnigraph/` |
 | All three | `omni setup --agent all` | | |
 
+   In Claude Code you can install the skill as a plugin instead ([plugins/omnigraph](plugins/omnigraph/README.md)):
+   `claude plugin marketplace add felipee1/omni-graph`, then `claude plugin install omnigraph@omni-graph`.
+
    The skill tells the agent to start with `omni brief "<task>" --intent edit|debug`, then use `omni impact`,
    `omni read`, `omni search`, `omni trace` and `omni get`. The commands share one warm daemon; the workspace is the
    current directory (or `--workspace`), and `--json` prints the raw response.
