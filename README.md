@@ -7,6 +7,7 @@
 ![Local-first](https://img.shields.io/badge/runs-100%25%20local-6a4ce2)
 ![CLI + Agent Skills](https://img.shields.io/badge/agents-CLI%20%2B%20Skills-black)
 ![MCP optional](https://img.shields.io/badge/MCP-optional-lightgrey)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25537374-1682D4)](https://doi.org/10.5281/zenodo.25537374)
 
 ## The problem
 
@@ -172,6 +173,21 @@ The knowledge tools are called with `omni tool <name> '<json>'` or over MCP. Ful
 - [Team sharing](docs/TEAM_SHARING.md): export and import, shared rules and skills, privacy.
 - [Tools](docs/TOOLS.md): every tool, as a CLI command and over MCP, with its schema.
 - Engineering record: [design RFC](docs/RFC.md), [build plan](docs/PLAN.md), [findings log](docs/FINDINGS.md).
+
+## Paper and citation
+
+Santos, F. S. C. dos (2026). *OmniGraph: Local-First Polyglot Code Graphs and Change-Aware Notes for Coding Agents*. Preprint, Zenodo. <https://doi.org/10.5281/zenodo.25537374>
+
+```bibtex
+@misc{santos2026omnigraph,
+  author    = {Santos, Felipe Stefani Correia dos},
+  title     = {{OmniGraph}: Local-First Polyglot Code Graphs and Change-Aware Notes for Coding Agents},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25537374},
+  url       = {https://doi.org/10.5281/zenodo.25537374}
+}
+```
 
 ## Contributing and license
 
